@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petualangan Pola Angka</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      max-width: 600px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      transform: rotate(30deg);
+      pointer-events: none;
+    }
+    
+    h1 {
+      font-size: 2.8rem;
+      margin-bottom: 15px;
+      color: #ff6b6b;
+      text-shadow: 3px 3px 0 #ffd166;
+      letter-spacing: 1px;
+    }
+    
+    .game-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      background: linear-gradient(to right, #4ecdc4, #1a936f);
+      padding: 15px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .info-box {
+      flex: 1;
+      padding: 10px;
+    }
+    
+    .info-box h3 {
+      font-size: 1.2rem;
+      margin-bottom: 5px;
+      color: #fff;
+    }
+    
+    .info-box p {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #ffd166;
+    }
+    
+    .level-display {
+      background: #ff6b6b;
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .level-display h2 {
+      font-size: 2rem;
+      color: white;
+      text-shadow: 2px 2px 0 #ff9e9e;
+    }
+    
+    .question-box {
+      background: #ffe66d;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 25px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+    
+    .question-box h3 {
+      font-size: 1.5rem;
+      color: #333;
+      margin-bottom: 15px;
+    }
+    
+    .pattern-display {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: #ff6b6b;
+      text-shadow: 2px 2px 0 #ffd166;
+      margin: 15px 0;
+      letter-spacing: 3px;
+    }
+    
+    .input-container {
+      margin: 20px 0;
+    }
+    
+    input {
+      padding: 15px;
+      font-size: 1.5rem;
+      border: 3px solid #4ecdc4;
+      border-radius: 15px;
+      width: 180px;
+      text-align: center;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #ff6b6b;
+      transform: scale(1.05);
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    button {
+      padding: 15px 25px;
+      border: none;
+      background: linear-gradient(to right, #ff6b6b, #ff9e9e);
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    button:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(to right, #ff9e9e, #ff6b6b);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    #hintBtn {
+      background: linear-gradient(to right, #4ecdc4, #1a936f);
+    }
+    
+    .result {
+      margin-top: 25px;
+      padding: 20px;
+      border-radius: 15px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.5s;
+    }
+    
+    .correct {
+      background: rgba(46, 204, 113, 0.2);
+      color: #27ae60;
+      border: 2px solid #27ae60;
+    }
+    
+    .incorrect {
+      background: rgba(231, 76, 60, 0.2);
+      color: #c0392b;
+      border: 2px solid #c0392b;
+    }
+    
+    .progress-container {
+      width: 100%;
+      height: 20px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      margin: 20px 0;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(to right, #4ecdc4, #1a936f);
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background-color: #ff6b6b;
+      opacity: 0.7;
+      z-index: 1000;
+      animation: fall linear forwards;
+    }
+    
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+    }
+    
+    .celebration.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    .celebration-content {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    
+    .celebration-content h2 {
+      font-size: 2.5rem;
+      color: #ff6b6b;
+      margin-bottom: 20px;
+    }
+    
+    .celebration-content p {
+      font-size: 1.5rem;
+      margin: 10px 0;
+      color: #333;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .stat-box {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #4ecdc4;
+    }
+    
+    .stat-box h4 {
+      color: #ff6b6b;
+      margin-bottom: 5px;
+    }
+    
+    .stat-box p {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #1a936f;
+    }
+    
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 2.2rem;
+      }
+      
+      .game-info {
+        flex-direction: column;
+        gap: 10px;
+      }
+      
+      .pattern-display {
+        font-size: 2rem;
+      }
+      
+      .buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="fas fa-star"></i> Petualangan Pola Angka <i class="fas fa-star"></i></h1>
+    
+    <div class="game-info">
+      <div class="info-box">
+        <h3>Level</h3>
+        <p id="level">1</p>
+      </div>
+      <div class="info-box">
+        <h3>Skor</h3>
+        <p id="score">0</p>
+      </div>
+      <div class="info-box">
+        <h3>Sisa Nyawa</h3>
+        <p id="lives">3</p>
+      </div>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+    
+    <div class="level-display">
+      <h2>Level <span id="levelNumber">1</span></h2>
+    </div>
+    
+    <div class="question-box">
+      <h3>Lanjutkan pola angka berikut:</h3>
+      <div class="pattern-display" id="question">Loading...</div>
+      
+      <div class="input-container">
+        <input type="number" id="answer" placeholder="Jawaban" onkeypress="handleKeyPress(event)">
+        <p style="color: #666; margin-top: 10px; font-size: 1rem;">Tekan Enter untuk menjawab</p>
+      </div>
+      
+      <div class="buttons">
+        <button onclick="checkAnswer()"><i class="fas fa-check"></i> Cek Jawaban</button>
+        <button id="hintBtn" onclick="showHint()"><i class="fas fa-lightbulb"></i> Petunjuk</button>
+        <button onclick="nextLevel()" style="display: none;" id="nextBtn"><i class="fas fa-arrow-right"></i> Lanjut</button>
+      </div>
+      <div class="footer">
+        <p>Dibuat dengan ❤️ untuk edukasi anak Indonesia</p>
+        <p>© 2023 Game Pola Warna | <a href="strategi-pola.html">Back</a></p>
+      </div>
+
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+  
+  <div class="celebration" id="celebration">
+    <div class="celebration-content">
+      <h2><i class="fas fa-trophy"></i> Selamat! <i class="fas fa-trophy"></i></h2>
+      <p>Kamu telah menyelesaikan permainan!</p>
+      
+      <div class="stats-grid">
+        <div class="stat-box">
+          <h4>Jawaban Benar</h4>
+          <p id="finalCorrect">0</p>
+        </div>
+        <div class="stat-box">
+          <h4>Jawaban Salah</h4>
+          <p id="finalWrong">0</p>
+        </div>
+        <div class="stat-box">
+          <h4>Total Skor</h4>
+          <p id="finalScore">0</p>
+        </div>
+        <div class="stat-box">
+          <h4>Level Tertinggi</h4>
+          <p id="finalLevel">0</p>
+        </div>
+      </div>
+      
+      <button onclick="resetGame()" style="margin-top: 20px; background: linear-gradient(to right, #4ecdc4, #1a936f);">
+        <i class="fas fa-redo"></i> Main Lagi
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let level = 1;
+    let maxLevel = 15;
+    let score = 0;
+    let correctAnswers = 0;
+    let wrongAnswers = 0;
+    let lives = 3;
+    let pola = [];
+    let nextAnswer = 0;
+    let patternType = "";
+
+    function generatePattern(lv) {
+      let start = Math.floor(Math.random() * 10) + 1;
+      let step = Math.floor(Math.random() * 5) + 1;
+      pola = [];
+      
+      // Tentukan jenis pola berdasarkan level
+      if (lv <= 5) {
+        // Level 1-5: Pola tambah sederhana
+        patternType = "tambah";
+        for(let i = 0; i < 4; i++) { 
+          pola.push(start + i * step); 
+        }
+        nextAnswer = start + 4 * step;
+      } else if (lv <= 10) {
+        // Level 6-10: Pola kali sederhana
+        patternType = "kali";
+        for(let i = 0; i < 4; i++) { 
+          pola.push(start * Math.pow(2, i)); 
+        }
+        nextAnswer = start * Math.pow(2, 4);
+      } else {
+        // Level 11-15: Pola campuran
+        patternType = "campuran";
+        if (lv % 2 === 0) {
+          // Pola kuadrat
+          for(let i = 1; i <= 4; i++) { 
+            pola.push(i * i); 
+          }
+          nextAnswer = 5 * 5;
+        } else {
+          // Pola fibonacci sederhana
+          pola = [1, 1, 2, 3];
+          nextAnswer = 5;
+        }
+      }
+      
+      document.getElementById("question").innerHTML = pola.join(", ") + ", <span style='color:#333; background:#ffd166; padding:5px; border-radius:5px;'>?</span>";
+      document.getElementById("level").textContent = level;
+      document.getElementById("levelNumber").textContent = level;
+      document.getElementById("score").textContent = score;
+      document.getElementById("lives").textContent = lives;
+      
+      // Update progress bar
+      document.getElementById("progress").style.width = `${(level / maxLevel) * 100}%`;
+    }
+
+    function checkAnswer() {
+      let ans = parseInt(document.getElementById("answer").value);
+      let resultElement = document.getElementById("result");
+      
+      if (isNaN(ans)) {
+        resultElement.innerHTML = "⚠️ Masukkan jawaban berupa angka!";
+        resultElement.className = "result incorrect";
+        return;
+      }
+      
+      if (ans === nextAnswer) {
+        // Jawaban benar
+        score += 10;
+        correctAnswers++;
+        resultElement.innerHTML = "✅ <strong>Benar!</strong> Jawaban: " + nextAnswer;
+        resultElement.className = "result correct";
+        
+        // Tampilkan confetti
+        createConfetti();
+        
+        // Sembunyikan tombol cek, tampilkan tombol lanjut
+        document.querySelector("button[onclick='checkAnswer()']").style.display = 'none';
+        document.getElementById("nextBtn").style.display = 'block';
+        
+      } else {
+        // Jawaban salah
+        wrongAnswers++;
+        lives--;
+        resultElement.innerHTML = "❌ <strong>Salah!</strong> Jawaban yang benar: " + nextAnswer + 
+                                 "<br><small>Pola: " + getPatternExplanation() + "</small>";
+        resultElement.className = "result incorrect";
+        
+        // Periksa jika nyawa habis
+        if (lives <= 0) {
+          setTimeout(finishGame, 1500);
+          return;
+        }
+        
+        // Update tampilan nyawa
+        document.getElementById("lives").textContent = lives;
+      }
+      
+      // Update skor
+      document.getElementById("score").textContent = score;
+    }
+
+    function getPatternExplanation() {
+      switch(patternType) {
+        case "tambah":
+          const difference = pola[1] - pola[0];
+          return `Pola penambahan: +${difference}`;
+        case "kali":
+          return "Pola perkalian: ×2 setiap langkah";
+        case "campuran":
+          if (level % 2 === 0) {
+            return "Pola kuadrat: n²";
+          } else {
+            return "Pola Fibonacci: jumlah dua angka sebelumnya";
+          }
+        default:
+          return "Pola bilangan";
+      }
+    }
+
+    function showHint() {
+      const hint = getPatternExplanation();
+      document.getElementById("result").innerHTML = "💡 <strong>Petunjuk:</strong> " + hint;
+      document.getElementById("result").className = "result";
+      
+      // Kurangi skor ketika menggunakan petunjuk
+      score = Math.max(0, score - 2);
+      document.getElementById("score").textContent = score;
+    }
+
+    function nextLevel() {
+      if (level < maxLevel) {
+        level++;
+        
+        // Sembunyikan tombol lanjut, tampilkan tombol cek
+        document.querySelector("button[onclick='checkAnswer()']").style.display = 'block';
+        document.getElementById("nextBtn").style.display = 'none';
+        
+        // Kosongkan input dan hasil
+        document.getElementById("answer").value = "";
+        document.getElementById("result").innerHTML = "";
+        document.getElementById("result").className = "result";
+        
+        generatePattern(level);
+      } else {
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      document.getElementById("finalCorrect").textContent = correctAnswers;
+      document.getElementById("finalWrong").textContent = wrongAnswers;
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalLevel").textContent = level;
+      
+      document.getElementById("celebration").classList.add("active");
+    }
+
+    function resetGame() {
+      level = 1;
+      score = 0;
+      correctAnswers = 0;
+      wrongAnswers = 0;
+      lives = 3;
+      
+      document.getElementById("celebration").classList.remove("active");
+      
+      // Tampilkan tombol cek, sembunyikan tombol lanjut
+      document.querySelector("button[onclick='checkAnswer()']").style.display = 'block';
+      document.getElementById("nextBtn").style.display = 'none';
+      
+      // Kosongkan input dan hasil
+      document.getElementById("answer").value = "";
+      document.getElementById("result").innerHTML = "";
+      document.getElementById("result").className = "result";
+      
+      generatePattern(level);
+    }
+
+    function handleKeyPress(event) {
+      if (event.key === "Enter") {
+        checkAnswer();
+      }
+    }
+
+    function createConfetti() {
+      const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#6a11cb', '#2575fc'];
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = Math.random() * 15 + 5 + 'px';
+        confetti.style.height = Math.random() * 15 + 5 + 'px';
+        confetti.style.opacity = Math.random() * 0.5 + 0.5;
+        document.body.appendChild(confetti);
+        
+        // Hapus confetti setelah animasi selesai
+        setTimeout(() => {
+          confetti.remove();
+        }, 3000);
+      }
+    }
+
+    // Inisialisasi game
+    window.onload = function() {
+      generatePattern(level);
+      document.getElementById("answer").focus();
+    };
+  </script>
+</body>
+</html>

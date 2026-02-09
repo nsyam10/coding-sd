@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>📋 Rencana Pengujian & Kuis Interaktif – Anak SD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root{
+      --bg: #f0f9ff;
+      --card: #ffffff;
+      --primary: #3b82f6;
+      --secondary: #22c55e;
+      --accent: #f59e0b;
+      --danger: #ef476f;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --ring: rgba(59,130,246,.35);
+      --light-blue: #e0f2fe;
+      --light-green: #dcfce7;
+      --light-yellow: #fef3c7;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:var(--bg); color:var(--text); font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; line-height:1.6;}
+    header{background: linear-gradient(135deg, var(--primary), #60a5fa); color:#fff; padding:28px 16px; text-align:center; position:sticky; top:0; z-index:10; box-shadow: 0 8px 20px rgba(59,130,246,.25);}
+    header h1{margin:0 0 6px; font-weight:800; letter-spacing:.3px; font-size: 1.8rem;}
+    header p{margin:0; opacity:.95; font-size: 1.1rem;}
+
+    .wrap{max-width:1000px; margin:28px auto; padding: 0 16px 40px;}
+    .card{background:var(--card); border-radius:18px; padding:24px; box-shadow:0 8px 24px rgba(2,8,23,.08); border:1px solid #eef2ff; margin-bottom:24px; transition: transform 0.3s ease, box-shadow 0.3s ease;}
+    .card:hover {transform: translateY(-5px); box-shadow: 0 12px 28px rgba(2,8,23,.12);}
+    h2{color:#0b3a9b; margin-bottom:16px; display: flex; align-items: center; gap: 10px; font-size: 1.4rem;}
+    p{margin-bottom:10px}
+    ul{padding-left:24px;}
+
+    .checklist li{margin:12px 0; display: flex; align-items: center; gap: 10px;}
+    .checklist input[type="checkbox"] {width: 20px; height: 20px; accent-color: var(--primary);}
+    .quiz-container {margin-top: 20px;}
+    .quiz-item {background: var(--light-blue); padding: 16px; border-radius: 12px; margin-bottom: 16px; border-left: 4px solid var(--primary);}
+    .quiz-item.correct {background: var(--light-green); border-left-color: var(--secondary);}
+    .quiz-item.incorrect {background: #fee2e2; border-left-color: var(--danger);}
+    .quiz-options {display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px;}
+    .option-label {display: flex; align-items: center; gap: 8px; padding: 10px; background: white; border-radius: 8px; cursor: pointer; transition: all 0.2s; border: 2px solid #e5e7eb;}
+    .option-label:hover {background: #f9fafb; border-color: var(--primary);}
+    .option-label.selected {background: var(--light-blue); border-color: var(--primary); font-weight: 600;}
+    .option-label.correct {background: var(--light-green); border-color: var(--secondary);}
+    .option-label.incorrect {background: #fee2e2; border-color: var(--danger);}
+    button{padding:12px 18px; border-radius:12px; border:none; font-weight:700; cursor:pointer; margin-top:10px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;}
+    .btn-primary{background:var(--primary); color:#fff;}
+    .btn-primary:hover{background: #2563eb; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);}
+    .btn-secondary{background:var(--secondary); color:#fff;}
+    .btn-secondary:hover{background: #16a34a; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);}
+    .btn-accent{background:var(--accent); color:#fff;}
+    .btn-accent:hover{background: #d97706; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);}
+    .badge{padding:8px 14px; border-radius:999px; font-weight:700; display:inline-flex; align-items:center; gap:6px; margin-left:10px; font-size: 1rem;}
+    .badge.good{background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0}
+    .badge.warn{background:#fff7ed; color:#7c2d12; border:1px solid #fed7aa}
+    .badge.neutral{background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe}
+    .result-container {margin-top: 20px; padding: 20px; border-radius: 12px; background: #f8fafc; text-align: center;}
+    .score-display {font-size: 1.5rem; font-weight: 700; margin: 10px 0;}
+    .progress-bar {height: 20px; background: #e5e7eb; border-radius: 10px; margin: 15px 0; overflow: hidden;}
+    .progress-fill {height: 100%; background: var(--secondary); border-radius: 10px; transition: width 0.5s ease;}
+    
+    @media (max-width: 768px) {
+      .quiz-options {grid-template-columns: 1fr;}
+      header h1 {font-size: 1.5rem;}
+      h2 {font-size: 1.2rem;}
+    }
+    
+    .emoji {font-size: 1.2rem;}
+    
+    /* Animasi */
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .bounce {animation: bounce 0.5s;}
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .pulse {animation: pulse 0.5s;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fas fa-clipboard-check"></i> Rencana Pengujian & Kuis Interaktif – Anak SD</h1>
+    <p>Belajar cek aplikasi/game dengan cara mudah, seru, dan jelas</p>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <h2><i class="fas fa-bullseye"></i> 🎯 Tujuan</h2>
+      <ul>
+        <li>🕹️ Supaya game/aplikasi berjalan lancar tanpa macet</li>
+        <li>🔍 Menemukan kesalahan (bug) sebelum dipakai teman-teman</li>
+        <li>😊 Membuat aplikasi seru dan mudah dipakai anak-anak</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2><i class="fas fa-tasks"></i> 🧾 Checklist Pengujian</h2>
+      <ul class="checklist">
+        <li><input type="checkbox"> Semua tombol bisa diklik (Mulai, Kembali, Keluar)</li>
+        <li><input type="checkbox"> Karakter bergerak saat perintah (misal: Lompat)</li>
+        <li><input type="checkbox"> Skor bertambah saat mendapatkan bintang/koin</li>
+        <li><input type="checkbox"> Nama kosong memunculkan peringatan</li>
+        <li><input type="checkbox"> Tampilan rapi di HP</li>
+        <li><input type="checkbox"> Tampilan rapi di laptop</li>
+        <li><input type="checkbox"> Teman bisa main tanpa bingung</li>
+        <li><input type="checkbox"> Tidak ada error atau layar macet</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2><i class="fas fa-gamepad"></i> 🧪 Kuis Mini Interaktif</h2>
+      <p>Pilihlah jawaban yang benar dengan mengklik pilihan yang tersedia!</p>
+      
+      <div class="quiz-container" id="quiz">
+        <!-- Soal 1 -->
+        <div class="quiz-item" id="q1">
+          <p><span class="emoji">1️⃣</span> Warna langit saat cerah adalah?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q1" value="merah"> Merah
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q1" value="biru"> Biru
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q1" value="kuning"> Kuning
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 2 -->
+        <div class="quiz-item" id="q2">
+          <p><span class="emoji">2️⃣</span> Bentuk dengan 3 sisi adalah?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q2" value="segitiga"> Segitiga
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q2" value="persegi"> Persegi
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q2" value="lingkaran"> Lingkaran
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 3 -->
+        <div class="quiz-item" id="q3">
+          <p><span class="emoji">3️⃣</span> 2 + 3 = ?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q3" value="4"> 4
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q3" value="5"> 5
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q3" value="6"> 6
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 4 -->
+        <div class="quiz-item" id="q4">
+          <p><span class="emoji">4️⃣</span> Hewan yang bisa terbang adalah?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q4" value="burung"> Burung
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q4" value="ikan"> Ikan
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q4" value="kucing"> Kucing
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 5 -->
+        <div class="quiz-item" id="q5">
+          <p><span class="emoji">5️⃣</span> Buah yang berwarna orange adalah?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q5" value="jeruk"> Jeruk
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q5" value="apel"> Apel
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q5" value="anggur"> Anggur
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 6 -->
+        <div class="quiz-item" id="q6">
+          <p><span class="emoji">6️⃣</span> 7 - 2 = ?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q6" value="4"> 4
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q6" value="5"> 5
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q6" value="6"> 6
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 7 -->
+        <div class="quiz-item" id="q7">
+          <p><span class="emoji">7️⃣</span> Planet yang kita tinggali disebut?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q7" value="mars"> Mars
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q7" value="bumi"> Bumi
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q7" value="jupiter"> Jupiter
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 8 -->
+        <div class="quiz-item" id="q8">
+          <p><span class="emoji">8️⃣</span> Bentuk bulan purnama adalah?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q8" value="segitiga"> Segitiga
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q8" value="bulat"> Bulat
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q8" value="persegi"> Persegi
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 9 -->
+        <div class="quiz-item" id="q9">
+          <p><span class="emoji">9️⃣</span> Berapa banyak kaki yang dimiliki kucing?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q9" value="2"> 2
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q9" value="4"> 4
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q9" value="6"> 6
+            </label>
+          </div>
+        </div>
+        
+        <!-- Soal 10 -->
+        <div class="quiz-item" id="q10">
+          <p><span class="emoji">🔟</span> Warna daun biasanya adalah?</p>
+          <div class="quiz-options">
+            <label class="option-label">
+              <input type="radio" name="q10" value="merah"> Merah
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q10" value="hijau"> Hijau
+            </label>
+            <label class="option-label">
+              <input type="radio" name="q10" value="biru"> Biru
+            </label>
+          </div>
+        </div>
+      </div>
+      
+      <button class="btn-primary" onclick="cekJawaban()"><i class="fas fa-check-circle"></i> ✅ Cek Jawaban</button>
+      <span id="hasilQuiz" class="badge neutral">Belum Dicek</span>
+       <!-- Add back button -->
+      <button onclick="window.location.href='startegi_testing.html'"
+       class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 
+       text-white font-semibold shadow-lg hover:-translate-y-1 transition-all duration-200
+       flex items-center gap-2">
+       <span>⬅️</span>Back
+      </button>
+      <div id="resultContainer" class="result-container" style="display: none;">
+        <h3><i class="fas fa-trophy"></i> Hasil Kuis</h3>
+        <div class="score-display" id="scoreDisplay">Skor: 0/10</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <p id="resultMessage"></p>
+        <button class="btn-accent" onclick="resetKuis()"><i class="fas fa-redo"></i> Coba Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Jawaban yang benar untuk setiap soal
+    const correctAnswers = {
+      q1: "biru",
+      q2: "segitiga",
+      q3: "5",
+      q4: "burung",
+      q5: "jeruk",
+      q6: "5",
+      q7: "bumi",
+      q8: "bulat",
+      q9: "4",
+      q10: "hijau"
+    };
+    
+    // Tambahkan event listener untuk pilihan jawaban
+    document.querySelectorAll('.option-label').forEach(label => {
+      label.addEventListener('click', function() {
+        // Hapus kelas selected dari semua pilihan dalam soal yang sama
+        const questionId = this.closest('.quiz-item').id;
+        document.querySelectorAll(`#${questionId} .option-label`).forEach(opt => {
+          opt.classList.remove('selected');
+        });
+        
+        // Tambahkan kelas selected ke pilihan yang diklik
+        this.classList.add('selected');
+        
+        // Tandai input radio yang dipilih
+        const radio = this.querySelector('input[type="radio"]');
+        radio.checked = true;
+      });
+    });
+    
+    function cekJawaban() {
+      let score = 0;
+      const totalQuestions = Object.keys(correctAnswers).length;
+      
+      // Periksa setiap soal
+      for (const question in correctAnswers) {
+        const selectedOption = document.querySelector(`input[name="${question}"]:checked`);
+        const quizItem = document.getElementById(question);
+        
+        if (selectedOption) {
+          if (selectedOption.value === correctAnswers[question]) {
+            score++;
+            quizItem.classList.add('correct');
+            quizItem.classList.remove('incorrect');
+            
+            // Tandai jawaban yang benar
+            const correctLabel = quizItem.querySelector(`input[value="${correctAnswers[question]}"]`).parentElement;
+            correctLabel.classList.add('correct');
+          } else {
+            quizItem.classList.add('incorrect');
+            quizItem.classList.remove('correct');
+            
+            // Tandai jawaban yang salah dan yang benar
+            const selectedLabel = selectedOption.parentElement;
+            selectedLabel.classList.add('incorrect');
+            
+            const correctLabel = quizItem.querySelector(`input[value="${correctAnswers[question]}"]`).parentElement;
+            correctLabel.classList.add('correct');
+          }
+        } else {
+          quizItem.classList.add('incorrect');
+          
+          // Tandai jawaban yang benar untuk soal yang tidak dijawab
+          const correctLabel = quizItem.querySelector(`input[value="${correctAnswers[question]}"]`).parentElement;
+          correctLabel.classList.add('correct');
+        }
+      }
+      
+      // Tampilkan hasil
+      const hasil = document.getElementById('hasilQuiz');
+      hasil.textContent = `Skor: ${score}/${totalQuestions}`;
+      hasil.className = 'badge ' + (score === totalQuestions ? 'good' : (score >= totalQuestions/2 ? 'warn' : 'neutral'));
+      
+      // Tampilkan container hasil
+      const resultContainer = document.getElementById('resultContainer');
+      resultContainer.style.display = 'block';
+      
+      // Update tampilan skor
+      document.getElementById('scoreDisplay').textContent = `Skor: ${score}/${totalQuestions}`;
+      document.getElementById('progressFill').style.width = `${(score/totalQuestions)*100}%`;
+      
+      // Tampilkan pesan berdasarkan skor
+      const resultMessage = document.getElementById('resultMessage');
+      if (score === totalQuestions) {
+        resultMessage.textContent = 'Luar biasa! Kamu menjawab semua soal dengan benar! 🎉';
+        resultMessage.style.color = '#065f46';
+      } else if (score >= totalQuestions/2) {
+        resultMessage.textContent = 'Bagus! Kamu sudah menjawab sebagian besar soal dengan benar! 👍';
+        resultMessage.style.color = '#7c2d12';
+      } else {
+        resultMessage.textContent = 'Ayo coba lagi! Kamu pasti bisa lebih baik! 💪';
+        resultMessage.style.color = '#3730a3';
+      }
+      
+      // Scroll ke hasil
+      resultContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    function resetKuis() {
+      // Reset semua pilihan
+      document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.checked = false;
+      });
+      
+      // Reset kelas pada quiz item dan option label
+      document.querySelectorAll('.quiz-item').forEach(item => {
+        item.classList.remove('correct', 'incorrect');
+      });
+      
+      document.querySelectorAll('.option-label').forEach(label => {
+        label.classList.remove('selected', 'correct', 'incorrect');
+      });
+      
+      // Sembunyikan hasil
+      document.getElementById('resultContainer').style.display = 'none';
+      
+      // Reset badge
+      document.getElementById('hasilQuiz').textContent = 'Belum Dicek';
+      document.getElementById('hasilQuiz').className = 'badge neutral';
+      
+      // Scroll ke atas
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

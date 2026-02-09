@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+<title>Level 2 - Pola Pengulangan</title>
+<style>
+  :root{
+    --bg1:#e3f2fd; --bg2:#bbdefb;
+    --brand1:#42a5f5; --brand2:#1e88e5;
+    --ok1:#66bb6a; --ok2:#43a047;
+    --ink:#123;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ height:100%; }
+  body{
+    margin:0; min-height:100vh;
+    font-family:'Comic Sans MS','Comic Neue',cursive,Arial,sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--ink); display:flex; flex-direction:column;
+  }
+
+  /* HEADER rapi menempel di atas */
+  header{ 
+    top:0; 
+    z-index:10;
+    background:linear-gradient(90deg,var(--brand1),var(--brand2));
+    color:#fff; 
+    text-align:center; 
+    padding:12px 16px;
+    font-weight:900; 
+    box-shadow:0 2px 8px rgba(0,0,0,.18);
+  }
+  header .title{ font-size:1.15rem; }
+  header .sub{ display:block; font-size:.82rem; opacity:.95; margin-top:2px; }
+
+  .container{ width:100%; max-width:860px; margin:0 auto; padding:14px 16px 20px; flex:1; }
+
+  /* NAV: sound paling kanan */
+  .navigation{
+    display:flex; align-items:center; gap:10px; margin-bottom:10px;
+  }
+  .left-actions{ display:flex; align-items:center; gap:10px; }
+  .right-actions{ display:flex; align-items:center; gap:10px; margin-left:auto; }
+
+  .btn{
+    border:none; cursor:pointer; font-family:inherit; font-weight:900;
+    padding:12px 16px; border-radius:999px; font-size:16px;
+    box-shadow:0 4px 10px rgba(0,0,0,.12); min-height:48px;
+    transition:transform .12s ease;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn-back{ background:#ff9800; color:#fff; }
+  .btn-next{ background:linear-gradient(90deg,#00c853,#2e7d32); color:#fff; display:none; }
+  .btn-sound{
+    width:52px; height:52px; padding:0; border-radius:50%;
+    display:grid; place-items:center; background:#ffd54f; color:#222;
+    border:3px solid #fff; outline:3px solid #ffc107;
+  }
+
+  /* Progress */
+  .progress-wrap{ display:flex; align-items:center; gap:10px; margin:6px 0 10px; }
+  .progress-container{ flex:1; height:16px; background:#d8ecff; border-radius:999px; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,.2); }
+  .progress-bar{ height:100%; width:0%; background:linear-gradient(90deg,var(--ok1),var(--ok2)); transition:width .35s ease; }
+  .progress-label{ font-size:.9rem; font-weight:900; color:#174; }
+
+  /* Kartu soal */
+  .question{ background:#fff; border:2px solid #90caf9; border-radius:16px; padding:14px; margin:10px 2px; box-shadow:0 8px 18px rgba(33,150,243,.14); }
+  .q-title{ font-weight:900; color:#0d47a1; margin-bottom:10px; font-size:1rem; }
+
+  /* PATTERN: 1 baris sejajar (no wrap) + bisa geser ke samping */
+  .pattern{
+    display:flex; flex-wrap:nowrap; gap:8px; justify-content:flex-start;
+    overflow-x:auto; padding-bottom:2px; scrollbar-width:none;
+  }
+  .pattern::-webkit-scrollbar{ display:none; }
+
+  .box{
+    width:56px; height:56px; min-width:56px; min-height:56px;
+    display:flex; align-items:center; justify-content:center;
+    border:2px solid #64b5f6; border-radius:12px; background:#e3f2fd; font-size:1.5rem;
+  }
+  .box.input{ background:#fff; border-style:dashed; }
+  .answer{ width:100%; height:100%; border:none; outline:none; background:transparent; text-align:center; font-size:18px; }
+
+  .correct{ background:#c8e6c9!important; border-color:#2e7d32!important; }
+  .incorrect{ background:#ffcdd2!important; border-color:#c62828!important; }
+
+  /* Footer biasa (ikut scroll) */
+  footer{
+    background:#2196f3; color:#fff; text-align:center;
+    padding:14px 16px; font-weight:800; border-radius:0; box-shadow:none; width:100%;
+  }
+
+  @media (max-width:420px){
+    .box{ width:52px; height:52px; font-size:1.35rem; }
+    header .title{ font-size:1rem; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <span class="title">Level 2: Lengkapi Pola</span>
+    <span class="sub">Kerjakan semua soal • Sentuh jawaban di kotak</span>
+  </header>
+
+  <div class="container" role="main">
+    <nav class="navigation" aria-label="Navigasi">
+      <div class="left-actions">
+        <button class="btn btn-back" onclick="goBack()">⬅️ Back</button>
+      </div>
+      <div class="right-actions">
+        <button class="btn btn-next" id="nextBtn" onclick="goNext()">Next ➡️</button>
+        <button class="btn btn-sound" id="soundBtn" aria-label="Suara ON/OFF">🔊</button>
+      </div>
+    </nav>
+
+    <div class="progress-wrap">
+      <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+      <div class="progress-label" id="progressText">0/10</div>
+    </div>
+
+    <div id="quiz" aria-live="polite"></div>
+  </div>
+
+  <footer>Belajar Pola • Matematika Seru untuk Anak SD</footer>
+
+<script>
+class Sound{
+  constructor(){ this.ctx=null; this.enabled=true; document.addEventListener('pointerdown',()=>this._init(),{once:true}); }
+  _init(){ if(!this.ctx) this.ctx=new (window.AudioContext||window.webkitAudioContext)(); }
+  toggle(on){ this.enabled=on; if(on) this._init(); }
+  beep(freq=500,dur=.12,type='sine',vol=.18){
+    if(!this.enabled) return; this._init();
+    const t=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t+dur);
+  }
+  correct(){ this.beep(720,.12,'triangle',.22); navigator.vibrate?.(35); }
+  wrong(){ this.beep(200,.16,'sawtooth',.24); navigator.vibrate?.([25,40,25]); }
+}
+const SFX=new Sound();
+
+const questions = [
+  {q:"Lengkapi pola panah!", seq:["⬅️","➡️","⬅️","➡️","⬅️","?"], ans:"➡️"},
+  {q:"Lengkapi pola arah!", seq:["⬇️","⬆️","⬇️","⬆️","⬇️","?"], ans:"⬆️"},
+  {q:"Lengkapi pola lingkaran!", seq:["⚪","⚫","⚪","⚫","⚪","?"], ans:"⚫"},
+  {q:"Lengkapi pola kotak!", seq:["🟨","🟩","🟨","🟩","🟨","?"], ans:"🟩"},
+  {q:"Lengkapi pola hati!", seq:["❤️","💛","💚","❤️","💛","?"], ans:"💚"},
+  {q:"Lengkapi pola bintang!", seq:["⭐","🌟","⭐","🌟","⭐","?"], ans:"🌟"},
+  {q:"Lengkapi pola hewan!", seq:["🐶","🐱","🐶","🐱","🐶","?"], ans:"🐱"},
+  {q:"Lengkapi pola angka!", seq:["1","2","1","2","1","?"], ans:"2"},
+  {q:"Lengkapi pola huruf!", seq:["A","B","A","B","A","?"], ans:"B"},
+  {q:"Lengkapi pola makanan!", seq:["🍎","🍌","🍎","🍌","🍎","?"], ans:"🍌"}
+];
+
+let correctAnswers=0;
+const quiz=document.getElementById('quiz');
+const progressBar=document.getElementById('progress');
+const progressText=document.getElementById('progressText');
+const nextBtn=document.getElementById('nextBtn');
+const soundBtn=document.getElementById('soundBtn');
+
+/* Render soal – kotak jawaban (?) ada 1 di ujung kanan baris */
+questions.forEach((q,i)=>{
+  const card=document.createElement('section');
+  card.className='question';
+
+  const h=document.createElement('div');
+  h.className='q-title';
+  h.textContent=`Soal ${i+1}: ${q.q}`;
+  card.appendChild(h);
+
+  const row=document.createElement('div');
+  row.className='pattern';
+
+  q.seq.forEach(s=>{
+    const box=document.createElement('div'); box.className='box';
+    if(s==='?'){
+      box.classList.add('input');
+      const input=document.createElement('input');
+      input.className='answer'; input.maxLength=2; input.inputMode='text';
+      input.addEventListener('change',()=>check(input,box,q.ans));
+      box.appendChild(input);
+    }else{
+      box.textContent=s;
+    }
+    row.appendChild(box);
+  });
+
+  card.appendChild(row);
+  quiz.appendChild(card);
+});
+
+function check(input, box, ans){
+  const val=input.value.trim();
+  if(val===ans){
+    box.classList.remove('incorrect'); box.classList.add('correct');
+    input.disabled=true; correctAnswers++; updateProgress(); SFX.correct();
+  }else{
+    box.classList.remove('correct'); box.classList.add('incorrect');
+    SFX.wrong(); setTimeout(()=>{ box.classList.remove('incorrect'); input.value=''; },650);
+  }
+}
+function updateProgress(){
+  const pct=(correctAnswers/questions.length)*100;
+  progressBar.style.width=pct+'%';
+  progressText.textContent=`${correctAnswers}/${questions.length}`;
+  if(correctAnswers===questions.length) nextBtn.style.display='inline-block';
+}
+
+function goBack(){ window.location.href='course.html'; }
+function goNext(){ window.location.href='level3.html'; }
+soundBtn.onclick=()=>{ SFX.toggle(!SFX.enabled); soundBtn.textContent=SFX.enabled?'🔊':'🔇'; };
+</script>
+</body>
+</html>

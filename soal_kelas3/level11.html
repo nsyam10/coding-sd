@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 11 - Geo si Kucing</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #f57f17;
+      --primary-light: #fffde7;
+      --secondary: #fbc02d;
+      --success: #43a047;
+      --danger: #e53935;
+      --info: #039be5;
+      --dark: #e65100;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: var(--primary-light);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 25px 0;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path d="M30,30 Q50,10 70,30 T90,50 T70,70 T50,90 T30,70 T10,50 T30,30" stroke="white" stroke-width="8" fill="none" /></svg>');
+      opacity: 0.1;
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      position: relative;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    header p {
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    main {
+      flex: 1;
+      padding: 25px 0;
+    }
+    
+    .level-selector {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+    
+    .level-btn {
+      padding: 10px 15px;
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      background: white;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .level-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .level-btn:hover:not(.active) {
+      background: #fff3e0;
+    }
+    
+    .guide {
+      background: #fff9c4;
+      border-left: 6px solid var(--primary);
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .guide::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><circle cx="50" cy="50" r="40" stroke="%23f57f17" stroke-width="10" fill="none" /></svg>');
+      opacity: 0.1;
+      pointer-events: none;
+    }
+    
+    .color-dots {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 15px 0;
+    }
+    
+    .color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+    
+    .color-dot.green { background: #4caf50; }
+    .color-dot.yellow { background: #ffeb3b; border: 1px solid #ccc; }
+    .color-dot.red { background: #f44336; }
+    
+    .color-dot::after {
+      content: "→";
+      position: absolute;
+      right: -20px;
+      color: #777;
+    }
+    
+    .color-dot:last-child::after {
+      content: "";
+    }
+    
+    .game-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    
+    .board {
+      display: grid;
+      grid-template-columns: repeat(6, 70px);
+      grid-template-rows: repeat(6, 70px);
+      gap: 10px;
+      position: relative;
+      background: #fff9c4;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .circle {
+      width: 60px;
+      height: 60px;
+      border: 3px solid #aaa;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+    
+    .circle:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .circle.green { background: #4caf50; color: white; }
+    .circle.yellow { background: #ffeb3b; }
+    .circle.red { background: #f44336; color: white; }
+    
+    .house {
+      grid-column: 3 / span 2;
+      grid-row: 6;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .house img {
+      width: 80px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+    }
+    
+    .cat {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .cat img {
+      width: 70px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+    
+    .controls {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      gap: 8px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .back { background: var(--danger); color: white; }
+    .restart { background: var(--secondary); color: #333; }
+    .check { background: var(--info); color: white; }
+    .next { background: var(--success); color: white; }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    .level-info {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 15px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      header p {
+        font-size: 1rem;
+      }
+      
+      .board {
+        grid-template-columns: repeat(6, 50px);
+        grid-template-rows: repeat(6, 50px);
+        gap: 8px;
+        padding: 15px;
+      }
+      
+      .circle {
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+      }
+      
+      .cat img, .house img {
+        width: 50px;
+      }
+      
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      button {
+        width: 100%;
+        max-width: 300px;
+      }
+    }
+    
+    /* Animasi kucing berjalan */
+    @keyframes walk {
+      0% { transform: translateX(0) rotate(0); }
+      25% { transform: translateX(5px) rotate(-5deg); }
+      50% { transform: translateX(10px) rotate(0); }
+      75% { transform: translateX(5px) rotate(5deg); }
+      100% { transform: translateX(0) rotate(0); }
+    }
+    
+    .walking {
+      animation: walk 1s infinite;
+    }
+    
+    /* Efek konfeti */
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  
+  <header>
+    <div class="container">
+      <h1><i class="fas fa-cat"></i> Level 11 - Geo si Kucing 🐱</h1>
+      <p>Bantu Geo sampai rumah dengan mengikuti pola warna!</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="level-selector" id="levelSelector">
+      <button class="level-btn active" data-level="1">Level 1</button>
+      <button class="level-btn" data-level="2">Level 2</button>
+      <button class="level-btn" data-level="3">Level 3</button>
+      <button class="level-btn" data-level="4">Level 4</button>
+      <button class="level-btn" data-level="5">Level 5</button>
+      <button class="level-btn" data-level="6">Level 6</button>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <div class="level-info" id="levelInfo">
+      Level 1: Pola Hijau → Kuning → Merah
+    </div>
+    
+    <div class="guide">
+      <h3><i class="fas fa-info-circle"></i> Panduan:</h3>
+      <p>Klik pada lingkaran untuk mengubah warnanya sesuai pola!</p>
+      <div class="color-dots">
+        <div class="color-dot green"></div>
+        <div class="color-dot yellow"></div>
+        <div class="color-dot red"></div>
+      </div>
+      <p>Buat jalur yang benar agar Geo si kucing bisa sampai ke rumah!</p>
+    </div>
+
+    <div class="game-container">
+      <div class="board" id="board">
+        <!-- Baris 1 -->
+        <div class="cat"><img src="https://cdn-icons-png.flaticon.com/512/616/616430.png" alt="Kucing Geo"></div>
+        <div class="circle" data-index="0"></div>
+        <div class="circle" data-index="1"></div>
+        <div class="circle" data-index="2"></div>
+        <div class="circle" data-index="3"></div>
+        <div class="circle" data-index="4"></div>
+
+        <!-- Baris 2 -->
+        <div class="circle" data-index="5"></div>
+        <div class="circle" data-index="6"></div>
+        <div class="circle" data-index="7"></div>
+        <div class="circle" data-index="8"></div>
+        <div class="circle" data-index="9"></div>
+        <div class="circle" data-index="10"></div>
+
+        <!-- Baris 3 -->
+        <div class="circle" data-index="11"></div>
+        <div class="circle" data-index="12"></div>
+        <div class="circle" data-index="13"></div>
+        <div class="circle" data-index="14"></div>
+        <div class="circle" data-index="15"></div>
+        <div class="circle" data-index="16"></div>
+
+        <!-- Baris 4 -->
+        <div class="circle" data-index="17"></div>
+        <div class="circle" data-index="18"></div>
+        <div class="circle" data-index="19"></div>
+        <div class="circle" data-index="20"></div>
+        <div class="circle" data-index="21"></div>
+        <div class="circle" data-index="22"></div>
+
+        <!-- Baris 5 -->
+        <div class="circle" data-index="23"></div>
+        <div class="circle" data-index="24"></div>
+        <div class="circle" data-index="25"></div>
+        <div class="circle" data-index="26"></div>
+        <div class="circle" data-index="27"></div>
+        <div class="circle" data-index="28"></div>
+
+        <!-- Baris 6 -->
+        <div class="circle" data-index="29"></div>
+        <div class="circle" data-index="30"></div>
+        <div class="house"><img src="https://cdn-icons-png.flaticon.com/512/489/489941.png" alt="Rumah Kucing"></div>
+        <div class="circle" data-index="31"></div>
+        <div class="circle" data-index="32"></div>
+        <div class="circle" data-index="33"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="back" onclick="window.location.href='course.html'">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button class="restart" onclick="resetBoard()">
+        <i class="fas fa-redo"></i> Restart
+      </button>
+      <button class="check" onclick="checkPattern()">
+        <i class="fas fa-check"></i> Cek Jawaban
+      </button>
+      <button class="next" id="nextBtn" disabled>
+        Next <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-paw"></i> Level 11 - Susun pola warna agar Geo bisa sampai rumah!</p>
+  </footer>
+
+  <script>
+    const circles = document.querySelectorAll('.circle');
+    const colors = ["green", "yellow", "red"];
+    const levels = {
+      1: { pattern: [0, 1, 2], name: "Hijau → Kuning → Merah" },
+      2: { pattern: [0, 2, 1], name: "Hijau → Merah → Kuning" },
+      3: { pattern: [1, 0, 2], name: "Kuning → Hijau → Merah" },
+      4: { pattern: [1, 2, 0], name: "Kuning → Merah → Hijau" },
+      5: { pattern: [2, 0, 1], name: "Merah → Hijau → Kuning" },
+      6: { pattern: [2, 1, 0], name: "Merah → Kuning → Hijau" }
+    };
+    
+    let currentLevel = 1;
+    let answerPattern = [];
+
+    // Inisialisasi level pertama
+    function initLevel(level) {
+      currentLevel = level;
+      document.getElementById('levelInfo').textContent = `Level ${level}: Pola ${levels[level].name}`;
+      
+      // Update tombol level aktif
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.level == level);
+      });
+      
+      // Generate pola jawaban
+      answerPattern = [];
+      for(let i = 0; i < circles.length; i++) {
+        answerPattern.push(colors[levels[level].pattern[i % 3]]);
+      }
+      
+      resetBoard();
+    }
+
+    // Klik lingkaran untuk ganti warna
+    circles.forEach(c => {
+      c.addEventListener('click', () => {
+        let currentColor = "";
+        for (const color of colors) {
+          if (c.classList.contains(color)) {
+            currentColor = color;
+            break;
+          }
+        }
+        
+        c.classList.remove("green", "yellow", "red");
+        const currentIndex = colors.indexOf(currentColor);
+        const nextIndex = (currentIndex + 1) % colors.length;
+        c.classList.add(colors[nextIndex]);
+      });
+    });
+
+    function resetBoard(){
+      circles.forEach(c => c.classList.remove("green", "yellow", "red"));
+      document.getElementById("nextBtn").disabled = true;
+    }
+
+    function checkPattern(){
+      let correct = true;
+      circles.forEach((c, i) => {
+        let currentColor = "";
+        for (const color of colors) {
+          if (c.classList.contains(color)) {
+            currentColor = color;
+            break;
+          }
+        }
+        
+        if(!currentColor || currentColor !== answerPattern[i]){
+          correct = false;
+        }
+      });
+
+      if(correct){
+        // Tampilkan konfeti
+        document.getElementById("confetti").style.display = "block";
+        
+        // Animasi kucing berjalan
+        document.querySelector('.cat img').classList.add('walking');
+        
+        setTimeout(() => {
+          alert(`🎉 Selamat! Pola warna benar. Geo bisa sampai rumah! Level ${currentLevel} selesai.`);
+          document.getElementById("nextBtn").disabled = false;
+          
+          // Hentikan animasi
+          document.querySelector('.cat img').classList.remove('walking');
+          document.getElementById("confetti").style.display = "none";
+        }, 1000);
+      } else {
+        alert("❌ Masih ada yang salah. Periksa lagi pola warnanya!");
+      }
+    }
+    
+    // Setup level selector
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        initLevel(parseInt(btn.dataset.level));
+      });
+    });
+    
+    // Next button handler
+    document.getElementById("nextBtn").onclick = function() {
+      if (currentLevel < 6) {
+        initLevel(currentLevel + 1);
+        this.disabled = true;
+      } else {
+        alert("🎊 Selamat! Anda telah menyelesaikan semua level!");
+        window.location.href = "level12.html";
+      }
+    };
+    
+    // Inisialisasi level pertama
+    document.addEventListener("DOMContentLoaded", function() {
+      initLevel(1);
+      
+      // Animate progress bar on load
+      setTimeout(function() {
+        document.getElementById("progress").style.width = "16%"; // 1/6 levels
+      }, 300);
+    });
+  </script>
+</body>
+</html>

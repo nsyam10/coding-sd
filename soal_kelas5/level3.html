@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 3 – Strategi & Robot</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', Arial, sans-serif;
+      background: linear-gradient(135deg, #89f7fe, #66a6ff);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #003f88;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .question {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f0f8ff;
+    }
+    .question h3 { margin: 0 0 10px; }
+    .options label {
+      display: block;
+      margin-bottom: 8px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+    .options label:hover {
+      background: #d0ebff;
+    }
+    .notif {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    footer {
+      background: #003f88;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      font-size: 14px;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-back { background: #ff7675; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-next { background: #55efc4; color: #000; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>Level 3 – Strategi & Robot</header>
+  <div class="container">
+    <form id="quizForm"></form>
+
+    <div class="buttons">
+      <a href="course.html"><button type="button" class="btn-back">⬅ Back</button></a>
+      <button type="button" class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <a href="level4.html"><button id="nextBtn" type="button" class="btn-next" disabled>➡ Next Level</button></a>
+    </div>
+  </div>
+  <footer>
+    🤖 Level 3 – Strategi & Robot | Jawab semua soal dengan benar untuk lanjut ke Level 4
+  </footer>
+
+  <script>
+    const questions = [
+      {
+        q: "Jika ingin membuat robot berjalan maju 3 langkah, strategi yang benar adalah…",
+        options: [
+          "Jalan mundur – lompat – tidur",
+          "Jalan 1 langkah – jalan 1 langkah – jalan 1 langkah",
+          "Putar kanan – putar kiri – lompat",
+          "Tidur – makan – minum"
+        ],
+        answer: 1
+      },
+      {
+        q: "Saat memprogram robot agar menyalakan lampu, strategi langkah kecil yang tepat adalah…",
+        options: [
+          "Ambil kabel – sambungkan ke baterai – tekan tombol lampu ON",
+          "Lompat – lari – jongkok",
+          "Makan roti – minum susu – tidur",
+          "Nonton TV – main game – tidur"
+        ],
+        answer: 0
+      },
+      {
+        q: "Untuk membuat robot sederhana menyapa 'Halo!', urutan program yang benar adalah…",
+        options: [
+          "START – Hidupkan robot – Tampilkan kata 'Halo!' – END",
+          "START – Lompat – Tidur – END",
+          "START – Minum jus – Main bola – END",
+          "START – Lari – Putar – END"
+        ],
+        answer: 0
+      },
+      {
+        q: "Jika ingin membuat strategi agar robot bisa mengambil bola, langkah kecilnya adalah…",
+        options: [
+          "Dekati bola – ambil bola dengan tangan robot – angkat bola",
+          "Tidur – bangun – makan",
+          "Lompat – berputar – jatuh",
+          "Nonton – nyanyi – main gitar"
+        ],
+        answer: 0
+      },
+      {
+        q: "Mengapa penting membuat strategi sebelum memprogram robot?",
+        options: [
+          "Supaya robot bisa mengikuti langkah dengan benar",
+          "Supaya robot bingung",
+          "Supaya robot tidak bergerak",
+          "Supaya lebih ribet"
+        ],
+        answer: 0
+      },
+      {
+        q: "Jika ingin robot berbelok ke kanan, strategi yang benar adalah…",
+        options: [
+          "Putar roda kiri maju – roda kanan diam",
+          "Putar roda kanan maju – roda kiri maju",
+          "Putar semua roda mundur",
+          "Robot diam di tempat"
+        ],
+        answer: 0
+      },
+      {
+        q: "Saat robot ingin mematikan kipas angin, langkah kecil yang benar adalah…",
+        options: [
+          "Tekan tombol OFF pada kipas",
+          "Nyalakan kipas lebih kencang",
+          "Tidur di samping kipas",
+          "Makan di dekat kipas"
+        ],
+        answer: 0
+      },
+      {
+        q: "Robot ingin mengantarkan buku ke meja guru. Strategi langkah kecil yang tepat adalah…",
+        options: [
+          "Ambil buku – jalan ke meja guru – letakkan buku",
+          "Ambil sepatu – lari – lompat",
+          "Tidur – bangun – makan",
+          "Nyanyi – main gitar – duduk"
+        ],
+        answer: 0
+      },
+      {
+        q: "Robot sedang diminta untuk menyiram tanaman. Urutan strategi yang benar adalah…",
+        options: [
+          "Ambil air – bawa ke tanaman – siram tanaman",
+          "Lari – lompat – tidur",
+          "Makan – minum – tidur",
+          "Main bola – duduk – nyanyi"
+        ],
+        answer: 0
+      },
+      {
+        q: "Jika robot ingin berhenti bekerja dengan aman, urutan yang benar adalah…",
+        options: [
+          "STOP – Matikan sistem – Simpan energi – END",
+          "STOP – Lompat – Lari – END",
+          "STOP – Makan – Tidur – END",
+          "STOP – Nyanyi – Menari – END"
+        ],
+        answer: 0
+      }
+    ];
+
+    const form = document.getElementById("quizForm");
+
+    questions.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.innerHTML = `<h3>${index+1}. ${item.q}</h3>`;
+      const optDiv = document.createElement("div");
+      optDiv.className = "options";
+
+      item.options.forEach((opt, i) => {
+        optDiv.innerHTML += `
+          <label>
+            <input type="radio" name="q${index}" value="${i}" onchange="checkAnswer(${index}, ${i})"> ${opt}
+          </label>`;
+      });
+
+      const notif = document.createElement("div");
+      notif.id = `notif${index}`;
+      notif.className = "notif";
+
+      div.appendChild(optDiv);
+      div.appendChild(notif);
+      form.appendChild(div);
+    });
+
+    let correctAnswers = Array(questions.length).fill(false);
+
+    function checkAnswer(qIndex, selected) {
+      const notif = document.getElementById(`notif${qIndex}`);
+      if (selected === questions[qIndex].answer) {
+        notif.style.color = "green";
+        notif.textContent = "✅ Selamat kamu benar!";
+        correctAnswers[qIndex] = true;
+      } else {
+        notif.style.color = "red";
+        notif.textContent = "❌ Jawaban salah, coba lagi!";
+        correctAnswers[qIndex] = false;
+      }
+      checkAllCorrect();
+    }
+
+    function checkAllCorrect() {
+      const nextBtn = document.getElementById("nextBtn");
+      if (correctAnswers.every(val => val === true)) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

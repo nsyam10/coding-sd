@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Belajar Coding SD</title>
+  <!-- Font ramah anak -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --text: #1e293b;
+      --primary: #25c2a0;
+      --secondary: #ffcc00;
+      --accent: #ff6b6b;
+      --purple: #7c4dff;
+      --blue: #4dabf7;
+      --card: #ffffff;
+      --muted: #e6f2ff;
+      --shadow: 0 10px 20px rgba(0, 0, 0, .07);
+      --radius-xl: 20px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Baloo 2', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg), #eaf6ff 40%, #e7fff6);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(90deg, var(--primary), var(--blue));
+      color: #fff;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #ffe082);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #7a4;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .15);
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      letter-spacing: .5px;
+      margin: 0
+    }
+
+    nav {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      flex: 1;
+      text-align: center;
+      border: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      transition: transform .08s ease, box-shadow .2s;
+    }
+
+    .nav-btn.active {
+      /* outline: 4px solid rgba(255, 255, 255, .55) */
+      background-color: #e6f7ff;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 16px auto;
+      padding: 0 16px 80px
+    }
+
+    /* Kartu/section umum */
+    .section {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: none;
+      animation: pop .25s ease;
+    }
+
+    .section.active {
+      display: block
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(.98);
+        opacity: .4
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    /* DASHBOARD */
+    .grid6 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px
+    }
+
+    @media(min-width:720px) {
+      .grid6 {
+        grid-template-columns: repeat(3, 1fr)
+      }
+    }
+
+    @media(min-width:1000px) {
+      .grid6 {
+        grid-template-columns: repeat(6, 1fr)
+      }
+    }
+
+    .big-tile {
+      height: 140px;
+      border-radius: 22px;
+      padding: 14px;
+      color: #0b1020;
+      font-weight: 800;
+      font-size: 1.1rem;
+      background: var(--muted);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      border: 0;
+      text-align: left;
+    }
+
+    .big-tile span {
+      opacity: .9
+    }
+
+    .big-tile .emoji {
+      font-size: 32px;
+      margin-bottom: 8px
+    }
+
+    .big-tile .progress-info {
+      font-size: 0.8rem;
+      opacity: 0.7
+    }
+
+    .tile-kelas1 {
+      background: linear-gradient(135deg, #fef3c7, #fcd34d)
+    }
+
+    .tile-kelas2 {
+      background: linear-gradient(135deg, #ddd6fe, #c4b5fd)
+    }
+
+    .tile-kelas3 {
+      background: linear-gradient(135deg, #fed7e2, #fbb6ce)
+    }
+
+    .tile-kelas4 {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0)
+    }
+
+    .tile-kelas5 {
+      background: linear-gradient(135deg, #fce7f3, #f9a8d4)
+    }
+
+    .tile-kelas6 {
+      background: linear-gradient(135deg, #e0f2fe, #7dd3fc)
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">{ }</div>
+      <h1>Belajar Coding SD</h1>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-target="dashboard">🏠 Dashboard</button>
+      <button class="nav-btn" data-target="course">📚 Course</button>
+      <button class="nav-btn" data-target="laboratory">🧪 Laboratory</button>
+      <button class="nav-btn" data-target="game">🎮 Game</button>
+      <button class="nav-btn" data-target="strategi">🧠 Strategi</button>
+      <button class="nav-btn" data-target="informasi">📖 Informasi</button>
+      <button class="nav-btn" data-target="profil">👦 Profil</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="dashboard" class="section active">
+      <h2>🏠 Dashboard - Selamat Datang!</h2>
+      <p id="welcomeText">Selamat datang di platform belajar coding untuk anak SD!</p>
+      <div class="grid6" style="margin-top:16px">
+        <button class="big-tile tile-kelas1" data-target="course">
+          <div>
+            <div class="emoji">📚</div><span>Mulai Belajar</span>
+          </div>
+        </button>
+        <button class="big-tile tile-kelas2" data-target="laboratory">
+          <div>
+            <div class="emoji">🧪</div><span>Eksperimen</span>
+          </div>
+        </button>
+        <button class="big-tile tile-kelas3" data-target="game">
+          <div>
+            <div class="emoji">🎮</div><span>Main Game</span>
+          </div>
+        </button>
+        <button class="big-tile tile-kelas4" data-target="strategi">
+          <div>
+            <div class="emoji">🧠</div><span>Strategi</span>
+          </div>
+        </button>
+        <button class="big-tile tile-kelas5" data-target="informasi">
+          <div>
+            <div class="emoji">📖</div><span>Informasi</span>
+          </div>
+        </button>
+        <button class="big-tile tile-kelas6" data-target="profil">
+          <div>
+            <div class="emoji">👦</div><span>Profil</span>
+          </div>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- SCRIPT NAVIGASI -->
+  <script>
+    // Ambil nama pengguna dari localStorage
+    window.addEventListener("DOMContentLoaded", () => {
+      const welcomeText = document.getElementById("welcomeText");
+      const username = localStorage.getItem("username") || "Player_001";
+      welcomeText.textContent = "Halo, " + username + "! Selamat datang di platform belajar coding untuk anak SD!";
+    });
+
+    // Semua tombol navbar
+    const navButtons = document.querySelectorAll('.nav-btn');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        const pageMap = {
+          dashboard: 'dashboard.html',
+          course: 'course.html',
+          laboratory: 'laboratory.html',
+          game: 'game.html',
+          strategi: 'strategi.html',
+          informasi: 'informasi.html',
+          profil: 'profil.html'
+        };
+        if (pageMap[target]) window.location.href = pageMap[target];
+      });
+    });
+
+    // Tombol tile dashboard
+    const quickTiles = document.querySelectorAll('.big-tile');
+    quickTiles.forEach(tile => {
+      tile.addEventListener('click', () => {
+        const target = tile.dataset.target;
+        const pageMap = {
+          dashboard: 'index.html',
+          course: 'course.html',
+          laboratory: 'laboratory.html',
+          game: 'game.html',
+          strategi: 'strategi.html',
+          informasi: 'informasi.html',
+          profil: 'profil.html'
+        };
+        if (pageMap[target]) window.location.href = pageMap[target];
+      });
+    });
+  </script>
+</body>
+
+</html>

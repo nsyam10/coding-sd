@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Balap Kode Seru! — Latihan Mengetik Cepat</title>
+  <style>
+    :root {
+      --bg-primary: #4f46e5;
+      --bg-secondary: #7c3aed;
+      --accent: #f59e0b;
+      --accent-secondary: #ef4444;
+      --success: #10b981;
+      --text-light: #ffffff;
+      --text-dark: #1f2937;
+      --card-bg: rgba(255, 255, 255, 0.9);
+    }
+    
+    * {
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+    
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    
+    .app {
+      max-width: 960px;
+      width: 100%;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .header h1 {
+      font-size: 2.5rem;
+      margin: 0;
+      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+      color: var(--accent);
+    }
+    
+    .header p {
+      font-size: 1.2rem;
+      margin: 5px 0 0;
+    }
+    
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      border: 3px solid var(--accent);
+    }
+    
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+    
+    select, button {
+      padding: 12px 16px;
+      border-radius: 50px;
+      border: none;
+      font-family: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+      background: var(--bg-primary);
+      color: white;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+    }
+    
+    select {
+      background: white;
+      color: var(--text-dark);
+      border: 2px solid var(--bg-primary);
+    }
+    
+    button {
+      background: var(--accent);
+      font-weight: bold;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.1);
+    }
+    
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.1);
+    }
+    
+    #btnStart {
+      background: var(--success);
+    }
+    
+    #btnReset {
+      background: var(--accent-secondary);
+    }
+    
+    .snippet-container {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    
+    .snippet {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #cfe9ff;
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 260px;
+      border: 2px solid var(--accent);
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    .char {
+      opacity: 0.8;
+    }
+    
+    .char.correct {
+      color: var(--success);
+      opacity: 1;
+      text-shadow: 0 0 5px rgba(16, 185, 129, 0.5);
+    }
+    
+    .char.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      color: #ffb4b4;
+      border-radius: 2px;
+    }
+    
+    .char.current {
+      background: rgba(255, 255, 255, 0.1);
+      border-bottom: 3px solid var(--accent);
+      animation: blink 1s infinite;
+    }
+    
+    .race-track {
+      margin: 20px 0;
+    }
+    
+    .track-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    
+    .track {
+      height: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, var(--success), var(--accent));
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    
+    .opponent {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      margin-top: 15px;
+      border-radius: 999px;
+      position: relative;
+    }
+    
+    .opponent .bar {
+      height: 100%;
+      background: var(--accent-secondary);
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    
+    .player-icon, .opponent-icon {
+      position: absolute;
+      top: -10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: white;
+      z-index: 10;
+    }
+    
+    .player-icon {
+      left: 0;
+      background: var(--accent);
+      transform: translateX(-50%);
+    }
+    
+    .opponent-icon {
+      left: 0;
+      background: var(--accent-secondary);
+      transform: translateX(-50%);
+    }
+    
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    
+    .stat {
+      background: var(--bg-primary);
+      padding: 12px;
+      border-radius: 12px;
+      min-width: 100px;
+      text-align: center;
+      display: inline-block;
+      margin: 4px;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+    }
+    
+    .stat .label {
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+    
+    .stat .num {
+      font-weight: bold;
+      font-size: 1.4rem;
+    }
+    
+    #hiddenInput {
+      position: fixed;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 720px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--accent);
+      color: var(--text-dark);
+      font-family: 'Courier New', monospace;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .character {
+      position: absolute;
+      bottom: 0;
+      width: 60px;
+      height: 80px;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="30" r="20" fill="%23f59e0b"/><rect x="30" y="50" width="40" height="40" fill="%234f46e5"/></svg>');
+      background-repeat: no-repeat;
+      transition: left 0.5s ease;
+      z-index: 100;
+    }
+    
+    .game-over {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    
+    .game-over.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    
+    .result-card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .result-card h2 {
+      color: var(--bg-primary);
+      margin-top: 0;
+    }
+    
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .result-stat {
+      background: var(--bg-primary);
+      color: white;
+      padding: 15px;
+      border-radius: 12px;
+    }
+    
+    .result-stat .value {
+      font-size: 24px;
+      font-weight: bold;
+      display: block;
+    }
+    
+    @keyframes blink {
+      0%, 100% { border-bottom-color: var(--accent); }
+      50% { border-bottom-color: transparent; }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes celebrate {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @media (max-width: 768px) {
+      .controls {
+        flex-direction: column;
+      }
+      
+      select, button {
+        width: 100%;
+      }
+      
+      .stats {
+        flex-direction: column;
+      }
+      
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .snippet {
+        font-size: 14px;
+        padding: 15px;
+      }
+      
+      .stat {
+        width: 100%;
+      }
+      
+      .result-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 1.8rem;
+      }
+      
+      .header p {
+        font-size: 1rem;
+      }
+      
+      .card {
+        padding: 15px;
+      }
+      
+      .snippet {
+        font-size: 13px;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>🏎️ Balap Kode Seru! 🏁</h1>
+    <p>Ayo latihan mengetik dengan cepat dan tepat!</p>
+  </div>
+  
+  <div class="card">
+    <div class="controls">
+      <select id="snippetSelect"></select>
+      <select id="modeSelect">
+        <option value="finish">Sampai selesai</option>
+        <option value="60">60 detik</option>
+        <option value="120">120 detik</option>
+      </select>
+      <select id="difficulty">
+        <option value="easy">Mudah</option>
+        <option value="medium">Sedang</option>
+        <option value="hard">Sulit</option>
+      </select>
+      <button id="btnStart">Mulai Balapan! 🚀</button>
+      <button id="btnReset">Ulangi 🔄</button>
+      <button class="btn-back" onclick="window.location.href='../menu/game.html'">⬅️ Kembali ke Menu</button>
+    </div>
+
+    <div class="snippet-container">
+      <div class="snippet" id="snippetDisplay"></div>
+    </div>
+    
+    <div class="race-track">
+      <div class="track-label">
+        <span>Kamu 🧑</span>
+        <span>Lawan 🤖</span>
+      </div>
+      <div class="track">
+        <div class="progress" id="playerProgress"></div>
+        <div class="player-icon">🧑</div>
+      </div>
+      <div class="opponent">
+        <div class="bar" id="opProgress"></div>
+        <div class="opponent-icon">🤖</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Kecepatan (WPM)</div>
+        <div class="num" id="wpm">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Akurasi</div>
+        <div class="num" id="acc">100%</div>
+      </div>
+      <div class="stat">
+        <div class="label">Salah</div>
+        <div class="num" id="errors">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Progress</div>
+        <div class="num" id="percent">0%</div>
+      </div>
+      <div class="stat">
+        <div class="label">Waktu</div>
+        <div class="num" id="timeLeft">--</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="text" id="hiddenInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+
+<div class="game-over" id="gameOver">
+  <div class="result-card">
+    <h2 id="resultTitle">Permainan Selesai!</h2>
+    <div class="result-stats">
+      <div class="result-stat">
+        <span>Kecepatan</span>
+        <span class="value" id="resultWpm">0 WPM</span>
+      </div>
+      <div class="result-stat">
+        <span>Akurasi</span>
+        <span class="value" id="resultAcc">100%</span>
+      </div>
+      <div class="result-stat">
+        <span>Kesalahan</span>
+        <span class="value" id="resultErrors">0</span>
+      </div>
+      <div class="result-stat">
+        <span>Waktu</span>
+        <span class="value" id="resultTime">--</span>
+      </div>
+    </div>
+    <button id="btnPlayAgain">Main Lagi</button>
+  </div>
+</div>
+
+<script>
+  // Data cuplikan kode untuk berbagai tingkat kesulitan
+  const codeSnippets = {
+    easy: [
+      {
+        title: "HTML Dasar",
+        code: `<!DOCTYPE html>
+<html>
+<head>
+  <title>Halo Dunia</title>
+</head>
+<body>
+  <h1>Halo, Dunia!</h1>
+  <p>Ini adalah paragraf pertama.</p>
+  <p>Ini adalah paragraf kedua.</p>
+</body>
+</html>`
+      },
+      {
+        title: "CSS Sederhana",
+        code: `body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  background-color: #f0f0f0;
+}
+
+.header {
+  background-color: #4CAF50;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}`
+      }
+    ],
+    medium: [
+      {
+        title: "JavaScript Function",
+        code: `function hitungTotal(harga, jumlah, pajak) {
+  const subTotal = harga * jumlah;
+  const totalPajak = subTotal * (pajak / 100);
+  const total = subTotal + totalPajak;
+  
+  return total.toFixed(2);
+}
+
+function sapaPengguna(nama, waktu = 'pagi') {
+  return \`Selamat \${waktu}, \${nama}! Semoga harimu menyenangkan.\`;
+}
+
+const hasil = hitungTotal(15000, 3, 10);
+console.log(hasil);`
+      },
+      {
+        title: "Array Methods",
+        code: `const angka = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// Filter angka genap
+const genap = angka.filter(n => n % 2 === 0);
+
+// Map untuk kuadrat
+const kuadrat = angka.map(n => n * n);
+
+// Reduce untuk jumlah
+const jumlah = angka.reduce((total, n) => total + n, 0);
+
+console.log('Genap:', genap);
+console.log('Kuadrat:', kuadrat);
+console.log('Jumlah:', jumlah);`
+      }
+    ],
+    hard: [
+      {
+        title: "Promise & Async/Await",
+        code: `async function fetchData(url) {
+  try {
+    const response = await fetch(url);
+    
+    if (!response.ok) {
+      throw new Error(\`HTTP error! Status: \${response.status}\`);
+    }
+    
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Gagal mengambil data:', error);
+    throw error;
+  }
+}
+
+function timeout(ms) {
+  return new Promise((_, reject) => {
+    setTimeout(() => {
+      reject(new Error('Timeout'));
+    }, ms);
+  });
+}
+
+async function fetchWithTimeout(url, ms) {
+  return Promise.race([fetchData(url), timeout(ms)]);
+}`
+      },
+      {
+        title: "React Component",
+        code: `import React, { useState, useEffect } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
+  
+  useEffect(() => {
+    let intervalId;
+    
+    if (isRunning) {
+      intervalId = setInterval(() => {
+        setCount(prevCount => prevCount + 1);
+      }, 1000);
+    }
+    
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
+  }, [isRunning]);
+  
+  const handleReset = () => {
+    setCount(0);
+    setIsRunning(false);
+  };
+  
+  return (
+    <div className="counter">
+      <h1>Penghitung: {count}</h1>
+      <button onClick={() => setIsRunning(!isRunning)}>
+        {isRunning ? 'Jeda' : 'Mulai'}
+      </button>
+      <button onClick={handleReset}>Reset</button>
+    </div>
+  );
+}
+
+export default Counter;`
+      }
+    ]
+  };
+
+  // Variabel global untuk status game
+  let gameState = {
+    isPlaying: false,
+    startTime: null,
+    currentSnippet: '',
+    typedChars: 0,
+    correctChars: 0,
+    errors: 0,
+    currentIndex: 0,
+    timerInterval: null,
+    opponentInterval: null,
+    timeLimit: 0,
+    totalTime: 0
+  };
+
+  // Elemen DOM
+  const elements = {
+    snippetSelect: document.getElementById('snippetSelect'),
+    modeSelect: document.getElementById('modeSelect'),
+    difficulty: document.getElementById('difficulty'),
+    btnStart: document.getElementById('btnStart'),
+    btnReset: document.getElementById('btnReset'),
+    snippetDisplay: document.getElementById('snippetDisplay'),
+    hiddenInput: document.getElementById('hiddenInput'),
+    wpm: document.getElementById('wpm'),
+    acc: document.getElementById('acc'),
+    errors: document.getElementById('errors'),
+    percent: document.getElementById('percent'),
+    timeLeft: document.getElementById('timeLeft'),
+    playerProgress: document.getElementById('playerProgress'),
+    opProgress: document.getElementById('opProgress'),
+    gameOver: document.getElementById('gameOver'),
+    resultTitle: document.getElementById('resultTitle'),
+    resultWpm: document.getElementById('resultWpm'),
+    resultAcc: document.getElementById('resultAcc'),
+    resultErrors: document.getElementById('resultErrors'),
+    resultTime: document.getElementById('resultTime'),
+    btnPlayAgain: document.getElementById('btnPlayAgain')
+  };
+
+  // Inisialisasi game
+  function initGame() {
+    populateSnippetSelect();
+    setupEventListeners();
+  }
+
+  // Mengisi dropdown dengan cuplikan kode
+  function populateSnippetSelect() {
+    const difficulty = elements.difficulty.value;
+    const snippets = codeSnippets[difficulty];
+    
+    elements.snippetSelect.innerHTML = '';
+    
+    snippets.forEach((snippet, index) => {
+      const option = document.createElement('option');
+      option.value = index;
+      option.textContent = snippet.title;
+      elements.snippetSelect.appendChild(option);
+    });
+    
+    // Tampilkan cuplikan pertama
+    displaySnippet(0);
+  }
+
+  // Menampilkan cuplikan kode yang dipilih
+  function displaySnippet(index) {
+    const difficulty = elements.difficulty.value;
+    const snippet = codeSnippets[difficulty][index];
+    
+    elements.snippetDisplay.innerHTML = '';
+    gameState.currentSnippet = snippet.code;
+    
+    // Buat elemen untuk setiap karakter
+    snippet.code.split('').forEach(char => {
+      const charSpan = document.createElement('span');
+      charSpan.classList.add('char');
+      charSpan.textContent = char;
+      elements.snippetDisplay.appendChild(charSpan);
+    });
+    
+    // Set karakter pertama sebagai current
+    if (elements.snippetDisplay.firstChild) {
+      elements.snippetDisplay.firstChild.classList.add('current');
+    }
+  }
+
+  // Setup event listeners
+  function setupEventListeners() {
+    // Perubahan difficulty
+    elements.difficulty.addEventListener('change', () => {
+      populateSnippetSelect();
+    });
+    
+    // Perubahan cuplikan
+    elements.snippetSelect.addEventListener('change', () => {
+      displaySnippet(parseInt(elements.snippetSelect.value));
+      resetGame();
+    });
+    
+    // Tombol mulai
+    elements.btnStart.addEventListener('click', () => {
+      if (!gameState.isPlaying) {
+        startGame();
+      }
+    });
+    
+    // Tombol reset
+    elements.btnReset.addEventListener('click', resetGame);
+    
+    // Input dari pengguna
+    elements.hiddenInput.addEventListener('input', handleInput);
+    elements.hiddenInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' || e.key === 'Delete') {
+        e.preventDefault();
+      }
+    });
+    
+    // Klik di mana saja untuk fokus ke input
+    document.addEventListener('click', () => {
+      if (gameState.isPlaying) {
+        elements.hiddenInput.focus();
+      }
+    });
+    
+    // Tombol play again
+    elements.btnPlayAgain.addEventListener('click', () => {
+      elements.gameOver.classList.remove('active');
+      resetGame();
+    });
+  }
+
+  // Memulai game
+  function startGame() {
+    if (gameState.isPlaying) return;
+    
+    gameState.isPlaying = true;
+    gameState.startTime = new Date();
+    gameState.typedChars = 0;
+    gameState.correctChars = 0;
+    gameState.errors = 0;
+    gameState.currentIndex = 0;
+    
+    // Set time limit berdasarkan mode
+    const mode = elements.modeSelect.value;
+    gameState.timeLimit = mode === 'finish' ? 0 : parseInt(mode);
+    
+    // Reset dan fokus ke input
+    elements.hiddenInput.value = '';
+    elements.hiddenInput.focus();
+    
+    // Update UI
+    elements.wpm.textContent = '0';
+    elements.acc.textContent = '100%';
+    elements.errors.textContent = '0';
+    elements.percent.textContent = '0%';
+    elements.playerProgress.style.width = '0%';
+    elements.opProgress.style.width = '0%';
+    
+    // Set waktu jika mode waktu
+    if (gameState.timeLimit > 0) {
+      elements.timeLeft.textContent = `${gameState.timeLimit}`;
+      gameState.totalTime = gameState.timeLimit;
+      
+      // Timer countdown
+      gameState.timerInterval = setInterval(() => {
+        gameState.timeLimit--;
+        elements.timeLeft.textContent = `${gameState.timeLimit}`;
+        
+        if (gameState.timeLimit <= 0) {
+          endGame(false);
+        }
+      }, 1000);
+    } else {
+      elements.timeLeft.textContent = '--';
+    }
+    
+    // Musuh (AI) progress
+    const difficulty = elements.difficulty.value;
+    let opponentSpeed;
+    
+    switch(difficulty) {
+      case 'easy':
+        opponentSpeed = 20; // WPM
+        break;
+      case 'medium':
+        opponentSpeed = 35; // WPM
+        break;
+      case 'hard':
+        opponentSpeed = 50; // WPM
+        break;
+    }
+    
+    // Hitung progress per detik
+    const totalChars = gameState.currentSnippet.length;
+    const charsPerSecond = (opponentSpeed * 5) / 60; // Rata-rata 5 karakter per kata
+    
+    gameState.opponentInterval = setInterval(() => {
+      const currentWidth = parseFloat(elements.opProgress.style.width || '0');
+      const newWidth = Math.min(currentWidth + (charsPerSecond / totalChars * 100), 100);
+      
+      elements.opProgress.style.width = `${newWidth}%`;
+      
+      // Pindahkan ikon lawan
+      const opponentIcon = document.querySelector('.opponent-icon');
+      if (opponentIcon) {
+        opponentIcon.style.left = `${newWidth}%`;
+      }
+      
+      // Cek jika lawan sudah sampai finish
+      if (newWidth >= 100) {
+        endGame(false);
+      }
+    }, 1000);
+  }
+
+  // Handle input dari pengguna
+  function handleInput(e) {
+    if (!gameState.isPlaying) return;
+    
+    const inputChar = elements.hiddenInput.value;
+    if (!inputChar) return;
+    
+    // Reset input
+    elements.hiddenInput.value = '';
+    
+    const currentChar = gameState.currentSnippet[gameState.currentIndex];
+    const currentCharElem = elements.snippetDisplay.children[gameState.currentIndex];
+    
+    // Cek apakah karakter benar
+    if (inputChar === currentChar) {
+      currentCharElem.classList.remove('current', 'wrong');
+      currentCharElem.classList.add('correct');
+      gameState.correctChars++;
+    } else {
+      currentCharElem.classList.remove('current');
+      currentCharElem.classList.add('wrong');
+      gameState.errors++;
+    }
+    
+    gameState.typedChars++;
+    gameState.currentIndex++;
+    
+    // Pindahkan highlight ke karakter berikutnya
+    if (gameState.currentIndex < gameState.currentSnippet.length) {
+      elements.snippetDisplay.children[gameState.currentIndex].classList.add('current');
+    }
+    
+    // Update progress
+    const progress = (gameState.currentIndex / gameState.currentSnippet.length) * 100;
+    elements.percent.textContent = `${Math.round(progress)}%`;
+    elements.playerProgress.style.width = `${progress}%`;
+    
+    // Pindahkan ikon pemain
+    const playerIcon = document.querySelector('.player-icon');
+    if (playerIcon) {
+      playerIcon.style.left = `${progress}%`;
+    }
+    
+    // Hitung WPM dan akurasi
+    const timeElapsed = (new Date() - gameState.startTime) / 1000 / 60; // dalam menit
+    const wpm = Math.round(gameState.correctChars / 5 / timeElapsed);
+    const accuracy = Math.round((gameState.correctChars / gameState.typedChars) * 100);
+    
+    elements.wpm.textContent = isFinite(wpm) ? wpm : 0;
+    elements.acc.textContent = isNaN(accuracy) ? '100%' : `${accuracy}%`;
+    elements.errors.textContent = gameState.errors;
+    
+    // Cek jika sudah selesai
+    if (gameState.currentIndex >= gameState.currentSnippet.length) {
+      endGame(true);
+    }
+  }
+
+  // Akhiri game
+  function endGame(isWin) {
+    if (!gameState.isPlaying) return;
+    
+    gameState.isPlaying = false;
+    
+    // Hentikan timer
+    if (gameState.timerInterval) {
+      clearInterval(gameState.timerInterval);
+    }
+    
+    // Hentikan opponent
+    if (gameState.opponentInterval) {
+      clearInterval(gameState.opponentInterval);
+    }
+    
+    // Hitung statistik akhir
+    const timeElapsed = (new Date() - gameState.startTime) / 1000;
+    const minutes = timeElapsed / 60;
+    const wpm = Math.round(gameState.correctChars / 5 / minutes);
+    const accuracy = Math.round((gameState.correctChars / gameState.typedChars) * 100);
+    
+    // Tampilkan hasil
+    elements.resultTitle.textContent = isWin ? 'Kamu Menang! 🎉' : 'Kamu Kalah! 😢';
+    elements.resultWpm.textContent = `${isFinite(wpm) ? wpm : 0} WPM`;
+    elements.resultAcc.textContent = `${isNaN(accuracy) ? '100' : accuracy}%`;
+    elements.resultErrors.textContent = gameState.errors;
+    elements.resultTime.textContent = `${Math.round(timeElapsed)} detik`;
+    
+    elements.gameOver.classList.add('active');
+
+    // Add this when game ends
+    endGame('Balap Kode Seru!', wpm, Math.round(timeElapsed));
+  }
+
+  // Reset game
+  function resetGame() {
+    // Hentikan interval yang sedang berjalan
+    if (gameState.timerInterval) {
+      clearInterval(gameState.timerInterval);
+    }
+    
+    if (gameState.opponentInterval) {
+      clearInterval(gameState.opponentInterval);
+    }
+    
+    // Reset state
+    gameState.isPlaying = false;
+    gameState.startTime = null;
+    gameState.typedChars = 0;
+    gameState.correctChars = 0;
+    gameState.errors = 0;
+    gameState.currentIndex = 0;
+    
+    // Reset UI
+    elements.wpm.textContent = '0';
+    elements.acc.textContent = '100%';
+    elements.errors.textContent = '0';
+    elements.percent.textContent = '0%';
+    elements.timeLeft.textContent = '--';
+    elements.playerProgress.style.width = '0%';
+    elements.opProgress.style.width = '0%';
+    elements.hiddenInput.value = '';
+    
+    // Reset karakter
+    const chars = elements.snippetDisplay.querySelectorAll('.char');
+    chars.forEach(char => {
+      char.classList.remove('correct', 'wrong', 'current');
+    });
+    
+    // Set karakter pertama sebagai current
+    if (chars.length > 0) {
+      chars[0].classList.add('current');
+    }
+    
+    // Reset posisi ikon
+    const playerIcon = document.querySelector('.player-icon');
+    const opponentIcon = document.querySelector('.opponent-icon');
+    
+    if (playerIcon) playerIcon.style.left = '0%';
+    if (opponentIcon) opponentIcon.style.left = '0%';
+  }
+
+  // Inisialisasi game saat halaman dimuat
+  window.addEventListener('load', initGame);
+</script>
+</body>
+</html>

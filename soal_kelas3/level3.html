@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 3 - Kelas 3</title>
+  <style>
+    /* Font yang ramah anak */
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Neue:wght@400;700&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Comic Neue', cursive;
+      background: linear-gradient(135deg, #6ecbf5 0%, #8a66ff 100%);
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #333;
+    }
+    
+    .container {
+      background-color: white;
+      border-radius: 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      padding: 30px;
+      width: 90%;
+      max-width: 800px;
+      margin: 20px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 15px;
+      background: linear-gradient(90deg, #ff9a9e 0%, #fad0c4 100%);
+    }
+    
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      text-align: center;
+      color: #ff6b6b;
+      font-size: 2.5rem;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 0 #ffd166;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #5a67d8;
+      margin-bottom: 25px;
+      font-size: 1.2rem;
+    }
+    
+    .decoration {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 15px;
+    }
+    
+    ol {
+      padding-left: 30px;
+      margin-bottom: 25px;
+    }
+    
+    li {
+      margin-bottom: 20px;
+      padding: 15px;
+      background-color: #f8f9fa;
+      border-radius: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+    }
+    
+    li:hover {
+      transform: translateY(-3px);
+      background-color: #f1f3f5;
+    }
+    
+    input[type="number"], input[type="text"], select {
+      padding: 10px;
+      border: 2px solid #74c0fc;
+      border-radius: 10px;
+      font-family: 'Comic Neue', cursive;
+      font-size: 1rem;
+      margin-top: 8px;
+      width: 100%;
+      max-width: 300px;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: #339af0;
+      box-shadow: 0 0 0 3px rgba(51, 154, 240, 0.25);
+    }
+    
+    .button-container {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    #checkBtn {
+      background-color: #4cd137;
+      color: white;
+    }
+    
+    #checkBtn:hover {
+      background-color: #44bd32;
+    }
+    
+    #result {
+      text-align: center;
+      font-size: 1.3rem;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 15px;
+      background-color: #e9f5ff;
+      font-weight: bold;
+    }
+    
+    .success {
+      color: #27ae60;
+    }
+    
+    .progress-container {
+      width: 100%;
+      background-color: #e0e0e0;
+      border-radius: 15px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 20px;
+      background: linear-gradient(90deg, #ff9a9e 0%, #fbc2eb 100%);
+      border-radius: 15px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    .character {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      font-size: 3rem;
+      z-index: 100;
+      animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+    
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px;
+        width: 95%;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .button-container {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      button {
+        width: 100%;
+        max-width: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="character">👦🏽</div>
+  
+  <div class="container">
+    <h1>Level 3 - Kelas 3</h1>
+    <p class="subtitle">Ayo selesaikan semua soal dengan benar! 🎯</p>
+    <div class="decoration">📚 ✏️ 🎒</div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+    
+    <form id="quizForm">
+      <ol>
+        <li>
+          <p>Hitung: 12 + 9 = ?</p>
+          <input type="number" name="q1" placeholder="Masukkan jawaban">
+        </li>
+        
+        <li>
+          <p>Pilih kata yang tepat: "Ayah sedang _____ mobil."</p>
+          <select name="q2">
+            <option value="">Pilih jawaban</option>
+            <option value="mencuci">mencuci</option>
+            <option value="menyuci">menyuci</option>
+            <option value="mencucikan">mencucikan</option>
+          </select>
+        </li>
+        
+        <li>
+          <p>Hewan yang hidup di air adalah ...?</p>
+          <input type="text" name="q3" placeholder="Tulis jawabanmu">
+        </li>
+        
+        <li>
+          <p>Translate: "Selamat pagi"</p>
+          <input type="text" name="q4" placeholder="Terjemahkan ke bahasa Inggris">
+        </li>
+        
+        <li>
+          <p>Jika hujan, kita harus _____?</p>
+          <select name="q5">
+            <option value="">Pilih jawaban</option>
+            <option value="bermain di luar">bermain di luar</option>
+            <option value="menggunakan payung">menggunakan payung</option>
+            <option value="tidur">tidur</option>
+          </select>
+        </li>
+      </ol>
+      
+      <div class="button-container">
+        <button type="button" id="checkBtn" onclick="checkAnswers()">Cek Jawaban</button>
+      </div>
+    </form>
+    
+    <p id="result"></p>
+  </div>
+
+  <script>
+    function checkAnswers() {
+      const form = document.getElementById('quizForm');
+      const q1 = form.q1.value;
+      const q2 = form.q2.value;
+      const q3 = form.q3.value.toLowerCase().trim();
+      const q4 = form.q4.value.toLowerCase().trim();
+      const q5 = form.q5.value;
+      
+      let score = 0;
+      if(q1 == 21) score++;
+      if(q2 == "mencuci") score++;
+      if(q3 == "ikan" || q3 == "katak") score++;
+      if(q4 == "good morning") score++;
+      if(q5 == "menggunakan payung") score++;
+      
+      const result = document.getElementById('result');
+      result.innerHTML = `Skor kamu: <span class="success">${score}/5</span>`;
+      
+      // Update progress bar
+      const progressBar = document.getElementById('progress');
+      progressBar.style.width = `${(score/5)*100}%`;
+      
+      if(score == 5) {
+        result.innerHTML += "<br>🎉 Hebat! Semua jawaban benar!";
+        setTimeout(() => {
+          if(confirm("Selamat! Level 3 selesai. Klik OK untuk ke Level 4.")) {
+            window.location.href = "level4.html";
+          }
+        }, 1000);
+      } else {
+        // Memberikan motivasi
+        const motivations = [
+          "Tidak masalah! Coba lagi! 💪",
+          "Kamu hampir benar! Ayo perbaiki! ✨",
+          "Sedikit lagi! Kamu pasti bisa! 🌟"
+        ];
+        const randomMotivation = motivations[Math.floor(Math.random() * motivations.length)];
+        result.innerHTML += `<br>${randomMotivation}`;
+      }
+    }
+    
+    // Menambahkan efek interaktif pada input
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => {
+      input.addEventListener('focus', () => {
+        input.parentElement.style.backgroundColor = '#e3f2fd';
+      });
+      
+      input.addEventListener('blur', () => {
+        input.parentElement.style.backgroundColor = '#f8f9fa';
+      });
+    });
+  </script>
+</body>
+</html>

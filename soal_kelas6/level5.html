@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 5 - Soal Cerita</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #fecaca, #fef2f2);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      margin: 20px 0;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    h2 {
+      color: #ef4444;
+      font-size: 28px;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0px #fff;
+    }
+    
+    .level-info {
+      background: #fee2e2;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      color: #ef4444;
+      display: inline-block;
+      margin-bottom: 15px;
+    }
+    
+    .question-container {
+      margin: 15px 0;
+      padding: 15px;
+      background: #fef2f2;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .question {
+      margin-bottom: 15px;
+      font-size: 18px;
+      color: #7f1d1d;
+      line-height: 1.5;
+    }
+    
+    .question-number {
+      display: inline-block;
+      background: #ef4444;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 30px;
+      margin-right: 10px;
+    }
+    
+    .answer-input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #fca5a5;
+      border-radius: 8px;
+      font-size: 18px;
+      margin-top: 5px;
+      font-family: "Comic Sans MS", cursive;
+    }
+    
+    .feedback {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+      display: none;
+      font-weight: bold;
+    }
+    
+    .correct {
+      background: #dcfce7;
+      color: #166534;
+      border: 2px solid #bbf7d0;
+    }
+    
+    .incorrect {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 2px solid #fecaca;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: "Comic Sans MS", cursive;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-back {
+      background: #3b82f6;
+      color: white;
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-check {
+      background: #ef4444;
+      color: white;
+      width: 100%;
+      margin-top: 10px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #7f1d1d;
+      font-weight: bold;
+    }
+    
+    .progress-bar {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 5px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      display: none;
+    }
+    
+    .celebration-content {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    .celebration h3 {
+      color: #ef4444;
+      margin-bottom: 15px;
+      font-size: 24px;
+    }
+    
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #f59e0b;
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 15px;
+      }
+      
+      h2 {
+        font-size: 24px;
+      }
+      
+      .question {
+        font-size: 16px;
+      }
+      
+      button {
+        padding: 10px 15px;
+        font-size: 14px;
+      }
+      
+      .question-number {
+        width: 25px;
+        height: 25px;
+        line-height: 25px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>Level 5 - Soal Cerita</h2>
+      <div class="level-info">Ayo Selesaikan Soal Cerita!</div>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <div class="question-container">
+      <div class="question">
+        <span class="question-number" id="question-num">1</span>
+        <span id="current-question">Ani punya 5 apel, Budi memberi 3 apel lagi. Berapa jumlah apel Ani sekarang?</span>
+      </div>
+      <input type="number" class="answer-input" id="answer" placeholder="Ketik jawabanmu di sini...">
+      <button class="btn-check" onclick="checkAnswer()">✓ Periksa Jawaban</button>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-restart" onclick="restart()">🔄 Restart</button>
+      <button class="btn-back" onclick="back()">⬅️ Kembali</button>
+      <button class="btn-next" id="next-btn" onclick="nextQuestion()" disabled>➡️ Lanjut</button>
+    </div>
+    
+    <footer>Level 5 - Aplikasi Belajar Matematika SD</footer>
+  </div>
+  
+  <div class="celebration" id="celebration">
+    <div class="celebration-content">
+      <h3>Selamat! 🎉</h3>
+      <p>Kamu telah menyelesaikan Level 5 - Soal Cerita dengan benar!</p>
+      <p>Sekarang kamu bisa melanjutkan ke level berikutnya.</p>
+      <button class="btn-next" onclick="goToNextLevel()">Lanjut ke Level 6</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      "Ani punya 5 apel, Budi memberi 3 apel lagi. Berapa jumlah apel Ani sekarang?",
+      "Sinta membeli 12 permen, dimakan 4. Berapa sisa permen?",
+      "Sebuah kotak berisi 5 pensil. Ada 4 kotak. Berapa total pensil?",
+      "Ayah membeli 20 jeruk. Dibagi rata ke 4 anak. Berapa masing-masing anak dapat?",
+      "Rina punya 15 kue, diberikan 5 ke temannya. Berapa sisa kue Rina?",
+      "Sebuah bus membawa 30 penumpang. 10 turun di halte. Berapa sisa penumpang?",
+      "Toko menjual 8 buku dengan harga Rp5.000 tiap buku. Berapa total harga?",
+      "Ali punya 25 kelereng, hilang 7. Berapa kelereng Ali sekarang?",
+      "3 kantong beras masing-masing 10 kg. Berapa total beratnya?",
+      "Ibu membeli 24 telur, dimasak 6. Berapa telur yang tersisa?"
+    ];
+    
+    const answers = [8, 8, 20, 5, 10, 20, 40000, 18, 30, 18];
+    
+    let currentQuestion = 0;
+    let score = 0;
+    const progressBar = document.getElementById('progress');
+    const nextBtn = document.getElementById('next-btn');
+    const questionNum = document.getElementById('question-num');
+    
+    function updateProgress() {
+      const progressPercentage = (currentQuestion / questions.length) * 100;
+      progressBar.style.width = `${progressPercentage}%`;
+    }
+    
+    function showQuestion() {
+      questionNum.textContent = currentQuestion + 1;
+      document.getElementById('current-question').textContent = questions[currentQuestion];
+      document.getElementById('answer').value = '';
+      document.getElementById('feedback').style.display = 'none';
+      nextBtn.disabled = true;
+      updateProgress();
+    }
+    
+    function checkAnswer() {
+      const userAnswer = parseInt(document.getElementById('answer').value);
+      const feedback = document.getElementById('feedback');
+      
+      if (isNaN(userAnswer)) {
+        feedback.textContent = 'Masukkan jawaban yang valid!';
+        feedback.className = 'feedback incorrect';
+        feedback.style.display = 'block';
+        return;
+      }
+      
+      if (userAnswer === answers[currentQuestion]) {
+        feedback.textContent = 'Selamat! Jawaban kamu benar! 👍';
+        feedback.className = 'feedback correct';
+        score++;
+      } else {
+        feedback.textContent = `Oops! Jawaban yang benar adalah ${answers[currentQuestion]}. Coba lagi!`;
+        feedback.className = 'feedback incorrect';
+      }
+      
+      feedback.style.display = 'block';
+      nextBtn.disabled = false;
+    }
+    
+    function nextQuestion() {
+      currentQuestion++;
+      
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        // Show celebration if all questions answered
+        if (score >= questions.length * 0.7) { // Minimum 70% correct to pass
+          document.getElementById('celebration').style.display = 'flex';
+          createConfetti();
+        } else {
+          if (confirm(`Kamu hanya menjawab ${score} dari ${questions.length} soal dengan benar. Ingin mencoba lagi?`)) {
+            restart();
+          }
+        }
+      }
+    }
+    
+    function createConfetti() {
+      const celebrationDiv = document.getElementById('celebration');
+      // Clear any existing confetti
+      const existingConfetti = document.querySelectorAll('.confetti');
+      existingConfetti.forEach(c => c.remove());
+      
+      // Create new confetti
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.top = `${Math.random() * 100}%`;
+        confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+        celebrationDiv.appendChild(confetti);
+      }
+    }
+    
+    function goToNextLevel() {
+      window.location.href = 'level6.html';
+    }
+    
+    function restart() {
+      currentQuestion = 0;
+      score = 0;
+      showQuestion();
+      document.getElementById('celebration').style.display = 'none';
+    }
+    
+    function back() {
+      if (confirm('Kembali ke halaman course? Progress yang belum diselesaikan akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    // Initialize the first question
+    showQuestion();
+  </script>
+</body>
+</html>

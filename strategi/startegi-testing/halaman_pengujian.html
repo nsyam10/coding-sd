@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🕹️ Halaman Pengujian Interaktif Anak SD</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+      --card: #fff;
+      --primary: #FF9E44;
+      --secondary: #4CAF50;
+      --accent: #FF5757;
+      --text: #2c3e50;
+      --grass: #77DD77;
+      --sky: #87CEEB;
+      --shadow: 0 8px 25px rgba(0,0,0,.15);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Poppins, sans-serif; background:var(--bg); color:var(--text); min-height: 100vh;}
+    header{background:linear-gradient(135deg,var(--primary),var(--accent)); color:#fff; padding:20px; text-align:center; border-bottom: 5px solid #FFCC00; position: relative; overflow: hidden;}
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="5" fill="rgba(255,255,255,0.3)"/><circle cx="50" cy="30" r="7" fill="rgba(255,255,255,0.2)"/><circle cx="80" cy="20" r="4" fill="rgba(255,255,255,0.3)"/><circle cx="40" cy="70" r="6" fill="rgba(255,255,255,0.2)"/><circle cx="70" cy="80" r="5" fill="rgba(255,255,255,0.3)"/></svg>');
+      animation: float 20s infinite linear;
+    }
+    header h1{margin:0; font-size:2.2rem; text-shadow: 2px 2px 0px rgba(0,0,0,0.2); position: relative;}
+    header p {font-size: 1.3rem; margin: 10px 0 0 0; position: relative; font-weight: 400;}
+    .wrap{max-width:900px; margin:30px auto; padding:0 20px;}
+    .card{background:var(--card); border-radius:20px; padding:25px; box-shadow:var(--shadow); margin-bottom:30px; border: 3px solid #FFCC00; position: relative; overflow: hidden; transition: transform 0.3s ease, box-shadow 0.3s ease;}
+    .card:hover {transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,.2);}
+    .card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+    }
+    .card h2 {color: var(--primary); border-bottom: 2px dashed #FFCC00; padding-bottom: 12px; margin-top: 0; font-size: 1.8rem; display: flex; align-items: center; gap: 10px;}
+    .game-area{background:linear-gradient(to bottom, var(--sky) 70%, var(--grass) 30%); height:300px; border-radius:16px; position:relative; overflow:hidden; margin-bottom:20px; border: 3px solid #FF9E44; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);}
+    .character{width:60px; height:70px; position:absolute; bottom:30px; left:10px; transition:left 0.3s, bottom 0.3s; z-index: 10; filter: drop-shadow(2px 4px 3px rgba(0,0,0,0.3));}
+    .character img {width: 100%;}
+    .star{width:45px; height:45px; position:absolute; display:flex; align-items:center; justify-content:center; z-index: 5; filter: drop-shadow(0 0 8px rgba(255,215,0,0.8));}
+    .star img {width: 100%; animation: float 2s infinite ease-in-out, glow 1.5s alternate infinite;}
+    button{padding:14px 22px; margin:10px 8px 0 0; border:none; border-radius:50px; font-weight:600; cursor:pointer; transition:0.3s; font-size: 1.1rem; box-shadow: 0 5px 15px rgba(0,0,0,0.15); display: inline-flex; align-items: center; gap: 8px;}
+    button:hover{transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.2);}
+    button:active{transform: translateY(2px);}
+    .btn-primary{background:var(--primary); color:#fff;}
+    .btn-secondary{background:var(--secondary); color:#fff;}
+    .btn-accent{background:var(--accent); color:#fff;}
+    .score, .timer{font-weight:bold; margin-top:15px; display:inline-block; margin-right:25px; font-size: 1.2rem; background: rgba(255,255,255,0.8); padding: 10px 18px; border-radius: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 2px solid gold;}
+    input[name='playerName']{padding:14px; border-radius:15px; border:2px solid var(--primary); width:calc(100% - 20px); margin-bottom:15px; font-size: 1.1rem; transition: all 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.1);}
+    input[name='playerName']:focus {outline: none; border-color: var(--secondary); box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.2);}
+    #checklist {list-style-type: none; padding: 0;}
+    #checklist li {margin-bottom: 15px; font-size: 1.2rem; display: flex; align-items: center; padding: 8px 12px; border-radius: 10px; transition: background 0.3s;}
+    #checklist li:hover {background: rgba(76, 175, 80, 0.1);}
+    #checklist input[type="checkbox"] {width: 24px; height: 24px; margin-right: 15px; accent-color: var(--secondary);}
+    
+    /* Cloud decorations */
+    .cloud {position: absolute; background: white; border-radius: 50%; box-shadow: 0 0 20px white; animation: floatCloud 30s infinite linear;}
+    .cloud:before, .cloud:after {content: ''; position: absolute; background: white; border-radius: 50%;}
+    
+    /* Ground details */
+    .grass {position: absolute; bottom: 0; width: 100%; height: 30%; background: var(--grass); z-index: 1;}
+    .grass::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 0;
+      width: 100%;
+      height: 20px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 10"><path d="M0,10 C20,0 40,15 60,5 C80,15 100,0 100,10 L100,20 L0,20 Z" fill="%2377DD77"/></svg>');
+      background-size: 100% 100%;
+    }
+    
+    /* Animations */
+    @keyframes float {0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); }}
+    @keyframes floatCloud {0% { transform: translateX(-100px); } 100% { transform: translateX(calc(100vw + 100px)); }}
+    @keyframes jump {0% { bottom: 30px; } 50% { bottom: 150px; } 100% { bottom: 30px; }}
+    @keyframes glow {0% { filter: drop-shadow(0 0 5px rgba(255,215,0,0.6)); } 100% { filter: drop-shadow(0 0 15px rgba(255,215,0,1)); }}
+    .jumping {animation: jump 0.6s ease-in-out;}
+    .collect-effect {position: absolute; font-size: 28px; color: gold; font-weight: bold; animation: collect 1s forwards; pointer-events: none; z-index: 100; text-shadow: 0 0 8px rgba(0,0,0,0.5);}
+    @keyframes collect {0% { transform: translate(0, 0) scale(1); opacity: 1; }100% { transform: translate(0, -70px) scale(2.5); opacity: 0; }}
+    
+    /* Controls info */
+    .controls-info {margin-top: 15px; font-size: 0.9rem; color: #666; background: #f9f9f9; padding: 10px 15px; border-radius: 10px; border-left: 4px solid var(--primary);}
+    
+    /* Floating elements */
+    .floating {animation: float 3s infinite ease-in-out;}
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      header h1 {font-size: 1.8rem;}
+      header p {font-size: 1.1rem;}
+      .card h2 {font-size: 1.5rem;}
+      button {padding: 12px 18px; font-size: 1rem;}
+      .game-area {height: 250px;}
+    }
+    
+    /* Particle effects */
+    .particle {position: absolute; background: gold; border-radius: 50%; pointer-events: none; z-index: 20;}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🕹️ Petualangan Seru di Dunia Game</h1>
+  <p>Belajar sambil bermain untuk anak SD</p>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h2>👤 Masukkan Nama Kamu</h2>
+    <input type="text" id="playerName" placeholder="Nama kamu">
+    <button class="btn-primary" onclick="startGame()">▶️ Mulai Petualangan</button>
+     <button onclick="window.location.href='startegi_testing.html'"
+       class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 
+       text-white font-semibold shadow-lg hover:-translate-y-1 transition-all duration-200
+       flex items-center gap-2">
+       <span>⬅️</span> Back
+      </button>
+  </div>
+
+  <div class="card">
+    <h2>🎮 Arena Petualangan</h2>
+    <div class="game-area" id="gameArea">
+      <div class="grass"></div>
+      <div class="character" id="character"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjRkY5RTQ0IiBkPSJNMjU2IDUxMmMtMTQxLjQgMC0yNTYtMTE0LjYtMjU2LTI1NlMxMTQuNiAwIDI1NiAwczI1NiAxMTQuNiAyNTYgMjU2LTExNC42IDI1Ni0yNTYgMjU2eiIvPjxjaXJjbGUgY3g9IjE2MCIgY3k9IjE2MCIgcj0iMzAiIGZpbGw9IiM2NjY2NjYiLz48Y2lyY2xlIGN4PSIzNjAiIGN5PSIxNjAiIHI9IjMwIiBmaWxsPSIjNjY2NjY2Ii8+PHBhdGggZmlsbD0iI0Y4NUI0NSIgZD0iTTIwNi40IDM4NGMtNi42IDAtMTIuOS0yLjYtMTcuNi03LjItOC4xLTguMS04LjEtMjEuMiAwLTI5LjNsOTkuMi05OS4yYzguMS04LjEgMjEuMi04LjEgMjkuMyAwIDguMSA4LjEgOC4xIDIxLjIgMCAyOS4zbC05OS4yIDk5LjJjLTQuNyA0LjctMTAuOSA3LjItMTcuNiA3LjJ6Ii8+PHBhdGggZmlsbD0iI0Y4NUI0NSIgZD0iTTMwNS42IDM4NGMtNi42IDAtMTIuOS0yLjYtMTcuNi03LjJsLTk5LjItOTkuMmMtOC4xLTguMS04LjEtMjEuMiAwLTI5LjMgOC4xLTguMSAyMS4yLTguMSAyOS4zIDBsOTkuMiA5OS4yYzguMSA4LjEgOC4xIDIxLjIgMCAyOS4zLTQuNyA0LjYtMTEgNy4yLTE3LjYgNy4yeiIvPjxwYXRoIGZpbGw9IiNGRkNDMDAiIGQ9Ik0yNTYgNDhjLTUzLjggMC05Ny40IDQzLjYtOTcuNCA5Ny40czQzLjYgOTcuNCA5Ny40IDk3LjQgOTcuNC00My42IDk3LjQtOTcuNFMzMDkuOCA0OCAyNTYgNDh6Ii8+PC9zdmc+" alt="Karakter"></div>
+    </div>
+    <div>
+      <button class="btn-primary" onclick="moveLeft()">⬅️ Gerak ke Kiri</button>
+      <button class="btn-primary" onclick="moveRight()">➡️ Gerak ke Kanan</button>
+      <button class="btn-secondary" onclick="jump()">⬆️ Lompat!</button>
+    </div>
+    <div class="score" id="scoreDisplay">⭐ Skor: 0</div>
+    <div class="timer" id="timerDisplay">⏱️ Waktu: 30s</div>
+    <div class="controls-info">
+      💡 Tips: Kamu juga bisa menggunakan tombol panah pada keyboard untuk bermain!
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>✅ Pencapaian Petualangan</h2>
+    <ul id="checklist">
+      <li><input type="checkbox" id="checkName"> <label for="checkName">Nama berhasil dimasukkan</label></li>
+      <li><input type="checkbox" id="checkMove"> <label for="checkMove">Karakter bisa bergerak</label></li>
+      <li><input type="checkbox" id="checkStar"> <label for="checkStar">Bintang berhasil diambil</label></li>
+      <li><input type="checkbox" id="checkTime"> <label for="checkTime">Petualangan sesuai durasi</label></li>
+    </ul>
+    <button class="btn-accent" onclick="resetGame()">🔄 Mulai Ulang Game</button>
+  </div>
+</div>
+
+<script>
+let character = document.getElementById('character');
+let gameArea = document.getElementById('gameArea');
+let scoreDisplay = document.getElementById('scoreDisplay');
+let timerDisplay = document.getElementById('timerDisplay');
+let score = 0;
+let gameStarted = false;
+let timeLeft = 30;
+let timerInterval;
+let star;
+let isJumping = false;
+
+function startGame(){
+  const name = document.getElementById('playerName').value.trim();
+  if(!name){ 
+    alert('Nama tidak boleh kosong!'); 
+    // Add shake animation to input
+    const input = document.getElementById('playerName');
+    input.style.animation = 'shake 0.5s';
+    setTimeout(() => { input.style.animation = ''; }, 500);
+    return; 
+  }
+  gameStarted = true;
+  document.getElementById('checkName').checked = true;
+  
+  // Create a fun welcome message with the player's name
+  const welcomeMsg = document.createElement('div');
+  welcomeMsg.textContent = 'Halo ' + name + ', selamat bermain!';
+  welcomeMsg.style.position = 'fixed';
+  welcomeMsg.style.top = '50%';
+  welcomeMsg.style.left = '50%';
+  welcomeMsg.style.transform = 'translate(-50%, -50%)';
+  welcomeMsg.style.background = 'rgba(255, 158, 68, 0.9)';
+  welcomeMsg.style.color = 'white';
+  welcomeMsg.style.padding = '20px 40px';
+  welcomeMsg.style.borderRadius = '20px';
+  welcomeMsg.style.fontSize = '1.5rem';
+  welcomeMsg.style.fontWeight = 'bold';
+  welcomeMsg.style.zIndex = '1000';
+  welcomeMsg.style.boxShadow = '0 10px 30px rgba(0,0,0,0.3)';
+  document.body.appendChild(welcomeMsg);
+  
+  setTimeout(() => {
+    welcomeMsg.remove();
+    spawnStar();
+    startTimer();
+    addClouds();
+    addGroundDetails();
+  }, 2000);
+}
+
+function moveRight(){
+  if(!gameStarted){ alert('Klik "Mulai Petualangan" dulu ya!'); return; }
+  let currentLeft = parseInt(character.style.left);
+  if(isNaN(currentLeft)) currentLeft = 10;
+  let newLeft = currentLeft + 40;
+  if(newLeft > gameArea.offsetWidth - 60) newLeft = gameArea.offsetWidth - 60;
+  character.style.left = newLeft + 'px';
+  document.getElementById('checkMove').checked = true;
+  checkStarCollision();
+  createMoveParticles('right');
+}
+
+function moveLeft(){
+  if(!gameStarted){ alert('Klik "Mulai Petualangan" dulu ya!'); return; }
+  let currentLeft = parseInt(character.style.left);
+  if(isNaN(currentLeft)) currentLeft = 10;
+  let newLeft = currentLeft - 40;
+  if(newLeft < 0) newLeft = 0;
+  character.style.left = newLeft + 'px';
+  document.getElementById('checkMove').checked = true;
+  checkStarCollision();
+  createMoveParticles('left');
+}
+
+function jump(){
+  if(!gameStarted){ alert('Klik "Mulai Petualangan" dulu ya!'); return; }
+  if(isJumping) return;
+  
+  isJumping = true;
+  character.classList.add('jumping');
+  createJumpParticles();
+  
+  setTimeout(() => { checkStarCollision(); }, 250);
+  setTimeout(() => { character.classList.remove('jumping'); isJumping = false; }, 600);
+}
+
+function spawnStar(){
+  if(star) star.remove();
+  star = document.createElement('div');
+  star.className = 'star floating';
+  star.innerHTML = '<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cGF0aCBmaWxsPSIjRkZENjAwIiBkPSJNNDQ2LjcgMTYwLjJjLTEuNy01LjEtNi4xLTguOC0xMS40LTkuNWwtMTQ2LjktMjEuMy02NS43LTEzMy4xYy0yLjQtNC45LTcuNC03LjktMTIuOC03LjktNS40IDAtMTAuNCAzLTEyLjggNy45bC02NS43IDEzMy4xLTE0Ni45IDIxLjNjLTUuMy43LTkuNyA0LjQtMTEuNCA5LjUtMS43IDUuMS4xIDEwLjUgNC4zIDEzLjhsMTA2LjMgMTAzLjktMjUuMSAxNDYuNWMtLjkgNS4zIDEuMyAxMC42IDUuNyAxMy42IDIuOSAxLjkgNi4yIDIuOCA5LjQgMi44IDIuMSAwIDQuMi0uNSA2LjEtMS41bDEzMS41LTY5LjIgMTMxLjUgNjkuMmM0LjIgMi4yIDkuMSAyLjIgMTMuMyAwIDQuNC0yLjkgNi42LTguMyA1LjctMTMuNmwtMjUuMS0xNDYuNSAxMDYuMy0xMDMuOWM0LjItMy4zIDYtOC43IDQuMy0xMy44eiIvPjwvc3ZnPg==" alt="Bintang">';
+  let x = Math.floor(Math.random() * (gameArea.offsetWidth - 100)) + 50;
+  let y = Math.floor(Math.random() * (gameArea.offsetHeight - 150)) + 80;
+  star.style.left = x + 'px';
+  star.style.bottom = y + 'px';
+  gameArea.appendChild(star);
+}
+
+function checkStarCollision(){
+  if(!star) return;
+  let charRect = character.getBoundingClientRect();
+  let starRect = star.getBoundingClientRect();
+  let dx = charRect.left + charRect.width/2 - (starRect.left + starRect.width/2);
+  let dy = charRect.top + charRect.height/2 - (starRect.top + starRect.height/2);
+  let distance = Math.sqrt(dx * dx + dy * dy);
+  if(distance < (charRect.width/2 + starRect.width/2)) {
+    score += 10;
+    scoreDisplay.textContent = '⭐ Skor: ' + score;
+    document.getElementById('checkStar').checked = true;
+    let effect = document.createElement('div');
+    effect.className = 'collect-effect';
+    effect.textContent = '+10';
+    effect.style.left = (starRect.left + starRect.width/2 - 20) + 'px';
+    effect.style.top = (starRect.top + starRect.height/2 - 20) + 'px';
+    document.body.appendChild(effect);
+    createCollectParticles(starRect);
+    setTimeout(() => { effect.remove(); }, 1000);
+    spawnStar();
+  }
+}
+
+function startTimer(){
+  timerDisplay.textContent = '⏱️ Waktu: ' + timeLeft + 's';
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerDisplay.textContent = '⏱️ Waktu: ' + timeLeft + 's';
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      gameStarted = false;
+      let message = score > 50 ? 'Hebat! ' : (score > 20 ? 'Bagus! ' : 'Ayo coba lagi! ');
+      alert(message + 'Waktu habis! Skor akhir kamu: ' + score);
+      document.getElementById('checkTime').checked = true;
+      createFireworks();
+    }
+  }, 1000);
+}
+
+function addClouds() {
+  for(let i = 0; i < 5; i++) {
+    let cloud = document.createElement('div');
+    cloud.className = 'cloud';
+    cloud.style.width = (60 + Math.random() * 60) + 'px';
+    cloud.style.height = (30 + Math.random() * 30) + 'px';
+    cloud.style.top = (20 + Math.random() * 100) + 'px';
+    cloud.style.left = (Math.random() * gameArea.offsetWidth) + 'px';
+    cloud.style.opacity = 0.7 + Math.random() * 0.3;
+    cloud.style.animationDuration = (20 + Math.random() * 40) + 's';
+    cloud.style.animationDelay = (Math.random() * -30) + 's';
+    gameArea.appendChild(cloud);
+  }
+}
+
+function addGroundDetails() {
+  // Add some flowers or details to the ground
+  for(let i = 0; i < 5; i++) {
+    let flower = document.createElement('div');
+    flower.style.position = 'absolute';
+    flower.style.bottom = '5px';
+    flower.style.left = (Math.random() * gameArea.offsetWidth) + 'px';
+    flower.style.width = '15px';
+    flower.style.height = '15px';
+    flower.style.background = '#FF6B6B';
+    flower.style.borderRadius = '50%';
+    flower.style.zIndex = '2';
+    gameArea.appendChild(flower);
+    
+    // Stem
+    let stem = document.createElement('div');
+    stem.style.position = 'absolute';
+    stem.style.bottom = '0';
+    stem.style.left = (parseInt(flower.style.left) + 7) + 'px';
+    stem.style.width = '2px';
+    stem.style.height = '15px';
+    stem.style.background = '#4CAF50';
+    stem.style.zIndex = '1';
+    gameArea.appendChild(stem);
+  }
+}
+
+function createMoveParticles(direction) {
+  for(let i = 0; i < 5; i++) {
+    let particle = document.createElement('div');
+    particle.className = 'particle';
+    let charRect = character.getBoundingClientRect();
+    let offsetX = direction === 'right' ? 0 : character.offsetWidth;
+    particle.style.left = (charRect.left + offsetX - gameArea.getBoundingClientRect().left) + 'px';
+    particle.style.bottom = '30px';
+    particle.style.width = (3 + Math.random() * 5) + 'px';
+    particle.style.height = particle.style.width;
+    particle.style.background = '#FF9E44';
+    
+    gameArea.appendChild(particle);
+    
+    let animation = particle.animate([
+      { opacity: 1, transform: 'translateY(0)' },
+      { opacity: 0, transform: `translateY(-20px) translateX(${direction === 'right' ? '-20px' : '20px'})` }
+    ], {
+      duration: 500 + Math.random() * 500,
+      easing: 'ease-out'
+    });
+    
+    animation.onfinish = () => particle.remove();
+  }
+}
+
+function createJumpParticles() {
+  for(let i = 0; i < 10; i++) {
+    let particle = document.createElement('div');
+    particle.className = 'particle';
+    let charRect = character.getBoundingClientRect();
+    particle.style.left = (charRect.left + character.offsetWidth/2 - gameArea.getBoundingClientRect().left) + 'px';
+    particle.style.bottom = '30px';
+    particle.style.width = (3 + Math.random() * 5) + 'px';
+    particle.style.height = particle.style.width;
+    particle.style.background = '#4CAF50';
+    
+    gameArea.appendChild(particle);
+    
+    let angle = Math.random() * Math.PI;
+    let distance = 20 + Math.random() * 30;
+    
+    let animation = particle.animate([
+      { opacity: 1, transform: 'translate(0, 0)' },
+      { opacity: 0, transform: `translate(${Math.cos(angle) * distance}px, -${Math.sin(angle) * distance}px)` }
+    ], {
+      duration: 600 + Math.random() * 400,
+      easing: 'ease-out'
+    });
+    
+    animation.onfinish = () => particle.remove();
+  }
+}
+
+function createCollectParticles(starRect) {
+  for(let i = 0; i < 15; i++) {
+    let particle = document.createElement('div');
+    particle.className = 'particle';
+    particle.style.left = (starRect.left + starRect.width/2 - gameArea.getBoundingClientRect().left) + 'px';
+    particle.style.top = (starRect.top + starRect.height/2 - gameArea.getBoundingClientRect().top) + 'px';
+    particle.style.width = (4 + Math.random() * 6) + 'px';
+    particle.style.height = particle.style.width;
+    particle.style.background = i % 2 === 0 ? '#FFD700' : '#FF9E44';
+    
+    gameArea.appendChild(particle);
+    
+    let angle = Math.random() * Math.PI * 2;
+    let distance = 30 + Math.random() * 50;
+    
+    let animation = particle.animate([
+      { opacity: 1, transform: 'translate(0, 0) scale(1)' },
+      { opacity: 0, transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0.5)` }
+    ], {
+      duration: 800 + Math.random() * 400,
+      easing: 'ease-out'
+    });
+    
+    animation.onfinish = () => particle.remove();
+  }
+}
+
+function createFireworks() {
+  for(let i = 0; i < 10; i++) {
+    setTimeout(() => {
+      let firework = document.createElement('div');
+      firework.style.position = 'fixed';
+      firework.style.left = (Math.random() * window.innerWidth) + 'px';
+      firework.style.top = (Math.random() * window.innerHeight/2) + 'px';
+      firework.style.width = '6px';
+      firework.style.height = '6px';
+      firework.style.background = `hsl(${Math.random() * 360}, 100%, 60%)`;
+      firework.style.borderRadius = '50%';
+      firework.style.zIndex = '1000';
+      document.body.appendChild(firework);
+      
+      let explode = firework.animate([
+        { transform: 'scale(0.5)', opacity: 1 },
+        { transform: 'scale(3)', opacity: 0 }
+      ], {
+        duration: 1000,
+        easing: 'ease-out'
+      });
+      
+      explode.onfinish = () => firework.remove();
+    }, i * 300);
+  }
+}
+
+function resetGame() {
+  clearInterval(timerInterval);
+  gameStarted = false;
+  score = 0;
+  timeLeft = 30;
+  scoreDisplay.textContent = '⭐ Skor: 0';
+  timerDisplay.textContent = '⏱️ Waktu: 30s';
+  
+  // Reset checkboxes
+  document.querySelectorAll('#checklist input[type="checkbox"]').forEach(checkbox => {
+    checkbox.checked = false;
+  });
+  
+  // Reset character position
+  character.style.left = '10px';
+  
+  // Remove stars
+  if(star) star.remove();
+  
+  // Clear particles and effects
+  document.querySelectorAll('.particle, .collect-effect').forEach(el => el.remove());
+  
+  alert('Game telah direset! Silakan mulai lagi.');
+}
+
+document.addEventListener('keydown', function(event) {
+  if(event.key === 'ArrowRight') { moveRight(); }
+  else if(event.key === 'ArrowLeft') { moveLeft(); }
+  else if(event.key === 'ArrowUp' || event.key === ' ') { jump(); }
+});
+
+// Add shake animation for invalid inputs
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+  }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>

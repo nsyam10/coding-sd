@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi - Belajar Coding SD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #f7fbff;
+            --text: #1e293b;
+            --primary: #25c2a0;
+            --secondary: #ffcc00;
+            --accent: #ff6b6b;
+            --purple: #7c4dff;
+            --blue: #4dabf7;
+            --card: #ffffff;
+            --muted: #e6f2ff;
+            --shadow: 0 10px 20px rgba(0, 0, 0, .07);
+            --radius-xl: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Baloo 2', system-ui, sans-serif;
+            background: linear-gradient(180deg, var(--bg), #eaf6ff 40%, #e7fff6);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(90deg, var(--primary), var(--blue));
+            color: #fff;
+            padding: 14px 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff, #ffe082);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #7a4;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, .15);
+        }
+
+        .brand h1 {
+            font-size: 1.6rem;
+            letter-spacing: .5px;
+            margin: 0
+        }
+
+        nav {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            flex: 1 1 auto;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            padding: 10px 12px;
+            border-radius: 16px;
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow);
+            transition: transform .08s ease, background-color .2s;
+            min-width: 80px;
+        }
+
+        .nav-btn.active {
+            /* outline: 4px solid rgba(255, 255, 255, .55); */
+            background-color: #e6f7ff;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            background-color: #f0f9ff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 80px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+        }
+
+        .page-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.2rem;
+            color: var(--primary);
+        }
+
+        .page-header p {
+            margin: 0 auto;
+            font-size: 1.1rem;
+            color: #666;
+            max-width: 800px;
+        }
+
+        .breadcrumb {
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .breadcrumb a {
+            color: var(--blue);
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb span {
+            color: #666;
+        }
+
+        /* Content Grid */
+        .content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .info-card {
+            background: var(--card);
+            border-radius: var(--radius-xl);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            margin: 0 0 15px 0;
+            color: var(--primary);
+            text-align: center;
+            border-bottom: 2px solid var(--muted);
+            padding-bottom: 10px;
+        }
+
+        .section-content {
+            font-size: 1rem;
+            flex-grow: 1;
+        }
+
+        .section-content p {
+            margin-top: 0;
+        }
+
+        /* Gallery */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .gallery-item {
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.03);
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-caption {
+            padding: 15px;
+            background: var(--card);
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            overflow: auto;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            display: block;
+            max-width: 90%;
+            max-height: 80%;
+            margin: auto;
+            border-radius: 8px;
+        }
+
+        .modal-caption {
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 1.1rem;
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #bbb;
+        }
+
+        /* Platform sections */
+        .platform-section {
+            margin: 40px 0;
+        }
+
+        .platform-header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .platform-card {
+            background: var(--card);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .platform-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .platform-title {
+            font-size: 1.4rem;
+            margin: 0 0 15px 0;
+            color: var(--blue);
+        }
+
+        .platform-desc {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* Feature list */
+        .feature-list {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--muted);
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-list li:before {
+            content: "✓";
+            color: var(--primary);
+            font-weight: bold;
+            margin-right: 10px;
+            background: var(--muted);
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Game list */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .game-item {
+            background: var(--muted);
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .game-item:before {
+            content: "🎮";
+            margin-right: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 0;
+            margin-top: 50px;
+            border-top: 2px dashed var(--muted);
+            background: var(--card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow);
+        }
+
+        .footer p {
+            margin: 0;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .image-gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .nav-btn {
+                flex: 1 1 80px;
+                font-size: 0.8rem;
+                padding: 8px 10px;
+            }
+
+            .game-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .platform-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .brand h1 {
+                font-size: 1.2rem;
+            }
+
+            .nav-btn {
+                font-size: 0.7rem;
+                padding: 6px 8px;
+            }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <div class="logo">{ }</div>
+            <h1>Belajar Coding SD</h1>
+        </div>
+        <nav>
+            <button class="nav-btn" data-target="dashboard">🏠 Dashboard</button>
+            <button class="nav-btn" data-target="course">📚 Course</button>
+            <button class="nav-btn" data-target="laboratory">🧪 Laboratory</button>
+            <button class="nav-btn" data-target="game">🎮 Game</button>
+            <button class="nav-btn" data-target="strategi">🧠 Strategi</button>
+            <button class="nav-btn active" data-target="informasi">📖 Informasi</button>
+            <button class="nav-btn" data-target="profil">👦 Profil</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>ℹ️ Informasi Portal Game</h1>
+            <p>Temukan semua yang perlu Anda ketahui tentang platform game edukatif kami yang dirancang khusus untuk
+                siswa sekolah dasar.</p>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content">
+            <!-- Card 1: About -->
+            <div class="info-card">
+                <div class="section-icon">🎮</div>
+                <h2 class="section-title">Tentang Portal Game</h2>
+                <div class="section-content">
+                    <p>Portal Game adalah platform edukasi digital yang menyediakan koleksi 12 game menarik dan seru
+                        yang dirancang khusus untuk siswa sekolah dasar. Kami berkomitmen untuk memberikan pengalaman
+                        belajar yang menyenangkan, interaktif, dan mendidik.</p>
+                    <p>Setiap game dikembangkan dengan mempertimbangkan aspek pedagogis dan perkembangan kognitif anak,
+                        sehingga tidak hanya menghibur tetapi juga membantu mengembangkan keterampilan pemecahan
+                        masalah, logika, dan kreativitas.</p>
+                </div>
+            </div>
+
+            <!-- Card 2: Features -->
+            <div class="info-card">
+                <div class="section-icon">🎯</div>
+                <h2 class="section-title">Fitur Unggulan</h2>
+                <div class="section-content">
+                    <p>Platform kami menawarkan berbagai fitur yang membuat pengalaman bermain game menjadi lebih
+                        optimal dan bermanfaat:</p>
+                    <ul class="feature-list">
+                        <li>Antarmuka ramah anak dengan desain warna-warni</li>
+                        <li>Mekanisme permainan yang mengasah logika dan kreativitas</li>
+                        <li>Performa optimal di berbagai perangkat</li>
+                        <li>Desain responsif untuk komputer, tablet, dan smartphone</li>
+                        <li>Lingkungan bermain yang aman dan bebas iklan</li>
+                        <li>Sistem penghargaan untuk memotivasi pembelajaran</li>
+                        <li>Laporan perkembangan untuk orang tua dan guru</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Card 3: Benefits -->
+            <div class="info-card">
+                <div class="section-icon">🌟</div>
+                <h2 class="section-title">Manfaat Bermain</h2>
+                <div class="section-content">
+                    <p>Game edukatif di portal kami memberikan banyak manfaat untuk perkembangan anak:</p>
+                    <ul class="feature-list">
+                        <li>Meningkatkan kemampuan pemecahan masalah</li>
+                        <li>Mengembangkan pola pikir komputasional</li>
+                        <li>Melatih kesabaran dan ketekunan</li>
+                        <li>Memperkuat memori dan konsentrasi</li>
+                        <li>Merangsang kreativitas dan imajinasi</li>
+                        <li>Mengenalkan konsep coding secara menyenangkan</li>
+                        <li>Membangun kepercayaan diri ketika berhasil menyelesaikan level</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Image Gallery -->
+        <h2 style="text-align: center; color: var(--primary); margin-bottom: 20px;">📸 Gambar Informasi</h2>
+        <div class="image-gallery">
+            <div class="gallery-item" onclick="openModal('modal1')">
+                <img src="../gambar/poster coding1.png" alt="Antarmuka Ramah Anak" class="gallery-img">
+                <div class="gallery-caption">Antarmuka yang dirancang khusus untuk anak-anak dengan warna cerah dan ikon
+                    intuitif</div>
+            </div>
+            <div class="gallery-item" onclick="openModal('modal2')">
+                <img src="../gambar/poster coding2.png" alt="Game Edukatif" class="gallery-img">
+                <div class="gallery-caption">Berbagai game edukatif yang mengajarkan konsep coding dan pemecahan masalah
+                </div>
+            </div>
+            <div class="gallery-item" onclick="openModal('modal3')">
+                <img src="../gambar/poster coding3.png" alt="Dashboard Progress" class="gallery-img">
+                <div class="gallery-caption">Dashboard untuk melacak perkembangan dan pencapaian dalam belajar</div>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div id="modal1" class="modal">
+            <span class="close" onclick="closeModal('modal1')">&times;</span>
+            <img class="modal-content" src="../gambar/poster coding1.png" alt="Antarmuka Ramah Anak">
+        </div>
+        <div id="modal2" class="modal">
+            <span class="close" onclick="closeModal('modal2')">&times;</span>
+            <img class="modal-content" src="../gambar/poster coding2.png" alt="Game Edukatif">
+        </div>
+        <div id="modal3" class="modal">
+            <span class="close" onclick="closeModal('modal3')">&times;</span>
+            <img class="modal-content" src="../gambar/poster coding3.png" alt="Dashboard Progress">
+        </div>
+
+        <!-- Platform Sections -->
+        <div class="platform-section">
+            <h2 class="platform-header">Fitur Platform Kami</h2>
+            <div class="platform-grid">
+                <div class="platform-card">
+                    <div class="platform-icon">📚</div>
+                    <h3 class="platform-title">Course</h3>
+                    <p class="platform-desc">Materi pembelajaran terstruktur dengan level kesulitan yang disesuaikan
+                        untuk siswa SD. Setiap course dilengkapi dengan video, kuis, dan proyek kecil.</p>
+                </div>
+                <div class="platform-card">
+                    <div class="platform-icon">🧪</div>
+                    <h3 class="platform-title">Laboratory</h3>
+                    <p class="platform-desc">Tempat bereksperimen dengan kode secara langsung. Siswa dapat mencoba
+                        berbagai konsep coding dengan bantuan simulator visual yang interaktif.</p>
+                </div>
+                <div class="platform-card">
+                    <div class="platform-icon">🎮</div>
+                    <h3 class="platform-title">Game</h3>
+                    <p class="platform-desc">Koleksi game edukatif yang mengajarkan konsep pemrograman melalui tantangan
+                        menyenangkan. Setiap game dirancang untuk mengasah logika dan kreativitas.</p>
+                </div>
+                <div class="platform-card">
+                    <div class="platform-icon">🧠</div>
+                    <h3 class="platform-title">Strategi</h3>
+                    <p class="platform-desc">Panduan dan tips untuk menyelesaikan tantangan coding. Berisi strategi
+                        pemecahan masalah dan cara berpikir komputasional untuk anak.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Content -->
+        <div class="content">
+            <!-- Card 4: Game List -->
+            <div class="info-card">
+                <div class="section-icon">📋</div>
+                <h2 class="section-title">Daftar Game Tersedia</h2>
+                <div class="section-content">
+                    <p>Portal kami menawarkan berbagai game seru dan edukatif:</p>
+                    <div class="game-grid">
+                        <div class="game-item">Snake Game</div>
+                        <div class="game-item">Puzzle Coding</div>
+                        <div class="game-item">Robot Adventure</div>
+                        <div class="game-item">Flappy Bird</div>
+                        <div class="game-item">Brick Breaker</div>
+                        <div class="game-item">Game Builder</div>
+                        <div class="game-item">Debug Challenge</div>
+                        <div class="game-item">Memory Game</div>
+                        <div class="game-item">Tic Tac Toe</div>
+                        <div class="game-item">Turbo Race</div>
+                        <div class="game-item">Word Search</div>
+                        <div class="game-item">Zombie Shooter</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 5: How to Use -->
+            <div class="info-card">
+                <div class="section-icon">🔧</div>
+                <h2 class="section-title">Cara Menggunakan</h2>
+                <div class="section-content">
+                    <p>Menggunakan portal game kami sangat mudah:</p>
+                    <ol>
+                        <li><strong>Pilih game</strong> yang ingin dimainkan dari menu utama</li>
+                        <li><strong>Baca instruksi</strong> permainan dengan seksama</li>
+                        <li><strong>Mulai bermain</strong> dan ikuti tantangan yang diberikan</li>
+                        <li><strong>Kumpulkan poin</strong> dan selesaikan setiap level</li>
+                        <li><strong>Lihat progres</strong> belajar di dashboard profil</li>
+                    </ol>
+                    <p>Orang tua dan guru dapat memantau perkembangan anak melalui fitur laporan yang tersedia.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2025 Portal Game Belajar Coding SD. Dibuat dengan ❤️ untuk pendidikan anak Indonesia.</p>
+            <p>Email: info@belajarcodingsd.id | Telepon: (021) 1234-5678</p>
+        </div>
+    </div>
+
+    <script>
+        const navButtons = document.querySelectorAll('.nav-btn');
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.target;
+                const pageMap = {
+                    dashboard: 'index.html',
+                    course: 'course.html',
+                    laboratory: 'laboratory.html',
+                    game: 'game.html',
+                    strategi: 'strategi.html',
+                    informasi: 'informasi.html',
+                    profil: 'profil.html'
+                };
+                if (pageMap[target]) window.location.href = pageMap[target];
+            });
+        });
+
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+        window.onclick = function (event) {
+            const modals = document.getElementsByClassName('modal');
+            for (let i = 0; i < modals.length; i++) {
+                if (event.target == modals[i]) {
+                    modals[i].style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            }
+        }
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                const modals = document.getElementsByClassName('modal');
+                for (let i = 0; i < modals.length; i++) {
+                    if (modals[i].style.display === 'flex') {
+                        modals[i].style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

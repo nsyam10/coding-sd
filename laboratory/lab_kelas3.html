@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🎮 Tangkap Koin Level</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      margin: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(to bottom, #1a2980, #26d0ce);
+      color: #fff;
+      overflow: hidden;
+      padding: 20px;
+    }
+    
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 800px;
+      flex: 1;
+    }
+    
+    h1 {
+      margin: 10px 0;
+      font-size: 2.2rem;
+      text-align: center;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      color: #FFD700;
+    }
+    
+    .game-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    #gameArea {
+      position: relative;
+      width: 100%;
+      height: 60vmin;
+      min-height: 300px;
+      max-height: 500px;
+      background: #1e3c72;
+      background: linear-gradient(to bottom, #1e3c72, #2a5298);
+      border: 4px solid #FFD700;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+      margin: 10px 0;
+    }
+    
+    .player {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 40px;
+      transition: transform 0.2s;
+      z-index: 10;
+      filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8));
+    }
+    
+    .player.move {
+      transform: translateX(-50%) scale(0.9);
+    }
+    
+    .coin {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-size: 30px;
+      animation: rotate 3s infinite linear;
+      filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.8));
+    }
+    
+    @keyframes rotate {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+    
+    .bomb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-size: 28px;
+      animation: shake 0.5s infinite alternate;
+    }
+    
+    @keyframes shake {
+      from { transform: translateX(-2px) rotate(-5deg); }
+      to { transform: translateX(2px) rotate(5deg); }
+    }
+    
+    .heart {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-size: 28px;
+      animation: pulse 1s infinite alternate;
+    }
+    
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.2); }
+    }
+    
+    #scoreBoard {
+      margin: 10px 0;
+      font-size: 1.3rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 20px;
+      border-radius: 30px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      backdrop-filter: blur(5px);
+      width: 100%;
+      max-width: 500px;
+    }
+    
+    .controls-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      margin-top: 15px;
+    }
+    
+    .btns {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    
+    button {
+      padding: 12px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: 'Comic Sans MS', cursive;
+      font-weight: bold;
+      transition: all 0.2s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      min-width: 140px;
+    }
+    
+    button:active, button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+    
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .left {
+      background: #06b6d4;
+      color: #fff;
+    }
+    
+    .right {
+      background: #f59e0b;
+      color: #fff;
+    }
+    
+    .back {
+      background: linear-gradient(to bottom, #ff4757, #ff6b81);
+      color: #fff;
+    }
+    
+    #levelUp {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 215, 0, 0.9);
+      color: #1a2980;
+      padding: 15px 25px;
+      border-radius: 10px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      display: none;
+      z-index: 100;
+      animation: pop 0.5s;
+      text-align: center;
+    }
+    
+    @keyframes pop {
+      0% { transform: translate(-50%, -50%) scale(0); }
+      80% { transform: translate(-50%, -50%) scale(1.2); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    
+    .gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 0, 0, 0.8);
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      display: none;
+      z-index: 100;
+      width: 80%;
+      max-width: 300px;
+    }
+    
+    .gameOver button {
+      margin-top: 15px;
+      background: #FFD700;
+      color: #1a2980;
+    }
+    
+    .touch-area {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 40%;
+      display: flex;
+      z-index: 5;
+    }
+    
+    .touch-left {
+      width: 50%;
+      height: 100%;
+    }
+    
+    .touch-right {
+      width: 50%;
+      height: 100%;
+    }
+    
+    /* Responsive design untuk tablet */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      #gameArea {
+        height: 50vmin;
+        min-height: 250px;
+      }
+      
+      #scoreBoard {
+        font-size: 1.1rem;
+        padding: 8px 15px;
+        gap: 10px;
+      }
+      
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        min-width: 120px;
+      }
+      
+      .player {
+        font-size: 36px;
+      }
+      
+      .coin, .bomb, .heart {
+        font-size: 26px;
+      }
+    }
+    
+    /* Responsive design untuk ponsel */
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.5rem;
+        margin: 5px 0;
+      }
+      
+      .container {
+        padding: 10px;
+      }
+      
+      #gameArea {
+        height: 55vmin;
+        min-height: 200px;
+        margin: 5px 0;
+      }
+      
+      #scoreBoard {
+        font-size: 1rem;
+        padding: 6px 12px;
+        gap: 8px;
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .btns {
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+      }
+      
+      button {
+        width: 100%;
+        padding: 12px;
+      }
+      
+      .player {
+        font-size: 32px;
+      }
+      
+      .coin, .bomb, .heart {
+        font-size: 22px;
+      }
+      
+      .gameOver {
+        padding: 15px;
+        width: 90%;
+      }
+    }
+    
+    /* Untuk perangkat landscape */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .container {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
+      }
+      
+      h1 {
+        width: 100%;
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+      }
+      
+      .game-wrapper {
+        width: 60%;
+        max-width: none;
+      }
+      
+      #gameArea {
+        height: 70vmin;
+        max-height: 300px;
+      }
+      
+      .controls-container {
+        width: 35%;
+        margin-top: 0;
+        justify-content: center;
+      }
+      
+      #scoreBoard {
+        max-width: 100%;
+        margin-bottom: 10px;
+      }
+      
+      .btns {
+        width: 100%;
+      }
+    }
+    
+    /* Untuk desktop besar */
+    @media (min-width: 1200px) {
+      #gameArea {
+        max-height: 600px;
+      }
+      
+      h1 {
+        font-size: 2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💰 Tangkap Koin Level 🎮</h1>
+    
+    <div class="game-wrapper">
+      <div id="gameArea">
+        <div id="player" class="player">🧍</div>
+        <div id="levelUp">Level Naik! 🎉</div>
+        <div class="gameOver" id="gameOver">
+          <h2>Game Over!</h2>
+          <p>Skor akhir: <span id="finalScore">0</span></p>
+          <p>Level: <span id="finalLevel">1</span></p>
+          <button onclick="location.reload()">Main Lagi</button>
+        </div>
+        
+        <!-- Area sentuh untuk kontrol mobile -->
+        <div class="touch-area">
+          <div class="touch-left" id="touchLeft"></div>
+          <div class="touch-right" id="touchRight"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="controls-container">
+      <div id="scoreBoard">
+        <div>Skor: <span id="scoreValue">0</span></div>
+        <div>Nyawa: <span id="livesValue">3</span> ❤️</div>
+        <div>Level: <span id="levelValue">1</span></div>
+      </div>
+      
+      <div class="btns">
+        <button class="left" onclick="moveLeft()">⬅️ Kiri</button>
+        <button class="right" onclick="moveRight()">➡️ Kanan</button>
+        <button class="back" onclick="window.location.href='../menu/laboratory.html'">⬅️ Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const gameArea = document.getElementById('gameArea');
+    const player = document.getElementById('player');
+    const scoreValue = document.getElementById('scoreValue');
+    const livesValue = document.getElementById('livesValue');
+    const levelValue = document.getElementById('levelValue');
+    const levelUpBanner = document.getElementById('levelUp');
+    const gameOverScreen = document.getElementById('gameOver');
+    const finalScore = document.getElementById('finalScore');
+    const finalLevel = document.getElementById('finalLevel');
+    const touchLeft = document.getElementById('touchLeft');
+    const touchRight = document.getElementById('touchRight');
+
+    let score = 0, lives = 3, level = 1, speed = 2, fallingItems = [], gameRunning = true;
+    let playerX = gameArea.clientWidth / 2 - 16; 
+    const playerSpeed = 25;
+    let lastSpawnTime = 0;
+    let itemTypes = ['coin', 'bomb', 'heart'];
+
+    // Deteksi perangkat (mobile atau desktop)
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    
+    // Kontrol pemain dengan keyboard (hanya untuk desktop)
+    if (!isMobile) {
+      document.addEventListener('keydown', e => {
+        if(e.key === "ArrowLeft" || e.key === "a") moveLeft();
+        if(e.key === "ArrowRight" || e.key === "d") moveRight();
+      });
+    }
+
+    // Kontrol pemain dengan sentuhan (untuk mobile)
+    touchLeft.addEventListener('touchstart', moveLeft);
+    touchRight.addEventListener('touchstart', moveRight);
+    
+    // Kontrol pemain dengan mouse (untuk desktop)
+    touchLeft.addEventListener('mousedown', moveLeft);
+    touchRight.addEventListener('mousedown', moveRight);
+
+    // Mencegah konteks menu pada area sentuh
+    touchLeft.addEventListener('contextmenu', e => e.preventDefault());
+    touchRight.addEventListener('contextmenu', e => e.preventDefault());
+
+    function moveLeft() { 
+      if(playerX > 0 && gameRunning){ 
+        playerX -= playerSpeed; 
+        updatePlayer(); 
+        player.classList.add('move');
+        setTimeout(() => player.classList.remove('move'), 200);
+      } 
+    }
+    
+    function moveRight() { 
+      if(playerX < gameArea.clientWidth - 32 && gameRunning){ 
+        playerX += playerSpeed; 
+        updatePlayer();
+        player.classList.add('move');
+        setTimeout(() => player.classList.remove('move'), 200);
+      } 
+    }
+    
+    function updatePlayer(){ 
+      player.style.left = playerX + "px"; 
+    }
+
+    // Spawn item (koin, bom, atau hati)
+    function spawnItem(timestamp) {
+      if(!gameRunning) return;
+      
+      if(timestamp - lastSpawnTime > (1500 - (level * 100))) {
+        const itemType = getRandomItemType();
+        const item = document.createElement('div');
+        
+        if(itemType === 'coin') {
+          item.className = 'coin';
+          item.textContent = '💰';
+          item.value = 1;
+          item.type = 'coin';
+        } else if(itemType === 'bomb') {
+          item.className = 'bomb';
+          item.textContent = '💣';
+          item.value = -1;
+          item.type = 'bomb';
+        } else if(itemType === 'heart') {
+          item.className = 'heart';
+          item.textContent = '❤️';
+          item.value = 0;
+          item.type = 'heart';
+        }
+        
+        item.style.left = Math.floor(Math.random() * (gameArea.clientWidth - 30)) + "px";
+        item.style.top = "0px";
+        gameArea.appendChild(item);
+        fallingItems.push(item);
+        
+        lastSpawnTime = timestamp;
+      }
+      
+      requestAnimationFrame(spawnItem);
+    }
+
+    function getRandomItemType() {
+      const rand = Math.random();
+      if(rand < 0.7) return 'coin';
+      if(rand < 0.9) return 'bomb';
+      return 'heart';
+    }
+
+    // Game loop
+    function gameLoop(timestamp) {
+      if(!gameRunning) return;
+      
+      for(let i = fallingItems.length - 1; i >= 0; i--) {
+        const item = fallingItems[i];
+        
+        if(!item.parentNode) {
+          fallingItems.splice(i, 1);
+          continue;
+        }
+        
+        let y = parseInt(item.style.top);
+        y += speed; 
+        item.style.top = y + "px";
+        
+        // Deteksi tabrakan
+        const itemRect = item.getBoundingClientRect();
+        const playerRect = player.getBoundingClientRect();
+        
+        if(!(itemRect.right < playerRect.left || 
+             itemRect.left > playerRect.right || 
+             itemRect.bottom < playerRect.top || 
+             itemRect.top > playerRect.bottom)) {
+          
+          // Handle collision berdasarkan jenis item
+          if(item.type === 'coin') {
+            score += item.value;
+            playSound('coin');
+          } else if(item.type === 'bomb') {
+            lives += item.value;
+            playSound('bomb');
+          } else if(item.type === 'heart') {
+            lives++;
+            playSound('heart');
+          }
+          
+          gameArea.removeChild(item);
+          fallingItems.splice(i, 1);
+          checkLevelUp();
+          updateScore();
+          continue;
+        }
+        
+        // Item jatuh ke bawah
+        if(y > gameArea.clientHeight) {
+          if(item.type === 'coin') {
+            lives--;
+          }
+          
+          gameArea.removeChild(item);
+          fallingItems.splice(i, 1);
+          updateScore();
+          
+          if(lives <= 0) {
+            endGame();
+          }
+        }
+      }
+      
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updateScore() {
+      scoreValue.textContent = score;
+      livesValue.textContent = lives;
+      levelValue.textContent = level;
+    }
+
+    function checkLevelUp() {
+      if(score > 0 && score % 10 === 0) {
+        level++;
+        speed += 0.5;
+        showLevelUp();
+      }
+    }
+
+    function showLevelUp() {
+      levelUpBanner.style.display = "block";
+      playSound('levelUp');
+      setTimeout(() => {
+        levelUpBanner.style.display = "none";
+      }, 1500);
+    }
+
+    function playSound(type) {
+      // Efek suara sederhana menggunakan Web Audio API
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        switch(type) {
+          case 'coin':
+            oscillator.frequency.value = 523.25;
+            gainNode.gain.value = 0.1;
+            oscillator.start();
+            setTimeout(() => oscillator.stop(), 100);
+            break;
+          case 'bomb':
+            oscillator.frequency.value = 110;
+            gainNode.gain.value = 0.2;
+            oscillator.start();
+            setTimeout(() => oscillator.stop(), 200);
+            break;
+          case 'heart':
+            oscillator.frequency.value = 659.25;
+            gainNode.gain.value = 0.1;
+            oscillator.start();
+            setTimeout(() => {
+              oscillator.frequency.value = 783.99;
+            }, 100);
+            setTimeout(() => oscillator.stop(), 200);
+            break;
+          case 'levelUp':
+            oscillator.frequency.value = 1046.50;
+            gainNode.gain.value = 0.1;
+            oscillator.start();
+            setTimeout(() => {
+              oscillator.frequency.value = 1318.51;
+            }, 100);
+            setTimeout(() => {
+              oscillator.frequency.value = 1567.98;
+            }, 200);
+            setTimeout(() => oscillator.stop(), 300);
+            break;
+        }
+      } catch (e) {
+        console.log("Browser tidak mendukung Web Audio API");
+      }
+    }
+
+    function endGame() {
+      gameRunning = false;
+      finalScore.textContent = score;
+      finalLevel.textContent = level;
+      gameOverScreen.style.display = "block";
+    }
+
+    // Start game
+    updatePlayer();
+    requestAnimationFrame(spawnItem);
+    requestAnimationFrame(gameLoop);
+    
+    // Handle resize
+    window.addEventListener('resize', function() {
+      // Pastikan pemain tetap dalam batas area game setelah resize
+      const maxX = gameArea.clientWidth - 32;
+      if (playerX > maxX) {
+        playerX = maxX;
+        updatePlayer();
+      }
+    });
+  </script>
+</body>
+</html>

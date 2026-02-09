@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas 4 - Level 24 (Kereta Angka Acak)</title>
+  <style>
+    body { font-family:'Comic Sans MS',cursive; background:linear-gradient(135deg,#fbc2eb,#a6c1ee); margin:0; min-height:100vh; display:flex; flex-direction:column; }
+    .container { flex:1; max-width:950px; margin:20px auto; background:#fff; border-radius:20px; padding:20px; box-shadow:0 6px 15px rgba(0,0,0,0.3); text-align:center; }
+    h2 { color:#264653; }
+    .train { display:flex; align-items:center; justify-content:center; margin:15px 0; flex-wrap:wrap; }
+    .engine { font-size:40px; margin-right:5px; }
+    .wagon { font-size:28px; background:#ffd166; padding:15px 20px; margin:5px; border-radius:10px; min-width:50px; }
+    .options button { margin:10px; padding:10px 20px; border:none; border-radius:10px; font-size:18px; cursor:pointer; background:#06d6a0; color:#fff; }
+    .options button:hover { background:#05b48f; }
+    .btn { padding:10px 20px; border:none; border-radius:10px; margin:10px; font-size:16px; cursor:pointer; }
+    .btn-back { background:#999; color:#fff; }
+    .btn-restart { background:#ffd166; color:#333; }
+    .btn-next { background:#06d6a0; color:#fff; display:none; }
+    #notif { font-size:18px; font-weight:bold; margin-top:10px; }
+    .correct { color:#06d6a0; }
+    .wrong { color:#ef476f; }
+    footer { background:#333; color:#fff; text-align:center; padding:15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kelas 4 - Level 24</h2>
+    <div id="progress">Kereta 1 dari 10</div>
+
+    <div id="trainArea"></div>
+    <div class="options">
+      <button onclick="checkAnswer('Benar')">Urutan Benar</button>
+      <button onclick="checkAnswer('Salah')">Urutan Salah</button>
+    </div>
+    <div id="notif"></div>
+
+    <button class="btn btn-restart" onclick="restart()">🔄 Ulangi</button><br>
+    <button class="btn btn-back" onclick="window.location.href='course.html'">⬅ Kembali ke Course</button>
+    <button id="nextLevelBtn" class="btn btn-next" onclick="window.location.href='level25.html'">➡ Lanjut ke Level 25</button>
+  </div>
+  <footer>Level 24 - Tentukan apakah urutan angka di kereta benar atau salah</footer>
+
+  <script>
+    const trains = [
+      {wagons:[1,2,3,4,5], correct:"Benar", fixed:[1,2,3,4,5]},
+      {wagons:[5,4,3,2,1], correct:"Salah", fixed:[1,2,3,4,5]},
+      {wagons:[10,11,12,14,13], correct:"Salah", fixed:[10,11,12,13,14]},
+      {wagons:[20,21,22,23,24], correct:"Benar", fixed:[20,21,22,23,24]},
+      {wagons:[7,9,8,10,11], correct:"Salah", fixed:[7,8,9,10,11]},
+      {wagons:[30,31,32,33], correct:"Benar", fixed:[30,31,32,33]},
+      {wagons:[40,42,41,43], correct:"Salah", fixed:[40,41,42,43]},
+      {wagons:[50,51,52,53,54,55], correct:"Benar", fixed:[50,51,52,53,54,55]},
+      {wagons:[60,61,63,62,64], correct:"Salah", fixed:[60,61,62,63,64]},
+      {wagons:[70,71,72,73,74], correct:"Benar", fixed:[70,71,72,73,74]}
+    ];
+
+    let current=0;
+    let score=0;
+
+    function loadTrain(){
+      document.getElementById("progress").textContent=`Kereta ${current+1} dari ${trains.length}`;
+      document.getElementById("notif").textContent="";
+      const trainArea=document.getElementById("trainArea");
+      trainArea.innerHTML="";
+      const trainDiv=document.createElement("div");
+      trainDiv.className="train";
+      const engine=document.createElement("div");
+      engine.className="engine";
+      engine.textContent="🚂";
+      trainDiv.appendChild(engine);
+      trains[current].wagons.forEach(num=>{
+        const wagon=document.createElement("div");
+        wagon.className="wagon";
+        wagon.textContent=num;
+        trainDiv.appendChild(wagon);
+      });
+      trainArea.appendChild(trainDiv);
+    }
+
+    function checkAnswer(choice){
+      const q=trains[current];
+      let notif=document.getElementById("notif");
+      if(choice===q.correct){
+        notif.textContent="✅ Jawaban benar!";
+        notif.className="correct";
+        score++;
+      } else {
+        notif.textContent="❌ Jawaban salah. Urutan seharusnya: "+q.fixed.join(", ");
+        notif.className="wrong";
+      }
+      setTimeout(()=>{
+        current++;
+        if(current<trains.length){
+          loadTrain();
+        } else {
+          showResult();
+        }
+      },1500);
+    }
+
+    function showResult(){
+      document.getElementById("trainArea").innerHTML="";
+      document.getElementById("notif").textContent=`Kuis selesai! Skor kamu: ${score}/${trains.length}`;
+      document.getElementById("progress").textContent="";
+      document.getElementById("nextLevelBtn").style.display="inline-block";
+    }
+
+    function restart(){
+      current=0; score=0;
+      loadTrain();
+      document.getElementById("nextLevelBtn").style.display="none";
+    }
+
+    loadTrain();
+  </script>
+</body>
+</html>

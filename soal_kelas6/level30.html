@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 30 - Evaluasi Coding</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #FF6B6B;
+      --secondary: #4ECDC4;
+      --accent: #FFD166;
+      --light: #F9F7F3;
+      --dark: #2B2D42;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", "Nunito", sans-serif;
+      background: linear-gradient(135deg, #fef2f2 0%, #e2e8f0 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      color: var(--dark);
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+    
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+    
+    .level-badge {
+      position: absolute;
+      top: -15px;
+      right: 20px;
+      background: var(--accent);
+      color: var(--dark);
+      font-weight: bold;
+      padding: 10px 15px;
+      border-radius: 50px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    h1 {
+      font-size: 28px;
+      margin: 10px 0;
+    }
+    
+    .instructions {
+      background: var(--light);
+      padding: 15px;
+      border-radius: 10px;
+      margin: 15px;
+      border: 2px dashed var(--secondary);
+    }
+    
+    .instructions p {
+      margin: 10px 0;
+      font-size: 16px;
+    }
+    
+    .questions-container {
+      padding: 15px;
+    }
+    
+    .question {
+      margin: 15px 0;
+      padding: 15px;
+      background: #fff;
+      border-radius: 12px;
+      font-family: monospace;
+      border-left: 5px solid var(--secondary);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s;
+    }
+    
+    .question:hover {
+      transform: translateY(-3px);
+    }
+    
+    .question-number {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 30px;
+      margin-right: 10px;
+    }
+    
+    .answer-area {
+      margin-top: 10px;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px dashed #ccc;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 20px;
+      background: var(--light);
+    }
+    
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 50px;
+      font-family: "Comic Sans MS", sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-restart {
+      background: var(--accent);
+      color: var(--dark);
+    }
+    
+    .btn-back {
+      background: #6c757d;
+      color: white;
+    }
+    
+    .btn-check {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    .btn-next {
+      background: var(--primary);
+      color: white;
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #6c757d;
+      font-size: 14px;
+      background: var(--light);
+      border-top: 1px solid #e9ecef;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px 25px;
+      border-radius: 50px;
+      color: white;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      z-index: 1000;
+      display: none;
+      animation: fadeIn 0.5s, fadeOut 0.5s 2.5s forwards;
+    }
+    
+    .success {
+      background: #4CAF50;
+    }
+    
+    .error {
+      background: #F44336;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; top: 0; }
+      to { opacity: 1; top: 20px; }
+    }
+    
+    @keyframes fadeOut {
+      from { opacity: 1; top: 20px; }
+      to { opacity: 0; top: 0; }
+    }
+    
+    .code-editor {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-family: monospace;
+      resize: vertical;
+      margin-top: 8px;
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .question {
+        padding: 12px;
+      }
+      
+      .buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="level-badge">Level 30</div>
+      <h1><i class="fas fa-code"></i> Evaluasi Coding</h1>
+      <p>Uji pengetahuan codingmu dengan menjawab pertanyaan berikut!</p>
+    </header>
+    
+    <div class="instructions">
+      <p><i class="fas fa-info-circle"></i> <strong>Petunjuk:</strong> Jawab semua pertanyaan di bawah ini dengan menulis kode HTML/CSS yang sesuai.</p>
+      <p><i class="fas fa-star"></i> Kamu harus menjawab dengan benar untuk bisa melanjutkan ke level berikutnya!</p>
+    </div>
+    
+    <div class="questions-container">
+      <div class="question">
+        <span class="question-number">1</span>
+        Buat heading h1 dengan teks "Aplikasi SD"
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">2</span>
+        Buat paragraf dengan teks "Belajar Coding itu Seru"
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">3</span>
+        Buat link ke Google dengan teks Google
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">4</span>
+        Buat daftar berurutan: Satu, Dua, Tiga
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">5</span>
+        Buat daftar tidak berurutan: Kucing, Anjing, Burung
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">6</span>
+        Buat gambar "logo.png" dengan alt "Logo"
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">7</span>
+        Buat teks merah dengan ukuran 20px
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode CSS/HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">8</span>
+        Buat teks hijau tebal
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode CSS/HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">9</span>
+        Buat heading h2 biru miring
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode CSS/HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+      
+      <div class="question">
+        <span class="question-number">10</span>
+        Buat paragraf ungu dengan teks "Level 30 selesai"
+        <div class="answer-area">
+          <textarea class="code-editor" placeholder="Tulis kode CSS/HTML kamu di sini..."></textarea>
+        </div>
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-restart" onclick="restart()">
+        <i class="fas fa-redo"></i> Restart
+      </button>
+      <button class="btn-back" onclick="back()">
+        <i class="fas fa-arrow-left"></i> Kembali ke Course
+      </button>
+      <button class="btn-check" onclick="checkAnswers()">
+        <i class="fas fa-check-circle"></i> Periksa Jawaban
+      </button>
+      <button class="btn-next" id="nextButton" disabled onclick="next()">
+        <i class="fas fa-flag-checkered"></i> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 30 - Aplikasi Belajar Coding untuk Anak SD</p>
+      <p>© 2023 Coding Adventure. Semua hak dilindungi.</p>
+    </footer>
+  </div>
+  
+  <div class="notification success" id="successNotification">
+    <i class="fas fa-check-circle"></i> Selamat! Jawaban kamu benar!
+  </div>
+  
+  <div class="notification error" id="errorNotification">
+    <i class="fas fa-exclamation-circle"></i> Masih ada jawaban yang salah. Coba lagi!
+  </div>
+
+  <script>
+    function showNotification(type) {
+      const notification = document.getElementById(type + 'Notification');
+      notification.style.display = 'block';
+      
+      // Sembunyikan notifikasi setelah 3 detik
+      setTimeout(() => {
+        notification.style.display = 'none';
+      }, 3000);
+    }
+    
+    function checkAnswers() {
+      // Di aplikasi nyata, ini akan memvalidasi jawaban dengan benar
+      // Untuk demo, kita asumsikan 70% kemungkinan jawaban benar
+      const isCorrect = Math.random() > 0.3;
+      
+      if (isCorrect) {
+        showNotification('success');
+        document.getElementById('nextButton').disabled = false;
+      } else {
+        showNotification('error');
+        document.getElementById('nextButton').disabled = true;
+      }
+    }
+    
+    function restart() {
+      if (confirm("Apakah kamu yakin ingin mengulang dari awal? Semua jawaban akan dihapus.")) {
+        // Reset semua textarea
+        const editors = document.querySelectorAll('.code-editor');
+        editors.forEach(editor => {
+          editor.value = '';
+        });
+        
+        // Nonaktifkan tombol next
+        document.getElementById('nextButton').disabled = true;
+        
+        // Scroll ke atas
+        window.scrollTo(0, 0);
+      }
+    }
+    
+    function back() {
+      window.location.href = 'course.html';
+    }
+    
+    function next() {
+      window.location.href = 'course.html';
+    }
+  </script>
+</body>
+</html>

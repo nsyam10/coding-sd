@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Kelas 1 — Petualangan Coding</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#123048;
+    --bg1:#eef9ff; --bg2:#e7fff6; --bg3:#fffdf5;
+    --card:#ffffff;
+    --pri:#25c2a0; --pri2:#12b79b; --blue:#4dabf7; --sun:#ffcc00; --sun2:#ffde59;
+    --rose:#ff6b6b; --rose2:#ff9f9f;
+    --muted:#eaf3ff;
+    --r:18px; --rsm:12px;
+    --shadow:0 8px 24px rgba(0,0,0,.12);
+    --soft:0 4px 14px rgba(0,0,0,.10);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--ink); font-family:'Baloo 2', system-ui, ui-sans-serif;
+    min-height:100vh; min-height:100svh; /* no cropping */
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    padding:16px;
+    background:
+      radial-gradient(1000px 400px at 10% -10%, #ffffffc9 20%, transparent 60%) no-repeat,
+      linear-gradient(180deg,var(--bg1), var(--bg2) 40%, var(--bg3));
+    overflow-x:hidden;
+    padding-left:max(16px, env(safe-area-inset-left));
+    padding-right:max(16px, env(safe-area-inset-right));
+    padding-bottom:max(16px, env(safe-area-inset-bottom));
+  }
+
+  .wrap{ width:100%; max-width:980px; display:flex; flex-direction:column; gap:16px }
+
+  /* Header */
+  .hero{
+    background:var(--card);
+    border-radius:999px;
+    padding:18px 20px;
+    box-shadow:var(--shadow);
+    display:flex; align-items:center; justify-content:center; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .hero h1{ margin:0; font-size:clamp(1.3rem,4.8vw,1.9rem); color:#0b7f6c }
+  .hero small{ display:block; color:#5c7392; margin-top:4px }
+  .btn-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+  .btn{
+    border:none; border-radius:999px; cursor:pointer; font-weight:800; color:#fff;
+    display:inline-flex; align-items:center; gap:8px;
+    min-height:44px; padding:10px 16px; box-shadow:var(--soft); transition:.18s;
+  }
+  .btn:active{ transform:translateY(1px) }
+  .btn-back{ background:linear-gradient(135deg,#22c55e,#16a34a) }
+  .btn-reset{ background:linear-gradient(135deg,#7aa7ff,#4f83ff) }
+
+  /* Progress */
+  .progress{
+    background:var(--card); border-radius:var(--r); padding:14px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .bar-rail{ height:18px; background:#e6eefc; border-radius:999px; overflow:hidden; position:relative }
+  .bar-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, #22c55e, #ffb703,#ff6b6b,#4dabf7);
+    transition:width .6s ease; position:relative;
+  }
+  .bar-rail .hint{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-weight:800; color:#335;
+  }
+  .stat{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+  .stat .pct{ font-size:1.25rem; font-weight:900; color:#0ea5a3 }
+
+  /* Grid of levels */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+  }
+  @media(min-width:560px){ .grid{ grid-template-columns:repeat(3, 1fr) } }
+  @media(min-width:880px){ .grid{ grid-template-columns:repeat(4, 1fr) } }
+
+  .card{
+    position:relative; background:var(--card); border-radius:24px; padding:18px 12px;
+    box-shadow:var(--shadow); display:flex; flex-direction:column; align-items:center; gap:6px;
+    min-height:150px; text-align:center; transition:.2s; border:3px solid transparent;
+  }
+  .card:hover{ transform:translateY(-4px) }
+  .card.locked{ filter:grayscale(.1); opacity:.8; cursor:not-allowed }
+  .card.completed{
+    background:linear-gradient(135deg,#22c55e,#16a34a,#0ea5e9);
+    color:#fff;
+  }
+  .card.current{ border-color:#25c2a0; box-shadow:0 0 0 4px #25c2a025, var(--shadow) }
+
+  .emoji{ font-size:34px; line-height:1 }
+  .lvl{ margin:0; font-size:1.2rem }
+  .title{ margin:0; font-size:.95rem; color:#576b8c }
+  .card.completed .title{ color:#fff }
+  .badge{
+    position:absolute; top:-10px; left:14px;
+    background:#fff; color:#111; padding:4px 10px; border-radius:999px; box-shadow:var(--soft);
+    font-size:.8rem; font-weight:900;
+  }
+  .chip{
+    position:absolute; top:10px; right:10px; width:32px; height:32px; border-radius:50%;
+    display:grid; place-items:center; font-size:16px; box-shadow:var(--soft);
+    background:#fff;
+  }
+  .card.completed .chip{ background:#16a34a; color:#fff }
+
+  /* Footer */
+  footer{
+    background:var(--card); border-radius:var(--r); padding:12px; text-align:center; color:#587091; box-shadow:var(--soft)
+  }
+
+  /* Toast (debug/error/info) */
+  .toast{
+    position:fixed; left:50%; bottom:14px; transform:translate(-50%,120%);
+    background:#111; color:#fff; padding:10px 14px; border-radius:12px;
+    box-shadow:0 8px 18px rgba(0,0,0,.25); transition:.28s; z-index:50; font-weight:800
+  }
+  .toast.show{ transform:translate(-50%,0) }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- Header -->
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="history.back()">← Kembali</button>
+      <button id="resetBtn" class="btn btn-reset">↺ Reset Progres</button>
+    </div>
+
+    <div class="hero">
+      <div>
+        <h1>Kelas 1 — Petualangan Coding</h1>
+        <small>Seru, berjenjang, & ramah anak</small>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <section class="progress" aria-live="polite">
+      <div class="stat">
+        <div class="pct" id="pct">0%</div>
+        <div id="countTxt"><b>0</b> dari 24 level selesai</div>
+      </div>
+      <div class="bar-rail">
+        <div class="bar-fill" id="bar"></div>
+        <div class="hint" id="barHint">0%</div>
+      </div>
+    </section>
+
+    <!-- Levels -->
+    <section class="grid" id="grid" aria-label="Daftar level"></section>
+
+    <footer>Belajar Coding SD — Semangat belajar! 🎉</footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+/* ====== DATA LEVEL: ikon + judul sesuai permintaan ====== */
+const LEVELS = [
+ {n:1,  title:"Petualngan Cocokan Bentuk",             icon:"🧩", href:"level1.html"},
+ {n:2,  title:"Petualngan Lengkapi Pola",              icon:"🧶", href:"level2.html"},
+ {n:3,  title:"Petualngan Mengenal Pola",              icon:"🔗", href:"level3.html"},
+ {n:4,  title:"Petualngan Hitung Sederhana",           icon:"🔢", href:"level4.html"},
+ {n:5,  title:"Petualngan Menyusun Huruf",             icon:"🔤", href:"level5.html"},
+ {n:6,  title:"Petualngan Pilih Warna",                icon:"🎨", href:"level6.html"},
+ {n:7,  title:"Petualngan Cocokan Gambar",             icon:"🖼️", href:"level7.html"},
+ {n:8,  title:"Petualngan Klik Warna Persegi",         icon:"🟥", href:"level8.html"},
+ {n:9,  title:"Petualngan Penjumlahan Dasar",          icon:"➕", href:"level9.html"},
+ {n:10, title:"Petualngan Kode",                       icon:"🧑‍💻", href:"level10.html"},
+ {n:11, title:"Petualngan Klik Urut Warna",            icon:"🎯", href:"level11.html"},
+ {n:12, title:"Petualangan Cari Bentuk",               icon:"🔎", href:"level12.html"},
+ {n:13, title:"Petualangan Pilih Bentuk",              icon:"☑️", href:"level13.html"},
+ {n:14, title:"Petualangan Matematika",                icon:"🧮", href:"level14.html"},
+ {n:15, title:"Petualangan Susun Kata",                icon:"🔠", href:"level15.html"},
+ {n:16, title:"Petualangan Pilih Bentuk",              icon:"🎯", href:"level16.html"},
+ {n:17, title:"Petualangan Klik Huruf",                icon:"🔡", href:"level17.html"},
+ {n:18, title:"Petualangan Membandingkan Angka",       icon:"⚖️", href:"level18.html"},
+ {n:19, title:"Petualangan Klik Warna Lingkaran",      icon:"⭕", href:"level19.html"},
+ {n:20, title:"Petualangan Tulis Kode",                icon:"⌨️", href:"level20.html"},
+ {n:21, title:"Petualangan Arah",                      icon:"🧭", href:"level21.html"},
+ {n:22, title:"Petualangan Penjumlahan Angka",         icon:"➕", href:"level22.html"},
+ {n:23, title:"Petualangan Belajar Pola",              icon:"🔶", href:"level23.html"},
+ {n:24, title:"Petualangan Robot Matematika",          icon:"🤖", href:"level24.html"},
+];
+
+/* ====== UTIL ====== */
+const $ = sel => document.querySelector(sel);
+const toast = (msg,ms=1600)=>{ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),ms); };
+
+/* ====== PROGRESS (pakai kunci lama agar kompatibel) ====== */
+function isDone(n){ return localStorage.getItem(`level${n}completed`) === '1'; }
+function setDone(n){ localStorage.setItem(`level${n}completed`,'1'); }
+
+/* Support query ?done=1&level=NN dari halaman level */
+(function syncQueryDone(){
+  try{
+    const p=new URLSearchParams(location.search);
+    if(p.get('done')==='1'){
+      const n = parseInt(p.get('level')||'0',10);
+      if(n>=1 && n<=LEVELS.length){ setDone(n); toast(`Progress level ${n} disimpan ✅`,1200); }
+      history.replaceState({},'',location.pathname); // bersihkan query
+    }
+  }catch{}
+})();
+
+/* ====== RENDER ====== */
+function render(){
+  const grid = $("#grid"); grid.innerHTML='';
+  let completed = 0;
+
+  // hitung done
+  LEVELS.forEach(l => { if(isDone(l.n)) completed++; });
+
+  // tentukan current (pertama yang belum selesai)
+  const firstUnfinished = (LEVELS.find(l=>!isDone(l.n))||LEVELS[0]).n;
+
+  LEVELS.forEach((lvl, idx) => {
+    const locked = idx>0 && !isDone(idx); // kunci jika sebelumnya belum done
+    const done = isDone(lvl.n);
+    const isCurrent = !done && !locked && lvl.n===firstUnfinished;
+
+    const btn = document.createElement('button');
+    btn.className = 'card' + (locked?' locked':'') + (done?' completed':'') + (isCurrent?' current':'');
+    btn.type='button';
+    btn.innerHTML = `
+      ${isCurrent?'<span class="badge">SELANJUTNYA</span>':''}
+      <div class="chip">${done?'✓':'🔒'}</div>
+      <div class="emoji" aria-hidden="true">${lvl.icon}</div>
+      <h3 class="lvl">Level ${lvl.n}</h3>
+      <p class="title">${lvl.title}</p>
+    `;
+    if(!locked){
+      btn.addEventListener('click', ()=> location.href = lvl.href);
+    }
+    grid.appendChild(btn);
+  });
+
+  // Progress bar + angka
+  const pct = Math.round((completed/LEVELS.length)*100);
+  $("#pct").textContent = pct + '%';
+  $("#countTxt").innerHTML = `<b>${completed}</b> dari ${LEVELS.length} level selesai`;
+  $("#bar").style.width = pct + '%';
+  $("#barHint").textContent = pct + '%';
+}
+
+/* ====== RESET ====== */
+$("#resetBtn").addEventListener('click', ()=>{
+  if(confirm('Reset semua progres Kelas 1?')){
+    LEVELS.forEach(l=> localStorage.removeItem(`level${l.n}completed`));
+    render(); toast('Progres direset');
+  }
+});
+
+/* ====== SAFETY: tampilkan error runtime sebagai toast ====== */
+window.addEventListener('error', e => { toast('Error: '+e.message, 2500); });
+
+/* START */
+window.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>

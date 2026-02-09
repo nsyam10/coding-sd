@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 12 — Monyet & Simbol</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --brand1:#7c3aed;
+  --brand2:#22d3ee;
+  --bg1:#0f172a;
+  --bg2:#111827;
+  --ink:#f9fafb;
+  --accent:#38bdf8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Comic Sans MS",Arial;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:var(--ink);
+  display:flex;justify-content:center;align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+.container{
+  background:rgba(255,255,255,0.05);
+  border:2px solid rgba(255,255,255,0.1);
+  border-radius:20px;
+  padding:25px;
+  text-align:center;
+  box-shadow:0 0 25px rgba(0,0,0,0.3);
+  max-width:850px;
+  width:100%;
+  animation:fadeIn 1s ease-in-out;
+}
+h1{
+  color:var(--accent);
+  text-shadow:0 0 10px rgba(56,189,248,0.6);
+}
+.petunjuk{
+  background:rgba(255,255,255,0.08);
+  border-left:5px solid var(--brand2);
+  border-radius:10px;
+  padding:10px 15px;
+  text-align:left;
+  margin:10px auto 20px;
+  max-width:750px;
+  font-size:0.95rem;
+  color:#e2e8f0;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(80px,1fr));
+  gap:12px;
+  justify-content:center;
+  margin:15px auto;
+  max-width:450px;
+}
+.monyet{
+  background:#1e293b;
+  border:2px solid #334155;
+  border-radius:12px;
+  padding:10px;
+  transition:0.3s;
+}
+.monyet:hover{transform:scale(1.05);}
+.face{font-size:2rem;}
+select{
+  margin-top:5px;
+  padding:6px;
+  border-radius:8px;
+  border:2px solid #475569;
+  background:#0f172a;
+  color:var(--ink);
+  font-size:1rem;
+  cursor:pointer;
+}
+select.correct{border-color:#22c55e;box-shadow:0 0 10px #22c55e;}
+select.wrong{border-color:#ef4444;box-shadow:0 0 10px #ef4444;}
+.notif{margin-top:15px;font-weight:bold;}
+.success{color:#22c55e;}
+.error{color:#ef4444;}
+.btns{
+  margin-top:20px;
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:white;
+}
+.back{background:#ef4444;}
+.restart{background:#eab308;}
+.next{background:var(--brand1);}
+.next:disabled{background:#555;}
+button:hover{transform:scale(1.05);}
+.progress-container{
+  width:100%;
+  max-width:500px;
+  height:10px;
+  background:rgba(255,255,255,0.1);
+  border-radius:6px;
+  overflow:hidden;
+  margin:10px auto;
+}
+.progress-bar{
+  width:0%;
+  height:100%;
+  background:linear-gradient(90deg,var(--brand2),var(--brand1));
+  transition:width 0.3s ease;
+}
+.level-info{
+  display:flex;
+  justify-content:space-between;
+  color:#94a3b8;
+  font-size:0.9rem;
+  max-width:500px;
+  margin:0 auto;
+}
+footer{margin-top:25px;color:#94a3b8;font-size:0.85rem;}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Level 12 — Monyet & Simbol</h1>
+
+  <div class="petunjuk">
+    🧠 <b>Petunjuk:</b><br>
+    Setiap ekspresi monyet punya arti khusus! Cocokkan simbol yang sesuai:<br><br>
+    🐵 Monyet biasa → <b>✱</b> (bintang kecil)<br>
+    🙈 Menutup mata → <b>➕</b> (menambah rasa penasaran)<br>
+    🙉 Menutup telinga → <b>÷</b> (membagi perhatian)<br>
+    🙊 Menutup mulut → <b>#</b> (menyimpan rahasia)<br><br>
+    Pilih simbol yang sesuai di setiap kotak. Jika semua benar, kamu bisa lanjut ke level berikutnya 🚀
+  </div>
+
+  <div class="level-info">
+    <span>Level 12 / 25</span><span id="score">0/15</span>
+  </div>
+  <div class="progress-container"><div id="progress" class="progress-bar"></div></div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="btns">
+    <button class="restart" id="restartBtn"><i class="fas fa-redo"></i> Ulang</button>
+    <button class="next" id="nextBtn" disabled><i class="fas fa-arrow-right"></i> Next Level</button>
+  </div>
+
+  <div id="notif" class="notif"></div>
+  <footer>Level ini melatih ketelitian dan kemampuan mengingat simbol dari ekspresi.</footer>
+</div>
+
+<!-- 🔊 Suara -->
+<audio id="soundBenar" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_017dd0f5f0.mp3?filename=correct-2-46134.mp3"></audio>
+<audio id="soundSalah" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3c05b4a62d.mp3?filename=error-126627.mp3"></audio>
+<audio id="soundSelesai" src="https://cdn.pixabay.com/download/audio/2021/09/06/audio_c37a4a8e97.mp3?filename=success-1-6297.mp3"></audio>
+
+<script>
+const mapping = { "🐵":"✱", "🙈":"➕", "🙉":"÷", "🙊":"#" };
+const faces = ["🐵","🙈","🙉","🙊"];
+const grid = document.getElementById("grid");
+const total = 15;
+let correctCount = 0;
+
+for(let i=0;i<total;i++){
+  const face = faces[Math.floor(Math.random()*faces.length)];
+  const ans = mapping[face];
+  const div = document.createElement("div");
+  div.className = "monyet";
+  div.innerHTML = `
+    <div class="face">${face}</div>
+    <select>
+      <option value="">?</option>
+      <option value="✱">✱</option>
+      <option value="➕">➕</option>
+      <option value="÷">÷</option>
+      <option value="#">#</option>
+    </select>`;
+  const sel = div.querySelector("select");
+  
+  sel.addEventListener("change", ()=>{
+    const wasCorrect = sel.classList.contains("correct");
+    if(sel.value === ans){
+      if(!wasCorrect) correctCount++;
+      sel.classList.add("correct");
+      sel.classList.remove("wrong");
+      document.getElementById("soundBenar").play();
+    } else {
+      if(wasCorrect) correctCount--;
+      sel.classList.add("wrong");
+      sel.classList.remove("correct");
+      document.getElementById("soundSalah").play();
+    }
+    updateProgress();
+  });
+  grid.appendChild(div);
+}
+
+const progress = document.getElementById("progress");
+const score = document.getElementById("score");
+const notif = document.getElementById("notif");
+const nextBtn = document.getElementById("nextBtn");
+
+function updateProgress(){
+  const percent = (correctCount / total) * 100;
+  progress.style.width = percent + "%";
+  score.textContent = `${correctCount}/${total}`;
+  if(correctCount === total){
+    notif.textContent = "🎉 Hebat! Semua jawaban benar!";
+    notif.className = "notif success";
+    nextBtn.disabled = false;
+    document.getElementById("soundSelesai").play();
+    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+  } else {
+    notif.textContent = `✅ ${correctCount}/${total} benar`;
+    notif.className = "notif error";
+    nextBtn.disabled = true;
+  }
+}
+
+document.getElementById("restartBtn").onclick = ()=>location.reload();
+document.getElementById("nextBtn").onclick = ()=>window.location.href = "level13.html";
+</script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas 4 - Level 19 (Cupcake Cari yang Beda)</title>
+  <style>
+    body { font-family:'Comic Sans MS',cursive; background:linear-gradient(135deg,#ffdde1,#ee9ca7); margin:0; min-height:100vh; display:flex; flex-direction:column; }
+    .container { flex:1; max-width:900px; margin:20px auto; background:#fff; border-radius:20px; padding:20px; box-shadow:0 6px 15px rgba(0,0,0,0.3); text-align:center; }
+    h2 { color:#d62828; margin-bottom:10px; }
+    .question { font-size:20px; margin:15px 0; font-weight:bold; color:#333; }
+    .row { display:flex; justify-content:center; margin:10px 0; }
+    .cupcake { width:100px; height:100px; border-radius:15px; background:#ffe5ec; margin:8px; display:flex; flex-direction:column; justify-content:center; align-items:center; font-size:40px; cursor:pointer; transition:0.3s; }
+    .cupcake:hover { transform:scale(1.1); box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .correct { background:#d4edda !important; }
+    .wrong { background:#f8d7da !important; }
+    #notif { font-size:18px; margin-top:15px; font-weight:bold; }
+    .btn { padding:10px 20px; border:none; border-radius:10px; margin:10px; font-size:16px; cursor:pointer; }
+    .btn-back { background:#999; color:#fff; }
+    .btn-next { background:#06d6a0; color:#fff; display:none; }
+    .btn-restart { background:#ffd166; color:#333; }
+    footer { background:#333; color:#fff; text-align:center; padding:15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kelas 4 - Level 19</h2>
+    <div id="progress">Soal 1 dari 8</div>
+    <div class="question" id="questionText"></div>
+    <div id="cupcakeRow" class="row"></div>
+    <div id="notif"></div>
+    <button class="btn btn-restart" onclick="restart()">🔄 Ulangi</button><br>
+    <button class="btn btn-back" onclick="window.location.href='course.html'">⬅ Kembali ke Course</button>
+    <button id="nextLevelBtn" class="btn btn-next" onclick="window.location.href='level20.html'">➡ Lanjut ke Level 20</button>
+  </div>
+  <footer>Level 19 - Cupcake Cari yang Beda</footer>
+
+  <script>
+    const questions = [
+      {icons:["🍓","🍓","🍓","🍒"], answer:3},
+      {icons:["🥝","🥝","🍓","🥝"], answer:2},
+      {icons:["🍒","🍒","🫐","🍒"], answer:2},
+      {icons:["🍓","🍒","🍓","🍓"], answer:1},
+      {icons:["🫐","🫐","🍓","🫐"], answer:2},
+      {icons:["🍋","🍋","🍋","🍒"], answer:3},
+      {icons:["🍓","🍓","🍓","🍇"], answer:3},
+      {icons:["🍒","🍒","🍒","🍓"], answer:3}
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      document.getElementById("progress").textContent = `Soal ${current+1} dari ${questions.length}`;
+      document.getElementById("notif").textContent = "";
+      const q = questions[current];
+      document.getElementById("questionText").textContent = "Pilih cupcake yang berbeda!";
+      const row = document.getElementById("cupcakeRow");
+      row.innerHTML = "";
+      q.icons.forEach((icon,idx)=>{
+        const div=document.createElement("div");
+        div.className="cupcake";
+        div.textContent=icon;
+        div.onclick=()=>checkAnswer(idx);
+        row.appendChild(div);
+      });
+    }
+
+    function checkAnswer(idx) {
+      let notif=document.getElementById("notif");
+      const q=questions[current];
+      const cupcakes=document.querySelectorAll(".cupcake");
+      cupcakes.forEach(c=>c.style.pointerEvents="none");
+      if(idx===q.answer){
+        cupcakes[idx].classList.add("correct");
+        notif.textContent="✅ Selamat, jawaban benar!";
+        score++;
+      } else {
+        cupcakes[idx].classList.add("wrong");
+        notif.textContent="❌ Jawaban salah, coba lagi!";
+      }
+      setTimeout(()=>{
+        current++;
+        if(current<questions.length){
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      },1000);
+    }
+
+    function showResult(){
+      document.getElementById("questionText").textContent="Kuis selesai!";
+      document.getElementById("cupcakeRow").innerHTML="";
+      document.getElementById("progress").textContent="";
+      document.getElementById("notif").textContent=`Skor kamu: ${score}/${questions.length}`;
+      document.getElementById("nextLevelBtn").style.display="inline-block";
+    }
+
+    function restart(){
+      current=0; score=0;
+      loadQuestion();
+      document.getElementById("nextLevelBtn").style.display="none";
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>

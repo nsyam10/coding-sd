@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐞 Game Debug - Anak SD</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {margin:0;padding:0;box-sizing:border-box;}
+    :root {
+      --primary: #6a5af9;
+      --secondary: #d66efd;
+      --accent: #00c6ff;
+      --success: #27ae60;
+      --danger: #e74c3c;
+      --warning: #f39c12;
+      --dark: #1a1a2e;
+      --light: #f8f9fa;
+    }
+    body {
+      font-family: 'Comic Sans MS', 'Nunito', sans-serif;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white; 
+      min-height: 100vh;
+      height: 100vh; /* Add this */
+      display: flex; 
+      flex-direction: column;
+      padding: 0;
+      position: relative;
+      overflow: hidden; /* Change from overflow-x to overflow */
+      margin: 0;
+    }
+    
+    /* Dekorasi latar belakang */
+    .bubble {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      z-index: -1;
+    }
+    
+    /* Header */
+    header {
+      background: rgba(0,0,0,0.5);
+      padding: 15px 20px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    /* Container utama */
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      flex: 1;
+      overflow-y: auto; /* Add scrolling only to container */
+      -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+    }
+    
+    /* Stats panel */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      background: rgba(0,0,0,0.3);
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* Game container */
+    .game-container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    /* Code box */
+    .code-box {
+      background: var(--dark);
+      border-radius: 12px;
+      padding: 15px;
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: auto;
+      flex: 1;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+      max-height: 40vh; /* Reduce max height */
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .line { 
+      display: flex;
+      margin-bottom: 5px;
+    }
+    .num { 
+      width: 30px; 
+      color: #aaa; 
+      user-select: none;
+      text-align: right;
+      padding-right: 10px;
+      font-size: 12px;
+    }
+    .content { 
+      flex: 1;
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+    .bug { 
+      background: rgba(255,0,0,0.3); 
+      border-radius: 5px; 
+      padding: 2px 4px; 
+      cursor: pointer; 
+      transition: 0.2s;
+      position: relative;
+    }
+    .bug:hover { 
+      background: rgba(255,0,0,0.6); 
+    }
+    .bug::after {
+      content: '🐞';
+      margin-left: 3px;
+    }
+    
+    /* Message box */
+    .message {
+      background: rgba(0,0,0,0.5);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    
+    /* Tombol */
+    .btn-container {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .back-btn {
+      background: var(--danger);
+      color: white;
+    }
+    .next-btn {
+      background: var(--success);
+      color: white;
+    }
+    
+    /* Menu Level */
+    .menu-level {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .level-btn {
+      padding: 15px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    .level-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    .locked {
+      background: #555; 
+      color: #aaa; 
+      cursor: not-allowed;
+    }
+    .unlocked {
+      background: var(--success); 
+      color: white;
+    }
+    .level-desc {
+      font-size: 12px;
+      font-weight: normal;
+      opacity: 0.9;
+      text-align: center;
+    }
+    
+    /* Progress bar */
+    .progress-container {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 5px;
+      margin: 10px 0;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px){
+      .stats {
+        grid-template-columns: 1fr 1fr;
+        font-size: 0.8rem;
+        padding: 10px;
+      }
+      .code-box { 
+        font-size: 12px; 
+        padding: 10px;
+      }
+      .menu-level {
+        grid-template-columns: 1fr 1fr;
+      }
+      .btn-container {
+        flex-direction: column;
+      }
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+      header {
+        font-size: 1.2rem;
+        padding: 10px;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .container {
+        padding: 10px;
+        height: calc(100vh - 60px); /* Adjust for header height */
+      }
+      .game-container {
+        padding: 10px;
+        gap: 10px;
+      }
+      .stats {
+        padding: 8px;
+        gap: 5px;
+      }
+      .code-box {
+        max-height: 35vh; /* Smaller on mobile */
+      }
+      .num {
+        width: 25px;
+        padding-right: 5px;
+      }
+    }
+    
+    @media (max-width: 480px){
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .menu-level {
+        grid-template-columns: 1fr;
+      }
+      header {
+        font-size: 1.1rem;
+      }
+      .message {
+        font-size: 13px;
+        min-height: 60px;
+      }
+      .level-btn {
+        padding: 12px;
+        font-size: 14px;
+      }
+    }
+    
+    /* Animasi */
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+    
+    .celebrate {
+      animation: float 2s ease-in-out infinite;
+      text-shadow: 0 0 10px rgba(255,255,255,0.8);
+    }
+    
+    /* Level indicator */
+    .level-indicator {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .level-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+    }
+    .level-dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .level-dot.completed {
+      background: var(--success);
+    }
+  </style>
+</head>
+<body>
+  <!-- Background bubbles -->
+  <div class="bubble" style="width: 100px; height: 100px; top: 10%; left: 5%;"></div>
+  <div class="bubble" style="width: 150px; height: 150px; top: 20%; right: 5%;"></div>
+  <div class="bubble" style="width: 80px; height: 80px; bottom: 30%; left: 10%;"></div>
+  <div class="bubble" style="width: 120px; height: 120px; bottom: 10%; right: 15%;"></div>
+
+  <header>
+    <i class="fas fa-bug"></i>
+    <h1>Game Debug - Petualangan Kode</h1>
+  </header>
+
+  <div class="container">
+    <!-- Menu Level -->
+    <div id="menuScreen">
+      <h2 style="text-align: center; margin-bottom: 20px; font-size: 1.8rem;" class="celebrate">
+        <i class="fas fa-gamepad"></i> Pilih Level
+      </h2>
+      
+      <div class="level-indicator" id="levelIndicator"></div>
+      
+      <div class="menu-level" id="levelMenu"></div>
+      
+      <div class="stats">
+        <div class="stat-item">
+          <i class="fas fa-star" style="color: gold;"></i>
+          <span>Skor Total: <span id="totalScore">0</span></span>
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-trophy" style="color: #ffd700;"></i>
+          <span>Level Diselesaikan: <span id="completedLevels">0</span>/10</span>
+        </div>
+      </div>
+      
+      <div class="btn-container">
+        <button class="back-btn" onclick="goBack()">
+          <i class="fas fa-arrow-left"></i> Kembali ke Menu Utama
+        </button>
+      </div>
+    </div>
+
+    <!-- Layar Game -->
+    <div id="gameScreen" style="display:none;">
+      <div class="stats">
+        <div class="stat-item">
+          <i class="fas fa-star" style="color: gold;"></i>
+          <span>Skor: <span id="score">0</span></span>
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-bug" style="color: var(--danger);"></i>
+          <span>Bug Ditemukan: <span id="found">0</span>/<span id="total">0</span></span>
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-clock" style="color: var(--accent);"></i>
+          <span>Waktu: <span id="time">60</span> detik</span>
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-level-up-alt" style="color: var(--success);"></i>
+          <span>Level: <span id="level">1</span>/10</span>
+        </div>
+      </div>
+      
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      
+      <div class="game-container">
+        <div class="code-box" id="codeBox"></div>
+        <div class="message" id="message">
+          <i class="fas fa-info-circle"></i> Klik bagian kode yang salah untuk memperbaikinya!
+        </div>
+        
+        <div class="btn-container">
+          <button class="back-btn" onclick="showMenu()">
+            <i class="fas fa-arrow-left"></i> Kembali ke Menu Level
+          </button>
+          <button class="next-btn" id="nextLevelBtn" style="display:none;" onclick="nextLevel()">
+            Level Selanjutnya <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let levels = [
+      {
+        title: "Level 1 - Penjumlahan", 
+        icon: "fas fa-plus-circle",
+        desc: "Perbaiki fungsi penjumlahan",
+        code: [
+          { line: "function tambah(a, b) {", bug: false },
+          { line: "   let hasil = a + b", bug: true, fix: "   let hasil = a + b;" },
+          { line: "   return hasil", bug: true, fix: "   return hasil;" },
+          { line: "}", bug: false },
+          { line: "console.log(tambah(2, '3'));", bug: true, fix: "console.log(tambah(2, 3));" }
+        ]
+      },
+      {
+        title: "Level 2 - Perkalian", 
+        icon: "fas fa-times-circle",
+        desc: "Perbaiki fungsi perkalian",
+        code: [
+          { line: "function kali(x, y) {", bug: false },
+          { line: "   let hasil = x * y;", bug: false },
+          { line: "   return hasil", bug: true, fix: "   return hasil;" },
+          { line: "}", bug: false },
+          { line: "console.log(kali(4))", bug: true, fix: "console.log(kali(4,2));" }
+        ]
+      },
+      {
+        title: "Level 3 - Looping", 
+        icon: "fas fa-redo-alt",
+        desc: "Perbaiki perulangan yang salah",
+        code: [
+          { line: "for(let i=0; i<=5; i++) {", bug: true, fix: "for(let i=0; i<5; i++) {" },
+          { line: "   console.log(i)", bug: true, fix: "   console.log(i);" },
+          { line: "}", bug: false }
+        ]
+      },
+      {
+        title: "Level 4 - Kondisi", 
+        icon: "fas fa-question-circle",
+        desc: "Perbaiki kondisi if-else",
+        code: [
+          { line: "let umur = 15;", bug: false },
+          { line: "if(umur > 18) {", bug: false },
+          { line: '   console.log("Dewasa")', bug: true, fix: '   console.log("Dewasa");' },
+          { line: "} else {", bug: false },
+          { line: '   console.log("Anak-anak")', bug: true, fix: '   console.log("Anak-anak");' },
+          { line: "}", bug: false }
+        ]
+      },
+      {
+        title: "Level 5 - Fungsi Nama", 
+        icon: "fas fa-signature",
+        desc: "Perbaiki fungsi salam",
+        code: [
+          { line: "function sapa(nama) {", bug: false },
+          { line: '   console.log("Halo" + nama)', bug: true, fix: '   console.log("Halo " + nama);' },
+          { line: "}", bug: false },
+          { line: "sapa()", bug: true, fix: 'sapa("Budi");' }
+        ]
+      },
+      {
+        title: "Level 6 - Array", 
+        icon: "fas fa-bars",
+        desc: "Perbaiki manipulasi array",
+        code: [
+          { line: "let buah = ['apel', 'jeruk', 'mangga'];", bug: false },
+          { line: "buah.push('pisang')", bug: true, fix: "buah.push('pisang');" },
+          { line: "console.log(buah.lenth)", bug: true, fix: "console.log(buah.length);" }
+        ]
+      },
+      {
+        title: "Level 7 - Objek", 
+        icon: "fas fa-cube",
+        desc: "Perbaiki akses properti objek",
+        code: [
+          { line: "let siswa = {", bug: false },
+          { line: '   nama: "Budi",', bug: false },
+          { line: "   umur: 12,", bug: false },
+          { line: '   kelas: "6A"', bug: false },
+          { line: "};", bug: false },
+          { line: 'console.log("Nama: " + siswa.nama)', bug: false },
+          { line: 'console.log("Umur: " + siswa.umr)', bug: true, fix: 'console.log("Umur: " + siswa.umur);' }
+        ]
+      },
+      {
+        title: "Level 8 - String", 
+        icon: "fas fa-quote-right",
+        desc: "Perbaiki manipulasi string",
+        code: [
+          { line: 'let salam = "Selamat pagi";', bug: false },
+          { line: "let bagian = salam.slice(0, 7)", bug: true, fix: "let bagian = salam.slice(0, 7);" },
+          { line: 'console.log(bagian.toUppercase())', bug: true, fix: 'console.log(bagian.toUpperCase());' }
+        ]
+      },
+      {
+        title: "Level 9 - Matematika", 
+        icon: "fas fa-calculator",
+        desc: "Perbaiki operasi matematika",
+        code: [
+          { line: "let angka = 16;", bug: false },
+          { line: "let akar = Math.squrt(angka)", bug: true, fix: "let akar = Math.sqrt(angka);" },
+          { line: "let pangkat = Math.pow(angka, 3)", bug: true, fix: "let pangkat = Math.pow(angka, 3);" },
+          { line: "console.log(akar, pangkat)", bug: true, fix: "console.log(akar, pangkat);" }
+        ]
+      },
+      {
+        title: "Level 10 - Fungsi Lengkap", 
+        icon: "fas fa-code",
+        desc: "Perbaiki semua bug dalam fungsi",
+        code: [
+          { line: "function hitungLuas(panjang, lebar) {", bug: false },
+          { line: "   let luas = panjang * lebar", bug: true, fix: "   let luas = panjang * lebar;" },
+          { line: "   return luas", bug: true, fix: "   return luas;" },
+          { line: "}", bug: false },
+          { line: "function sapa(nama) {", bug: false },
+          { line: '   return "Halo " + nama', bug: true, fix: '   return "Halo " + nama;' },
+          { line: "}", bug: false },
+          { line: "let hasil = hitungLuas(5, 4)", bug: true, fix: "let hasil = hitungLuas(5, 4);" },
+          { line: 'console.log(sapa("Budi") + ", luasnya: " + hasil)', bug: false }
+        ]
+      }
+    ];
+
+    let currentLevel = 0;
+    let score = 0;
+    let totalScore = 0;
+    let found = 0;
+    let total = 0;
+    let time = 60;
+    let timer;
+    let completedLevels = 0;
+    let unlockedLevels = [true, false, false, false, false, false, false, false, false, false];
+
+    // ===== MENU =====
+    function showMenu() {
+      document.getElementById("menuScreen").style.display = "block";
+      document.getElementById("gameScreen").style.display = "none";
+      updateTotalStats();
+      renderMenu();
+      renderLevelIndicator();
+    }
+
+    function updateTotalStats() {
+      document.getElementById("totalScore").textContent = totalScore;
+      document.getElementById("completedLevels").textContent = completedLevels;
+    }
+
+    function renderMenu() {
+      let html = "";
+      levels.forEach((lvl, i) => {
+        html += `
+          <button class="level-btn ${unlockedLevels[i] ? 'unlocked' : 'locked'}" 
+                  ${unlockedLevels[i] ? `onclick="startLevel(${i})"` : ''}>
+            <i class="${lvl.icon}"></i>
+            <span>${lvl.title}</span>
+            <span class="level-desc">${lvl.desc}</span>
+          </button>`;
+      });
+      document.getElementById("levelMenu").innerHTML = html;
+    }
+    
+    function renderLevelIndicator() {
+      let html = "";
+      for (let i = 0; i < levels.length; i++) {
+        let status = "level-dot";
+        if (i < completedLevels) status += " completed";
+        else if (i === completedLevels && unlockedLevels[i]) status += " active";
+        html += `<div class="${status}"></div>`;
+      }
+      document.getElementById("levelIndicator").innerHTML = html;
+    }
+
+    // ===== GAME =====
+    function startLevel(lvl) {
+      currentLevel = lvl;
+      document.getElementById("menuScreen").style.display = "none";
+      document.getElementById("gameScreen").style.display = "block";
+      document.getElementById("nextLevelBtn").style.display = "none";
+      
+      // Reset level state
+      levels[currentLevel].code.forEach(line => {
+        if (line.bug) line.fixed = false;
+      });
+      
+      score = 0;
+      found = 0;
+      renderCode();
+      startTimer();
+    }
+
+    function renderCode() {
+      let html = "";
+      let code = levels[currentLevel].code;
+      total = code.filter(c => c.bug).length;
+      found = code.filter(c => c.fixed).length || 0;
+      
+      document.getElementById("total").textContent = total;
+      document.getElementById("found").textContent = found;
+      document.getElementById("score").textContent = score;
+      document.getElementById("level").textContent = currentLevel + 1;
+      
+      // Update progress bar
+      document.getElementById("progressBar").style.width = total > 0 ? (found / total * 100) + '%' : '0%';
+
+      code.forEach((c, i) => {
+        html += `<div class="line">
+                 <div class="num">${i + 1}</div>
+                 <div class="content">${c.bug && !c.fixed 
+                   ? `<span class="bug" onclick="fixBug(${i})">${c.line}</span>`
+                   : c.line}</div></div>`;
+      });
+      document.getElementById("codeBox").innerHTML = html;
+    }
+
+    function fixBug(i) {
+      let code = levels[currentLevel].code;
+      if (code[i].bug && !code[i].fixed) {
+        code[i].fixed = true;
+        code[i].line = code[i].fix;
+        score += 100; 
+        found++;
+        
+        document.getElementById("score").textContent = score;
+        document.getElementById("found").textContent = found;
+        document.getElementById("message").innerHTML = `<i class="fas fa-check-circle"></i> Bug di baris ${i + 1} sudah diperbaiki! +100 poin`;
+        
+        renderCode();
+        
+        if (found === total) { 
+          completeLevel(); 
+        }
+      }
+    }
+
+    function startTimer() {
+      time = 60;
+      document.getElementById("time").textContent = time;
+      document.getElementById("time").style.color = "white";
+      if (timer) clearInterval(timer);
+      
+      timer = setInterval(() => {
+        time--;
+        document.getElementById("time").textContent = time;
+        
+        if (time <= 10) {
+          document.getElementById("time").style.color = "var(--danger)";
+        }
+        
+        if (time <= 0) { 
+          clearInterval(timer); 
+          gameOver(); 
+        }
+      }, 1000);
+    }
+
+    function completeLevel() {
+      clearInterval(timer);
+      totalScore += score;
+      completedLevels++;
+      
+      document.getElementById("message").innerHTML = 
+        `<i class="fas fa-trophy"></i> 🎉 ${levels[currentLevel].title} selesai! Skor: ${score}`;
+      
+      if (currentLevel < levels.length - 1) {
+        unlockedLevels[currentLevel + 1] = true;
+        document.getElementById("nextLevelBtn").style.display = "flex";
+      } else {
+        document.getElementById("message").innerHTML = 
+          `<i class="fas fa-crown"></i> 🏆 Semua level selesai! Skor akhir: ${totalScore}`;
+      }
+      
+      updateTotalStats();
+    }
+
+    function nextLevel() {
+      if (currentLevel < levels.length - 1) {
+        startLevel(currentLevel + 1);
+      }
+    }
+
+    function gameOver() {
+      document.getElementById("message").innerHTML = 
+        `<i class="fas fa-clock"></i> ⏰ Waktu habis! Skor akhir: ${score}`;
+      setTimeout(showMenu, 3000);
+    }
+
+    function goBack() { 
+      window.location.href = "../menu/game.html"; 
+    }
+
+    // Add this when game ends (e.g., in gameOver function)
+    function endGame(gameName, finalScore, timePlayed) {
+      // Implementasi fungsi endGame sesuai kebutuhan
+      console.log(`Game: ${gameName}, Skor Akhir: ${finalScore}, Waktu: ${timePlayed}s`);
+    }
+
+    // Inisialisasi
+    showMenu();
+
+    // Tambahkan bubbles secara dinamis
+    function createBubbles() {
+      const container = document.body;
+      for (let i = 0; i < 8; i++) {
+        const bubble = document.createElement('div');
+        bubble.classList.add('bubble');
+        
+        const size = Math.random() * 100 + 50;
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        
+        bubble.style.left = `${Math.random() * 100}%`;
+        bubble.style.top = `${Math.random() * 100}%`;
+        
+        bubble.style.animation = `float ${Math.random() * 10 + 5}s ease-in-out infinite`;
+        bubble.style.animationDelay = `${Math.random() * 5}s`;
+        
+        container.appendChild(bubble);
+      }
+    }
+    
+    createBubbles();
+  </script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌈 Level 16 — Hitung Buah Beni</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(160deg, #0a192f, #112240);
+      color: #e0e6ed;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(20, 40, 70, 0.85);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      padding: 35px 40px;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+
+    h1 {
+      color: #90caf9;
+      font-size: 1.9rem;
+      margin-bottom: 18px;
+    }
+
+    p {
+      color: #cfd8dc;
+      font-size: 1rem;
+      margin-bottom: 25px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 25px;
+    }
+
+    .buah {
+      font-size: 2rem;
+      background: #1b2b4a;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .buah:hover {
+      background: #23395b;
+      transform: scale(1.05);
+    }
+
+    .jawaban {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .jawaban div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .jawaban input {
+      width: 80px;
+      height: 40px;
+      border-radius: 10px;
+      border: none;
+      text-align: center;
+      font-size: 1.1rem;
+      background: #22314d;
+      color: #e0e6ed;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .jawaban input.correct { background: #1b5e20; }
+    .jawaban input.wrong { background: #b71c1c; }
+
+    /* ===== Tombol ===== */
+    .btn-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 22px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      color: #fff;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .btn-back {
+      background: linear-gradient(135deg, #90a4ae, #546e7a);
+      box-shadow: 0 4px 15px rgba(120,144,156,0.4);
+    }
+    .btn-back:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #b0bec5, #607d8b);
+      box-shadow: 0 8px 25px rgba(120,144,156,0.6);
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #42a5f5, #1e88e5);
+      box-shadow: 0 4px 15px rgba(33,150,243,0.4);
+    }
+    .btn-check:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #64b5f6, #2196f3);
+      box-shadow: 0 8px 25px rgba(33,150,243,0.6);
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #81c784, #388e3c);
+      box-shadow: 0 4px 15px rgba(129, 199, 132, 0.4);
+    }
+    .btn-next:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #a5d6a7, #43a047);
+      box-shadow: 0 8px 25px rgba(129,199,132,0.6);
+    }
+
+    .btn-restart {
+      background: linear-gradient(135deg, #ffb74d, #f57c00);
+      box-shadow: 0 4px 15px rgba(255,183,77,0.4);
+    }
+    .btn-restart:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #ffd54f, #fb8c00);
+      box-shadow: 0 8px 25px rgba(255,183,77,0.6);
+    }
+
+    .notif {
+      margin-top: 20px;
+      font-weight: bold;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .notif.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 25px 20px; }
+      h1 { font-size: 1.6rem; }
+      .btn { width: 100%; }
+      .btn-group { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1><i class="fas fa-apple-alt"></i> Level 16 — Hitung Buah Beni</h1>
+    <p>Hitung jumlah masing-masing buah di bawah ini 🍏🍋🍐🍓</p>
+
+    <div class="grid" id="fruit-grid"></div>
+
+    <div class="jawaban">
+      <div>🍏 <input id="ans-apel" type="number" min="0" placeholder="0"></div>
+      <div>🍋 <input id="ans-lemon" type="number" min="0" placeholder="0"></div>
+      <div>🍐 <input id="ans-pir" type="number" min="0" placeholder="0"></div>
+      <div>🍓 <input id="ans-stroberi" type="number" min="0" placeholder="0"></div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-back" onclick="goBack()">
+        <i class="fas fa-arrow-left"></i> Kembali
+      </button>
+      <button class="btn btn-check" onclick="checkAnswer()">
+        <i class="fas fa-check-circle"></i> Cek Jawaban
+      </button>
+      <button class="btn btn-next" id="nextBtn" onclick="nextSoal()" style="display:none;">
+        <i class="fas fa-arrow-right"></i> Soal Selanjutnya
+      </button>
+      <button class="btn btn-restart" onclick="restartLevel()">
+        <i class="fas fa-rotate-right"></i> Ulangi Level
+      </button>
+    </div>
+
+    <div id="notif" class="notif"></div>
+  </div>
+
+  <script>
+    const soal = [
+      ["🍐","🍓","🍋","🍏","🍏","🍋","🍓","🍏","🍓","🍐","🍋","🍐","🍏","🍏","🍓","🍋","🍐","🍐","🍏","🍋"]
+    ];
+
+    let current = 0;
+    let kunci = {};
+
+    function loadSoal() {
+      const grid = document.getElementById('fruit-grid');
+      grid.innerHTML = '';
+      kunci = {"🍏":0,"🍋":0,"🍐":0,"🍓":0};
+      soal[current].forEach(f => {
+        kunci[f]++;
+        const div = document.createElement('div');
+        div.className = 'buah';
+        div.textContent = f;
+        grid.appendChild(div);
+      });
+      document.querySelectorAll('input').forEach(i => {
+        i.value = '';
+        i.classList.remove('correct', 'wrong');
+      });
+      document.getElementById('notif').classList.remove('show');
+      document.getElementById('nextBtn').style.display = 'none';
+    }
+
+    function checkAnswer() {
+      const apel = parseInt(document.getElementById('ans-apel').value) || 0;
+      const lemon = parseInt(document.getElementById('ans-lemon').value) || 0;
+      const pir = parseInt(document.getElementById('ans-pir').value) || 0;
+      const stroberi = parseInt(document.getElementById('ans-stroberi').value) || 0;
+      const notif = document.getElementById('notif');
+
+      let correct = true;
+      function cek(id, benar) {
+        const el = document.getElementById(id);
+        if (benar) {
+          el.classList.add('correct');
+          el.classList.remove('wrong');
+        } else {
+          el.classList.add('wrong');
+          el.classList.remove('correct');
+          correct = false;
+        }
+      }
+
+      cek('ans-apel', apel === kunci["🍏"]);
+      cek('ans-lemon', lemon === kunci["🍋"]);
+      cek('ans-pir', pir === kunci["🍐"]);
+      cek('ans-stroberi', stroberi === kunci["🍓"]);
+
+      if (correct) {
+        notif.textContent = "🎉 Jawaban kamu benar! Hebat sekali!";
+        notif.style.color = "#81c784";
+        document.getElementById('nextBtn').style.display = 'inline-flex';
+      } else {
+        notif.textContent = "❌ Masih ada yang salah, coba lagi ya!";
+        notif.style.color = "#ef9a9a";
+      }
+      notif.classList.add('show');
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+
+    function nextSoal() {
+      window.location.href = "level17.html"; // ganti sesuai halaman berikutnya
+    }
+
+    function restartLevel() {
+      alert("Permainan dimulai ulang! 💪");
+      loadSoal();
+    }
+
+    loadSoal();
+  </script>
+</body>
+</html>

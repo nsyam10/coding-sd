@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 5 - Hitung Tetes Hujan</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #8e24aa;
+      --primary-light: #e1bee7;
+      --secondary: #fbc02d;
+      --success: #43a047;
+      --danger: #e53935;
+      --light: #f3e5f5;
+      --dark: #6a1b9a;
+      --cloud: #ffffff;
+      --rain: #bbdefb;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--primary-light), var(--rain));
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* Animasi tetes hujan di background */
+    .rain-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .drop {
+      position: absolute;
+      width: 2px;
+      height: 20px;
+      background: linear-gradient(to bottom, transparent, var(--rain));
+      border-radius: 0 0 5px 5px;
+      animation: rain linear infinite;
+      opacity: 0.6;
+    }
+    
+    @keyframes rain {
+      from { transform: translateY(-100px); }
+      to { transform: translateY(calc(100vh + 100px)); }
+    }
+    
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 25px 0;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><circle cx="50" cy="50" r="40" stroke="white" stroke-width="10" fill="none" /><path d="M20,20 L80,80 M80,20 L20,80" stroke="white" stroke-width="8" /></svg>');
+      opacity: 0.1;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      position: relative;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    header p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    main {
+      flex: 1;
+      padding: 30px 0;
+    }
+    
+    .instruction {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 25px;
+      text-align: center;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      font-weight: 500;
+    }
+    
+    .clouds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .cloud {
+      background: var(--cloud);
+      border-radius: 40px;
+      padding: 20px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .cloud:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .cloud::before {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 20px;
+      width: 60px;
+      height: 30px;
+      background: var(--cloud);
+      border-radius: 50%;
+      box-shadow: 
+        30px 0 0 0 var(--cloud),
+        60px 0 0 0 var(--cloud),
+        90px 0 0 0 var(--cloud);
+    }
+    
+    .cloud-content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .rain-drops {
+      display: flex;
+      justify-content: center;
+      margin: 15px 0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .drop-icon {
+      color: #64b5f6;
+      font-size: 24px;
+      animation: drip 2s infinite;
+    }
+    
+    @keyframes drip {
+      0%, 100% { transform: translateY(0); opacity: 1; }
+      50% { transform: translateY(10px); opacity: 0.7; }
+    }
+    
+    select {
+      margin-top: 10px;
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+      background: white;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e24aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 20px;
+    }
+    
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(142, 36, 170, 0.2);
+    }
+    
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      gap: 8px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .back {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .restart {
+      background: var(--secondary);
+      color: #333;
+    }
+    
+    .next {
+      background: var(--success);
+      color: white;
+    }
+    
+    #submit-btn {
+      background: var(--primary);
+      color: white;
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 20px auto;
+      display: block;
+      width: 100%;
+      max-width: 300px;
+    }
+    
+    #result {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    @media (max-width: 768px) {
+      .clouds-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .btn-container {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+    }
+    
+    /* Animasi */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .cloud {
+      animation: fadeIn 0.5s ease;
+      animation-fill-mode: both;
+    }
+    
+    .cloud:nth-child(1) { animation-delay: 0.1s; }
+    .cloud:nth-child(2) { animation-delay: 0.2s; }
+    .cloud:nth-child(3) { animation-delay: 0.3s; }
+    .cloud:nth-child(4) { animation-delay: 0.4s; }
+    .cloud:nth-child(5) { animation-delay: 0.5s; }
+    .cloud:nth-child(6) { animation-delay: 0.6s; }
+    .cloud:nth-child(7) { animation-delay: 0.7s; }
+    .cloud:nth-child(8) { animation-delay: 0.8s; }
+    .cloud:nth-child(9) { animation-delay: 0.9s; }
+    .cloud:nth-child(10) { animation-delay: 1.0s; }
+  </style>
+</head>
+<body>
+  <!-- Animasi tetes hujan di background -->
+  <div class="rain-background" id="rainBackground"></div>
+  
+  <header>
+    <div class="container">
+      <h1><i class="fas fa-cloud-rain"></i> Level 5 - Hitung Tetes Hujan</h1>
+      <p>Hitung jumlah tetes hujan di awan, lalu pilih jawaban yang benar 🌧️</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="instruction">
+      <p>Perhatikan jumlah tetes hujan di setiap awan, lalu pilih jawaban yang benar!</p>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <form id="quizForm">
+      <div class="clouds-grid">
+        <!-- Soal 1 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 1</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q1">
+              <option value="">Pilih</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 2 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 2</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.6s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q2">
+              <option value="">Pilih</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 3 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 3</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.6s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.8s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q3">
+              <option value="">Pilih</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 4 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 4</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.6s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.8s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.0s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q4">
+              <option value="">Pilih</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 5 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 5</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.6s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.8s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.0s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.2s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q5">
+              <option value="">Pilih</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 6 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 6</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.6s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.8s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q6">
+              <option value="">Pilih</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 7 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 7</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.6s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.8s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.0s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.4s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q7">
+              <option value="">Pilih</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 8 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 8</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q8">
+              <option value="">Pilih</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 9 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 9</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.6s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.8s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.0s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.6s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q9">
+              <option value="">Pilih</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- Soal 10 -->
+        <div class="cloud">
+          <div class="cloud-content">
+            <h3><i class="fas fa-cloud"></i> Awan 10</h3>
+            <div class="rain-drops">
+              <i class="fas fa-tint drop-icon"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.6s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 0.8s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.0s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.2s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.4s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.6s"></i>
+              <i class="fas fa-tint drop-icon" style="animation-delay: 1.8s"></i>
+            </div>
+            <p>Pilih jumlah tetes:</p>
+            <select name="q10">
+              <option value="">Pilih</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="submit-btn" onclick="checkAnswers()">
+        <i class="fas fa-check-circle"></i> Cek Jawaban
+      </button>
+    </form>
+    
+    <p id="result"></p>
+
+    <div class="btn-container">
+      <button class="back" onclick="window.location.href='course.html'">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button class="restart" onclick="window.location.reload()">
+        <i class="fas fa-redo"></i> Restart
+      </button>
+      <button class="next" id="nextBtn" disabled>
+        Next <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-cloud-rain"></i> Level 5 - Belajar Menghitung Tetes Hujan dengan Algoritma Sederhana</p>
+  </footer>
+
+  <script>
+    // Fungsi untuk membuat animasi tetes hujan di background
+    function createRain() {
+      const rainBackground = document.getElementById('rainBackground');
+      const windowWidth = window.innerWidth;
+      const dropsCount = Math.floor(windowWidth / 10); // Sesuaikan jumlah tetes dengan lebar layar
+      
+      for (let i = 0; i < dropsCount; i++) {
+        const drop = document.createElement('div');
+        drop.classList.add('drop');
+        
+        // Posisi acak
+        const left = Math.random() * 100;
+        const animationDuration = (Math.random() * 1) + 0.5; // 0.5-1.5 detik
+        const animationDelay = Math.random() * 2;
+        const height = (Math.random() * 20) + 10; // 10-30px
+        
+        drop.style.left = `${left}%`;
+        drop.style.animationDuration = `${animationDuration}s`;
+        drop.style.animationDelay = `${animationDelay}s`;
+        drop.style.height = `${height}px`;
+        
+        rainBackground.appendChild(drop);
+      }
+    }
+    
+    function checkAnswers() {
+      const f = document.getElementById("quizForm");
+      let score = 0;
+
+      // Jawaban yang benar
+      if(f.q1.value === "3") score++;
+      if(f.q2.value === "4") score++;
+      if(f.q3.value === "5") score++;
+      if(f.q4.value === "6") score++;
+      if(f.q5.value === "7") score++;
+      if(f.q6.value === "5") score++;
+      if(f.q7.value === "8") score++;
+      if(f.q8.value === "3") score++;
+      if(f.q9.value === "9") score++;
+      if(f.q10.value === "10") score++;
+
+      // Update progress bar
+      document.getElementById("progress").style.width = (score * 10) + "%";
+      
+      const result = document.getElementById("result");
+      result.innerHTML = "Skor kamu: " + score + "/10";
+      
+      if(score === 10) {
+        result.style.color = "var(--success)";
+        // Kembang api virtual
+        alert("🎉 Selamat! Semua jawaban benar. Level 5 selesai.");
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("nextBtn").onclick = function() {
+          window.location.href = "level6.html";
+        };
+      } else {
+        result.style.color = "var(--danger)";
+        alert("❌ Masih ada yang salah. Coba lagi ya!");
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener("DOMContentLoaded", function() {
+      createRain();
+      
+      // Animate progress bar on load
+      setTimeout(function() {
+        document.getElementById("progress").style.width = "0%";
+      }, 300);
+    });
+  </script>
+</body>
+</html>

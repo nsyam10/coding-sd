@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+  <title>Level 19: Klik Warna</title>
+  <style>
+    :root{
+      --pink:#ff6b8b; --blue:#4dc0ff; --yellow:#ffe066; --green:#51cf66;
+      --purple:#cc5de8; --orange:#ff922b; --ink:#263238;
+      --shadow:0 10px 22px rgba(0,0,0,.12);
+      --radius:18px; --dot:74px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Comic Sans MS','Poppins',cursive,sans-serif}
+    html{height:auto; min-height:100%}
+    body{
+      /* ❗ start-from-top & scrollable */
+      display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+      color:var(--ink); background:linear-gradient(135deg,#f0f9ff,#e6f7ff);
+
+      /* tinggi aman untuk mobile bars (fallback ke vh) */
+      min-height:100vh;
+      overflow-y:auto; overflow-x:hidden;
+
+      /* ruang aman notch & bottom bar */
+      padding-top:calc(env(safe-area-inset-top) + 12px);
+      padding-bottom:calc(env(safe-area-inset-bottom) + 24px);
+      padding-left:max(12px, env(safe-area-inset-left));
+      padding-right:max(12px, env(safe-area-inset-right));
+      -webkit-tap-highlight-color:transparent;
+    }
+    /* gunakan unit dvh/svh kalau didukung */
+    @supports (height: 100dvh){
+      body{ min-height:100dvh; }
+    }
+    @supports (height: 100svh){
+      body{ min-height:100svh; }
+    }
+
+    .sound-fab{
+      position:fixed; top:calc(env(safe-area-inset-top) + 12px); right:calc(env(safe-area-inset-right) + 12px);
+      z-index:1000; border:none; border-radius:999px; padding:10px 14px; font-weight:900; cursor:pointer;
+      color:#fff; box-shadow:0 8px 16px rgba(0,0,0,.15); background:linear-gradient(135deg,#22c55e,#16a34a)
+    }
+    .sound-fab.off{background:linear-gradient(135deg,#94a3b8,#64748b)}
+
+    .wrap{
+      width:100%; max-width:880px; background:#fff; border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:16px; display:flex; flex-direction:column; gap:14px;
+      margin:0 auto; /* center secara horizontal; tidak memaksa vertikal */
+      overflow:visible;
+    }
+
+    header h1{
+      color:var(--pink); text-align:center; line-height:1.2;
+      font-size:clamp(1.4rem, 1.05rem + 1.6vw, 2.2rem);
+      text-shadow:1px 1px 0 #ffd6e0; margin-bottom:4px;
+    }
+    .instructions{
+      background:var(--yellow); color:#333; border-radius:var(--radius);
+      padding:12px; text-align:center; font-weight:700; box-shadow:inset 0 2px 6px rgba(0,0,0,.08)
+    }
+
+    .target-row{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap}
+    .color-sample{width:44px; height:44px; border-radius:50%; border:3px solid #333; box-shadow:var(--shadow)}
+    .target-text{font-size:1.05rem; font-weight:900}
+
+    .hud{background:#f1f3f5; border-radius:12px; padding:10px 12px}
+    .hud-top{display:flex; justify-content:space-between; gap:8px; font-weight:900; color:#334155}
+    .bar-outer{height:18px; background:#e9ecef; border-radius:10px; overflow:hidden; margin-top:6px}
+    .bar{height:100%; width:0%; background:linear-gradient(90deg,var(--pink),var(--blue)); transition:.4s}
+
+    main{display:flex; flex-direction:column; gap:14px}
+    .card{background:#fafafa; border-radius:var(--radius); padding:16px; border:2px solid #eee; box-shadow:var(--shadow); overflow:visible}
+    .title-line{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px}
+    .title-line .left{font-weight:900; color:#2188ff}
+    .title-line .right{font-weight:900; color:#475569}
+
+    .circles{display:flex; flex-wrap:wrap; justify-content:center; gap:14px; padding:4px 2px 2px; min-height:calc(var(--dot) + 10px)}
+    .dot{width:var(--dot); height:var(--dot); border-radius:50%; border:3px solid transparent; display:block; cursor:pointer; box-shadow:var(--shadow); transition:transform .15s, border-color .15s; will-change:transform}
+    .dot:hover{transform:scale(1.06)} .dot:active{transform:scale(.94)}
+    .red{background:#ff6b6b} .blue{background:#339af0} .green{background:#51cf66}
+    .yellow{background:#ffd43b} .purple{background:#cc5de8} .orange{background:#ff922b}
+    .correct{border-color:#16a34a; box-shadow:0 0 10px rgba(22,163,74,.8)}
+    .incorrect{border-color:#ef4444; box-shadow:0 0 10px rgba(239,68,68,.8)}
+
+    .feedback{display:none; padding:12px; border-radius:12px; text-align:center; font-weight:900}
+    .feedback.success{background:#d3f9d8; color:#2b8a3e; border:2px solid #8ce99a}
+    .feedback.error{background:#ffe3e3; color:#c92a2a; border:2px solid #ffa8a8}
+
+    .btn-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+    .btn{border:none; border-radius:999px; padding:12px 18px; font-weight:900; cursor:pointer; color:#fff; box-shadow:var(--shadow); transition:transform .15s, filter .15s; display:flex; align-items:center; gap:6px}
+    .btn:hover{transform:translateY(-2px); filter:brightness(1.05)}
+    .btn-back{background:linear-gradient(145deg,var(--blue),#339af0)}
+    .btn-restart{background:linear-gradient(145deg,var(--yellow),#ffd000); color:#333}
+    .btn-next{background:linear-gradient(145deg,#06b6d4,#0891b2)}
+    .btn-next:disabled{opacity:.55; cursor:not-allowed; transform:none; filter:none}
+    .btn-finish{background:linear-gradient(145deg,var(--pink),#e03131); display:none; animation:bounce 1.1s infinite}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+    footer{text-align:center; color:#666; font-size:.9rem; line-height:1.4}
+
+    .toast{position:fixed; top:calc(env(safe-area-inset-top) + 60px); left:50%; transform:translateX(-50%); padding:10px 14px; border-radius:999px; color:#fff; font-weight:900; z-index:999; opacity:0; transition:.3s; box-shadow:0 6px 18px rgba(0,0,0,.18); max-width:calc(100vw - 24px)}
+    .toast.show{opacity:1} .toast.ok{background:#16a34a} .toast.no{background:#ef4444}
+
+    @media (max-width:560px){
+      :root{ --dot:66px }
+      .wrap{padding:14px}
+      .btn-row{flex-direction:column}
+      .btn{width:100%; justify-content:center}
+    }
+    @media (max-width:380px){ :root{ --dot:60px } }
+  </style>
+</head>
+<body>
+
+<button id="soundBtn" class="sound-fab" aria-label="Toggle suara">🔊 Suara: ON</button>
+
+<div class="wrap">
+  <header>
+    <h1>Level 19: Klik Warna</h1>
+    <div class="instructions">Klik semua lingkaran sesuai warna yang diminta. Selesai ➜ tekan “Berikutnya”.</div>
+  </header>
+
+  <section class="target-row">
+    <div id="sample" class="color-sample blue" aria-hidden="true"></div>
+    <div id="targetText" class="target-text">Klik semua lingkaran <b>biru</b></div>
+  </section>
+
+  <section class="hud">
+    <div class="hud-top">
+      <span id="qLabel">Soal: 1 / 10</span>
+      <span id="scoreLabel">Skor: 0</span>
+    </div>
+    <div class="bar-outer"><div id="bar" class="bar"></div></div>
+  </section>
+
+  <main>
+    <div class="card" id="card">
+      <div class="title-line">
+        <div class="left" id="titleLeft">Soal 1</div>
+        <div class="right" id="titleRight">Pilih: <b>biru</b></div>
+      </div>
+      <div class="circles" id="circles"></div>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-back" id="btnBack">⬅ Back</button>
+      <button class="btn btn-restart" id="btnRestart">↻ Restart Level</button>
+      <button class="btn btn-next" id="btnNext" disabled>Next ➜</button>
+      <button class="btn btn-finish" id="btnFinish">Next Level ➜</button>
+    </div>
+  </main>
+
+  <footer>Game Edukasi Warna — Satu soal per layar, konsisten & aman di mobile 🎨</footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+  const COLORS=['red','blue','green','yellow','purple','orange'];
+  const NAMES ={red:'merah',blue:'biru',green:'hijau',yellow:'kuning',purple:'ungu',orange:'jingga'};
+
+  let questions=[],qIndex=0,score=0,hitsNeeded=0,hitsNow=0;
+
+  /* Audio */
+  let audioCtx=null,soundOn=true;
+  function ensureAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }
+  function beep(f=440,d=.12,type='sine',vol=.22,glideTo=null){
+    if(!soundOn) return; ensureAudio();
+    const t0=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t0); if(glideTo) o.frequency.linearRampToValueAtTime(glideTo,t0+d);
+    g.gain.setValueAtTime(.0001,t0); g.gain.linearRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0+d+.02);
+  }
+  const sClick=()=>beep(560,.08,'square',.16);
+  const sRight=()=>{ beep(700,.10,'triangle',.22); setTimeout(()=>beep(900,.12,'triangle',.22),110); };
+  const sWrong=()=>beep(230,.18,'sawtooth',.24,160);
+  const sWin  =()=>{ beep(523,.12,'sine',.24); setTimeout(()=>beep(659,.14,'sine',.24),130); setTimeout(()=>beep(784,.18,'sine',.26),280); };
+
+  const soundBtn=document.getElementById('soundBtn');
+  soundBtn.addEventListener('click',()=>{ soundOn=!soundOn; soundBtn.textContent=soundOn?'🔊 Suara: ON':'🔇 Suara: OFF'; soundBtn.classList.toggle('off',!soundOn); if(soundOn) sClick(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); });
+  window.addEventListener('pointerdown',()=>{ ensureAudio(); if(audioCtx.state==='suspended') audioCtx.resume(); },{once:true});
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a; }
+  const $=(s)=>document.querySelector(s);
+  function toast(msg,ok=true){ const t=$('#toast'); t.textContent=msg; t.className=`toast ${ok?'ok':'no'} show`; setTimeout(()=>{t.className='toast';},1600); }
+
+  function buildQuestions(){
+    questions=[];
+    for(let i=0;i<10;i++){
+      const target=COLORS[Math.floor(Math.random()*COLORS.length)];
+      const total=4+Math.floor(Math.random()*3);
+      const must=1+Math.floor(Math.random()*3);
+      const pool=Array.from({length:must},()=>target);
+      while(pool.length<total){ const c=COLORS[Math.floor(Math.random()*COLORS.length)]; if(c!==target) pool.push(c); }
+      shuffle(pool);
+      questions.push({target,pool,must});
+    }
+  }
+
+  function showQuestion(idx){
+    const q=questions[idx];
+    hitsNeeded=q.must; hitsNow=0;
+    const holder=$('#circles'); holder.innerHTML='';
+    q.pool.forEach(c=>{
+      const b=document.createElement('button');
+      b.className=`dot ${c}`; b.dataset.color=c; b.dataset.clicked='0';
+      b.addEventListener('click',onDotClick);
+      holder.appendChild(b);
+    });
+    $('#qLabel').textContent=`Soal: ${idx+1} / ${questions.length}`;
+    $('#titleLeft').textContent=`Soal ${idx+1}`;
+    $('#titleRight').innerHTML=`Pilih: <b>${NAMES[q.target]}</b>`;
+    $('#sample').className=`color-sample ${q.target}`;
+    $('#targetText').innerHTML=`Klik semua lingkaran <b>${NAMES[q.target]}</b>`;
+    $('#btnNext').disabled=true;
+    $('#feedback').style.display='none';
+    $('#bar').style.width=(idx/questions.length*100)+'%';
+  }
+
+  function onDotClick(e){
+    const btn=e.currentTarget;
+    if(btn.dataset.clicked==='1') return;
+    sClick();
+    const c=btn.dataset.color, target=questions[qIndex].target;
+    btn.dataset.clicked='1';
+    if(c===target){
+      btn.classList.add('correct'); sRight(); hitsNow++;
+      if(hitsNow===hitsNeeded){
+        score++; $('#scoreLabel').textContent=`Skor: ${score}`;
+        $('#btnNext').disabled=false;
+        toast('Benar! Semua target sudah diklik 🎉', true);
+        document.querySelectorAll('.dot').forEach(d=>d.style.pointerEvents='none');
+        if(qIndex===questions.length-1) endGame();
+      }
+    }else{
+      btn.classList.add('incorrect'); sWrong(); toast(`Itu ${NAMES[c]}, bukan ${NAMES[target]}`, false);
+    }
+  }
+
+  function nextQuestion(){ if(qIndex>=questions.length-1) return; qIndex++; showQuestion(qIndex); }
+  function restart(){ score=0; qIndex=0; $('#scoreLabel').textContent='Skor: 0'; $('#btnFinish').style.display='none'; buildQuestions(); showQuestion(0); toast('Level direset ♻️', true); }
+  function endGame(){
+    $('#bar').style.width='100%';
+    const fb=$('#feedback'); fb.className='feedback success'; fb.textContent='Hebat! Semua soal selesai 🎉'; fb.style.display='block';
+    $('#btnFinish').style.display='inline-flex'; sWin();
+    const ul=parseInt(localStorage.getItem('unlockedLevel'))||19; if(ul<20) localStorage.setItem('unlockedLevel','20');
+  }
+
+  $('#btnBack').addEventListener('click',()=>{ sClick(); if(confirm('Kembali ke Course? Progress hilang.')) location.href='course.html'; });
+  $('#btnRestart').addEventListener('click',()=>{ sClick(); restart(); });
+  $('#btnNext').addEventListener('click',()=>{ sClick(); nextQuestion(); });
+  $('#btnFinish').addEventListener('click',()=>{ sClick(); location.href='level20.html'; });
+
+  window.addEventListener('load',()=>{ buildQuestions(); showQuestion(0); });
+</script>
+</body>
+</html>

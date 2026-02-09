@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 24 – Decomposition + Conditional (10 Soal)</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #cfd9df, #e2ebf0);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #0984e3;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .question {
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #f0f8ff;
+      border-radius: 10px;
+    }
+    .question p {
+      margin: 0 0 8px;
+      font-weight: bold;
+    }
+    label {
+      display: block;
+      margin: 4px 0;
+      cursor: pointer;
+    }
+    input[type="radio"] {
+      margin-right: 8px;
+    }
+    .notif {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 15px;
+      font-size: 18px;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn-back { background: #ff7675; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-check { background: #55efc4; }
+    .btn-next { background: #74b9ff; color: #fff; }
+    .btn-next:disabled { background: #ccc; cursor: not-allowed; }
+    footer {
+      background: #0984e3;
+      color: #fff;
+      text-align: center;
+      padding: 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>Level 24 – Decomposition + Conditional (10 Soal)</header>
+  <div class="container">
+    <h3>Pilih jawaban yang benar untuk soal gabungan Decomposition + Conditional! 🔀</h3>
+
+    <form id="quiz">
+      <div class="question">
+        <p>1. Jika hujan → langkah pertama sebelum berangkat sekolah?</p>
+        <label><input type="radio" name="q1" value="A"> Ambil payung</label>
+        <label><input type="radio" name="q1" value="B"> Sarapan</label>
+        <label><input type="radio" name="q1" value="C"> Pergi tanpa persiapan</label>
+      </div>
+
+      <div class="question">
+        <p>2. Jika tidak hujan → apa langkah yang dilakukan?</p>
+        <label><input type="radio" name="q2" value="A"> Tetap bawa payung</label>
+        <label><input type="radio" name="q2" value="B"> Jalan biasa ke sekolah</label>
+        <label><input type="radio" name="q2" value="C"> Tidak jadi pergi</label>
+      </div>
+
+      <div class="question">
+        <p>3. Membuat mie instan → langkah tambahan jika ada telur?</p>
+        <label><input type="radio" name="q3" value="A"> Pecahkan telur ke dalam rebusan mie</label>
+        <label><input type="radio" name="q3" value="B"> Masukkan nasi</label>
+        <label><input type="radio" name="q3" value="C"> Tambah kopi</label>
+      </div>
+
+      <div class="question">
+        <p>4. Membuat mie instan tanpa telur → langkahnya?</p>
+        <label><input type="radio" name="q4" value="A"> Rebus mie saja sesuai petunjuk</label>
+        <label><input type="radio" name="q4" value="B"> Masukkan telur rebus</label>
+        <label><input type="radio" name="q4" value="C"> Tambah jus jeruk</label>
+      </div>
+
+      <div class="question">
+        <p>5. Jika baterai HP &lt; 20% → apa yang dilakukan?</p>
+        <label><input type="radio" name="q5" value="A"> Cari charger lalu isi ulang</label>
+        <label><input type="radio" name="q5" value="B"> Tetap main game</label>
+        <label><input type="radio" name="q5" value="C"> Matikan HP selamanya</label>
+      </div>
+
+      <div class="question">
+        <p>6. Jika baterai penuh → apa yang dilakukan?</p>
+        <label><input type="radio" name="q6" value="A"> Cabut charger</label>
+        <label><input type="radio" name="q6" value="B"> Colok ulang</label>
+        <label><input type="radio" name="q6" value="C"> Tambah kabel baru</label>
+      </div>
+
+      <div class="question">
+        <p>7. Jika lampu listrik mati → decomposition langkah benar?</p>
+        <label><input type="radio" name="q7" value="A"> Cari lilin → Nyalakan korek → Taruh lilin di tempat aman</label>
+        <label><input type="radio" name="q7" value="B"> Nyalakan TV → Tutup jendela</label>
+        <label><input type="radio" name="q7" value="C"> Main game</label>
+      </div>
+
+      <div class="question">
+        <p>8. Jika ada PR → apa langkah setelah makan malam?</p>
+        <label><input type="radio" name="q8" value="A"> Kerjakan PR</label>
+        <label><input type="radio" name="q8" value="B"> Nonton TV</label>
+        <label><input type="radio" name="q8" value="C"> Tidur langsung</label>
+      </div>
+
+      <div class="question">
+        <p>9. Jika tidak ada PR → apa yang dilakukan?</p>
+        <label><input type="radio" name="q9" value="A"> Main atau istirahat</label>
+        <label><input type="radio" name="q9" value="B"> Kerjakan PR tambahan</label>
+        <label><input type="radio" name="q9" value="C"> Pergi ke sekolah lagi</label>
+      </div>
+
+      <div class="question">
+        <p>10. Mengapa gabungan Decomposition + Conditional penting?</p>
+        <label><input type="radio" name="q10" value="A"> Supaya lebih bingung</label>
+        <label><input type="radio" name="q10" value="B"> Supaya langkah kecil bisa berubah sesuai kondisi</label>
+        <label><input type="radio" name="q10" value="C"> Supaya tidak usah membuat langkah</label>
+      </div>
+    </form>
+
+    <div class="notif" id="notif"></div>
+
+    <div class="buttons">
+      <a href="course.html"><button class="btn-back">⬅ Back</button></a>
+      <button class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <button class="btn-check" onclick="checkAnswers()">✅ Cek Jawaban</button>
+      <a href="level25.html"><button id="nextBtn" class="btn-next" disabled>➡ Next Level</button></a>
+    </div>
+  </div>
+
+  <footer>
+    🏆 Level 24 – Decomposition + Conditional | Jawab semua soal dengan benar untuk lanjut!
+  </footer>
+
+  <script>
+    const answers = {
+      q1: "A",
+      q2: "B",
+      q3: "A",
+      q4: "A",
+      q5: "A",
+      q6: "A",
+      q7: "A",
+      q8: "A",
+      q9: "A",
+      q10: "B"
+    };
+
+    function checkAnswers() {
+      let correct = true;
+      for (let q in answers) {
+        const selected = document.querySelector(`input[name="${q}"]:checked`);
+        if (!selected || selected.value !== answers[q]) {
+          correct = false;
+        }
+      }
+      const notif = document.getElementById("notif");
+      const nextBtn = document.getElementById("nextBtn");
+
+      if (correct) {
+        notif.style.color = "green";
+        notif.textContent = "🎉 Hebat! Semua jawaban benar!";
+        nextBtn.disabled = false;
+      } else {
+        notif.style.color = "red";
+        notif.textContent = "❌ Masih ada jawaban yang salah, coba lagi!";
+        nextBtn.disabled = true;
+      }
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

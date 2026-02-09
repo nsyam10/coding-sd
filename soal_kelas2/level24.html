@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operasi Bentuk - Random 10 Soal (+ / -)</title>
+<style>
+  body { 
+    font-family: 'Comic Sans MS', Arial, sans-serif; 
+    background: linear-gradient(135deg, #f3e5f5 0%, #e8f5e9 100%);
+    padding: 20px;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    flex: 1;
+  }
+  
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    border-bottom: 3px dashed #6a1b9a;
+    padding-bottom: 15px;
+  }
+  
+  h1 { 
+    color: #6a1b9a; 
+    margin: 0;
+    font-size: 26px;
+  }
+  
+  .instruction {
+    text-align: center;
+    color: #555;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+  
+  .soal { 
+    margin: 15px auto; 
+    padding: 15px; 
+    background: #fff; 
+    border-radius: 12px; 
+    width: 100%; 
+    max-width: 550px; 
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    border: 2px solid #e1bee7;
+  }
+  
+  /* 🔹 Rapi di HP */
+  .equation {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 15px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 5px 0;
+  }
+  
+  .box { 
+    flex: 0 0 auto;
+    width: 70px; 
+    height: 70px; 
+    border: 2px solid #aaa; 
+    border-radius: 10px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    background: white;
+    font-size: 1.4rem;
+  }
+  
+  .box-content {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+  }
+  
+  .shape {
+    font-size: 1.2rem;
+    line-height: 1;
+    text-align: center;
+  }
+  
+  .operator {
+    flex: 0 0 auto;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #6a1b9a;
+  }
+  
+  .opsi { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 12px; 
+    justify-content: center; 
+  }
+  
+  .option { 
+    cursor: pointer; 
+    padding: 8px; 
+    border: 2px solid #aaa; 
+    border-radius: 10px; 
+    background: #fafafa; 
+    min-width: 80px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.3s;
+  }
+  
+  .option:hover { background: #e1bee7; }
+  .correct { border: 2px solid #4caf50; background: #c8e6c9; }
+  .wrong { border: 2px solid #f44336; background: #ffcdd2; }
+  
+  .button-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  button {
+    padding: 10px 16px;
+    background: #6a1b9a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  
+  button:hover { background: #8e24aa; }
+  #back { background: #5c6bc0; }
+  #next-level { background: #ff9800; display: none; }
+  #restart { background: #f44336; }
+  
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    padding: 10px;
+    color: #616161;
+    font-size: 13px;
+    border-top: 2px dashed #6a1b9a;
+  }
+  
+  .progress-container {
+    margin: 15px auto;
+    background: #e0e0e0;
+    height: 15px;
+    border-radius: 10px;
+    overflow: hidden;
+    width: 90%;
+    max-width: 600px;
+  }
+  
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #6a1b9a, #8e24aa);
+    width: 0%;
+    transition: width 0.5s;
+  }
+  
+  .score-display {
+    text-align: center;
+    font-size: 15px;
+    color: #6a1b9a;
+    margin: 8px 0;
+    font-weight: bold;
+  }
+  
+  .notification {
+    position: fixed;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 18px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.5s;
+    font-size: 14px;
+  }
+  .notification.success { background: #4caf50; }
+  .notification.error { background: #f44336; }
+  
+  .completed-message {
+    text-align: center;
+    padding: 15px;
+    background: #e8f5e9;
+    border-radius: 12px;
+    margin: 15px auto;
+    max-width: 600px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Operasi Bentuk</h1>
+    <div class="instruction">
+      Pilih hasil dari penjumlahan <b>(+)</b> atau pengurangan <b>(-)</b> bentuk sesuai soal!<br>
+      Ada 10 soal acak tiap kali halaman di-refresh 🎲
+    </div>
+  </header>
+  
+  <div class="progress-container">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+  
+  <div class="score-display" id="score-display">Skor: 0/10</div>
+  
+  <div id="quiz"></div>
+  
+  <div class="completed-message" id="completed-message">
+    <h2 style="color:#4caf50;">🎉 Selamat! 🎉</h2>
+    <p>Kamu telah menyelesaikan semua soal!</p>
+    <p id="final-score">Nilai kamu: 0 dari 10</p>
+    <p>Klik tombol "Lanjut Level 24" untuk melanjutkan!</p>
+  </div>
+  
+  <div class="button-container">
+    <button id="back" onclick="window.location.href='course.html'">⬅ Kembali</button>
+    <button id="restart" onclick="restartQuiz()">🔄 Ulang</button>
+    <button id="next-level" onclick="window.location.href='level24.html'">➡ Lanjut Level 24</button>
+  </div>
+  
+  <footer>
+    <p>Belajar Operasi Bentuk - Penjumlahan & Pengurangan | Untuk siswa kelas 2 SD</p>
+  </footer>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script>
+// 🔹 Bank Soal Bentuk (campuran + dan -)
+const bankSoal = [
+  { kiri:["🔴","🟦"], kanan:["🔵"], hasil:["🔴","🟦","🔵"], opsi:[["🔴"],["🔴","🟦","🔵"],["🟦"]], op:"+" },
+  { kiri:["🔺","🟩"], kanan:["🔴"], hasil:["🔺","🟩","🔴"], opsi:[["🔴"],["🔺","🟩","🔴"],["🟩","🔺"]], op:"+" },
+  { kiri:["🟦","🔵"], kanan:["🔵"], hasil:["🟦","🔵","🔵"], opsi:[["🟦","🔵","🔵"],["🔵"],["🟦"]], op:"+" },
+  { kiri:["🔵","🟦","🔴"], kanan:["🔴"], hasil:["🔵","🟦","🔴","🔴"], opsi:[["🔴","🔴"],["🔵","🟦","🔴","🔴"],["🟦"]], op:"+" },
+  { kiri:["🟩","🔺"], kanan:["🔴"], hasil:["🟩","🔺","🔴"], opsi:[["🟩"],["🟩","🔺","🔴"],["🔴","🔺"]], op:"+" },
+  { kiri:["🟦","🟩","🔺","🔴"], kanan:["🔺","🔴"], hasil:["🟦","🟩"], opsi:[["🟦","🟩"],["🔺"],["🔴"]], op:"-" },
+  { kiri:["🔴","🔵","🟦"], kanan:["🔴"], hasil:["🔵","🟦"], opsi:[["🔵","🟦"],["🔴"],["🟦"]], op:"-" },
+  { kiri:["🟩","🟩","🔺"], kanan:["🟩"], hasil:["🟩","🔺"], opsi:[["🟩"],["🟩","🔺"],["🔺","🔺"]], op:"-" },
+  { kiri:["🔺","🔺","🔴"], kanan:["🔺"], hasil:["🔺","🔴"], opsi:[["🔺"],["🔺","🔴"],["🔴","🔴"]], op:"-" },
+  { kiri:["🔵","🟩","🔺"], kanan:["🟩"], hasil:["🔵","🔺"], opsi:[["🟩"],["🔵","🔺"],["🔵"]], op:"-" }
+];
+
+function ambilSoalAcak(arr, n){
+  let copy = [...arr];
+  let hasil = [];
+  for(let i=0; i<n; i++){
+    let idx = Math.floor(Math.random()*copy.length);
+    hasil.push(copy[idx]);
+    copy.splice(idx,1);
+  }
+  return hasil;
+}
+
+let soalList = ambilSoalAcak(bankSoal, 10);
+let score=0, answeredQuestions=0;
+
+function updateProgress(){
+  const progress=(answeredQuestions/soalList.length)*100;
+  document.getElementById('progress').style.width=progress+'%';
+  document.getElementById('score-display').textContent=`Skor: ${score}/${soalList.length}`;
+}
+
+function showNotification(msg, ok){
+  const n=document.getElementById('notification');
+  n.textContent=msg;
+  n.className= ok?'notification success':'notification error';
+  n.style.opacity=1;
+  setTimeout(()=>n.style.opacity=0,2000);
+}
+
+function createBoxContent(items){
+  const container=document.createElement('div');
+  container.className='box-content';
+  items.forEach(item=>{
+    const shape=document.createElement('div');
+    shape.className='shape';
+    shape.textContent=item;
+    container.appendChild(shape);
+  });
+  return container;
+}
+
+function buatSoal(){
+  const container=document.getElementById("quiz");
+  container.innerHTML="";
+  soalList.forEach((s,idx)=>{
+    let div=document.createElement("div");
+    div.className="soal";
+    div.id=`soal-${idx}`;
+    div.innerHTML=`
+      <div class="equation">
+        <div class="box" id="box-kiri-${idx}"></div>
+        <span class="operator">${s.op}</span>
+        <div class="box" id="box-kanan-${idx}"></div>
+        <span class="operator">=</span>
+        <div class="box" id="hasil${idx}">?</div>
+      </div>
+      <div class="opsi" id="opsi${idx}"></div>
+    `;
+    container.appendChild(div);
+
+    document.getElementById(`box-kiri-${idx}`).appendChild(createBoxContent(s.kiri));
+    document.getElementById(`box-kanan-${idx}`).appendChild(createBoxContent(s.kanan));
+
+    const opsiDiv=div.querySelector(`#opsi${idx}`);
+    s.opsi.forEach(o=>{
+      let opt=document.createElement("div");
+      opt.className="option";
+      opt.appendChild(createBoxContent(o));
+      opt.onclick=()=>{
+        if(div.classList.contains('answered')) return;
+        div.classList.add('answered');
+        if(o.join("")===s.hasil.join("")){
+          opt.classList.add("correct");
+          document.getElementById("hasil"+idx).textContent=o.join(" ");
+          score++;
+          showNotification("🎉 Benar!",true);
+        } else {
+          opt.classList.add("wrong");
+          showNotification("❌ Salah!",false);
+          setTimeout(()=>{
+            const hasilBox=document.getElementById("hasil"+idx);
+            hasilBox.textContent="";
+            hasilBox.appendChild(createBoxContent(s.hasil));
+          },1000);
+        }
+        answeredQuestions++;
+        updateProgress();
+        if(answeredQuestions===soalList.length){
+          setTimeout(()=>{
+            document.getElementById('completed-message').style.display='block';
+            document.getElementById('final-score').textContent=`Nilai kamu: ${score} dari ${soalList.length}`;
+            document.getElementById('next-level').style.display='block';
+          },1000);
+        }
+      };
+      opsiDiv.appendChild(opt);
+    });
+  });
+}
+
+function restartQuiz(){
+  soalList=ambilSoalAcak(bankSoal,10);
+  score=0; answeredQuestions=0;
+  buatSoal(); updateProgress();
+  document.getElementById('completed-message').style.display='none';
+  document.getElementById('next-level').style.display='none';
+}
+
+buatSoal();
+updateProgress();
+</script>
+</body>
+</html>

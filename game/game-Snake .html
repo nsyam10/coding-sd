@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Snake Game – Mudah Dilihat & Dimainkan</title>
+  <style>
+    :root{
+      --bg:#0b0f14;--panel:#0e1520;--accent:#22c55e;--accent-2:#06b6d4;--danger:#ef4444;--text:#eef2f7;--muted:#94a3b8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#0b0f14,#0a0f12 60%,#0b1117);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+    .wrap{min-height:100%;display:flex;flex-direction:column}
+
+    .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;background:rgba(17,24,39,.7);backdrop-filter:blur(10px);border-bottom:1px solid rgba(148,163,184,.15)}
+    .title{font-weight:800;letter-spacing:.3px}
+    .spacer{flex:1}
+
+    .btn-back{appearance:none;border:none;cursor:pointer;border-radius:999px;padding:.7rem 1rem;display:inline-flex;align-items:center;gap:.55rem;background:rgba(148,163,184,.16);color:var(--text);font-weight:800;font-size:0.95rem;transition:transform .12s ease,background .2s ease;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px rgba(0,0,0,.25)}
+    .btn-back:hover{background:rgba(148,163,184,.24)}
+    .btn-back:active{transform:translateY(1px)}
+    .btn-back svg{width:20px;height:20px}
+
+    .container{width:100%;max-width:920px;margin:0 auto;padding:1rem;display:grid;grid-template-columns:1fr;gap:1rem}
+    @media (min-width:720px){.container{grid-template-columns:1.2fr .8fr;align-items:start}}
+
+    .panel{background:var(--panel);border:1px solid rgba(148,163,184,.15);border-radius:18px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+
+    .canvas-wrap{display:flex;flex-direction:column;gap:.9rem;align-items:center}
+    canvas{background:radial-gradient(1200px 600px at 50% -20%,rgba(34,197,94,.08),rgba(6,182,212,.04) 60%,transparent),#0a1016;border:1px solid rgba(148,163,184,.2);border-radius:16px;touch-action:none}
+
+    .hud{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+    .chip{background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.26);padding:.7rem 1rem;border-radius:999px;font-weight:900;font-size:1.05rem}
+    .chip .val{color:var(--accent)}
+
+    .actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+    .btn{appearance:none;border:none;border-radius:14px;padding:.7rem 1rem;background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.22);color:var(--text);font-weight:900;cursor:pointer;transition:background .2s ease,transform .1s ease}
+    .btn:hover{background:rgba(148,163,184,.22)}
+    .btn:active{transform:translateY(1px)}
+    .btn.acc{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.38)}
+
+    .controls{display:grid;grid-template-columns:repeat(3,88px);grid-template-rows:repeat(3,88px);gap:.7rem;justify-content:center;align-content:center;margin:.25rem auto}
+    .controls button{appearance:none;border:none;border-radius:18px;background:rgba(148,163,184,.18);color:var(--text);font-size:26px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.04) inset;border:1px solid rgba(148,163,184,.25);transition:transform .12s ease,background .2s ease;padding:.25rem}
+    .controls button:active{transform:translateY(1px)}
+    .controls button.hidden{visibility:hidden}
+
+    .side .section{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+    .label{font-size:.95rem;color:var(--muted);font-weight:700}
+    .select, .slider{width:100%}
+    .select{appearance:none;border-radius:12px;border:1px solid rgba(148,163,184,.28);padding:.7rem .8rem;background:#0e1520;color:var(--text)}
+    input[type="range"]{width:100%}
+    .note{font-size:.95rem;color:var(--muted)}
+
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:rgba(17,24,39,.92);border:1px solid rgba(148,163,184,.25);padding:.65rem 1rem;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <button class="btn-back" onclick="window.location.href='../menu/game.html'" style="display:inline-flex;align-items:center;gap:.5rem">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Kembali</span>
+      </button>
+      <div class="spacer"></div>
+      <div class="title">🐍 Snake – Easy Mode</div>
+    </div>
+
+    <main class="container">
+      <section class="panel">
+        <div class="canvas-wrap">
+          <div class="hud">
+            <div class="chip">Skor: <span class="val" id="score">0</span></div>
+            <div class="chip">Tertinggi: <span class="val" id="best">0</span></div>
+            <div class="chip">Kecepatan: <span class="val" id="speedLabel">Santai</span></div>
+          </div>
+          <canvas id="game" width="360" height="360" aria-label="Area permainan Snake" role="img"></canvas>
+          <div class="actions">
+            <button class="btn acc" id="btnStart">Start</button>
+            <button class="btn" id="btnPause">Pause</button>
+            <button class="btn" id="btnReset">Reset</button>
+          </div>
+          <div class="controls" aria-label="Kontrol arah">
+            <button class="hidden"></button>
+            <button id="btnUp" aria-label="Atas">▲</button>
+            <button class="hidden"></button>
+            <button id="btnLeft" aria-label="Kiri">◀</button>
+            <button class="hidden"></button>
+            <button id="btnRight" aria-label="Kanan">▶</button>
+            <button class="hidden"></button>
+            <button id="btnDown" aria-label="Bawah">▼</button>
+            <button class="hidden"></button>
+          </div>
+          <p class="note">Mode mudah: gerak lebih pelan, tombol besar, kontras tinggi. Geser layar untuk mengarahkan ular.</p>
+        </div>
+      </section>
+
+      <aside class="panel side">
+        <div class="section">
+          <div class="label">Ukuran Papan</div>
+          <select id="boardSize" class="select">
+            <option value="16" selected>Mudah (16×16)</option>
+            <option value="20">Sedang (20×20)</option>
+            <option value="24">Besar (24×24)</option>
+            <option value="28">Ekstra (28×28)</option>
+          </select>
+        </div>
+        <div class="section">
+          <div class="label">Kecepatan</div>
+          <input id="speed" type="range" min="4" max="14" step="1" value="8" class="slider"/>
+          <div class="note">Tarik untuk ubah kecepatan (tick/detik). Label: <span id="speedDesc">Santai</span>.</div>
+        </div>
+        <div class="section">
+          <div class="label">Tema Warna</div>
+          <select id="theme" class="select">
+            <option value="emerald" selected>High-Contrast (Emerald)</option>
+            <option value="violet">Violet</option>
+            <option value="amber">Amber</option>
+            <option value="rose">Rose</option>
+            <option value="magma">Magma</option>
+          </select>
+        </div>
+        <div class="section">
+          <div class="label">Tips</div>
+          <div class="note">Semakin kecil ukuran papan, kotak jadi lebih besar dan permainan terasa lebih mudah. Kecepatan "Santai" cocok untuk pemula.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = sel => document.querySelector(sel);
+    const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+    const BEST_KEY = 'snake.best.v2';
+
+    let cols = 16, rows = 16, cell = 20;
+    let snake, dir, food, pendingDir, score, best, loopId = null, running = false, paused = false;
+    let tickPerSec = 8; // slower by default
+
+    const THEMES = {
+      emerald: { snake:'#ffffff', head:'#22c55e', food:'#22c55e', grid:'#1b2636' },
+      violet:  { snake:'#ffffff', head:'#8b5cf6', food:'#22d3ee', grid:'#1b2636' },
+      amber:   { snake:'#ffffff', head:'#f59e0b', food:'#10b981', grid:'#1b2636' },
+      rose:    { snake:'#ffffff', head:'#f43f5e', food:'#14b8a6', grid:'#1b2636' },
+      magma:   { snake:'#ffffff', head:'#f97316', food:'#eab308', grid:'#1b2636' },
+    };
+    let theme = 'emerald';
+
+    const canvas = $('#game');
+    const ctx = canvas.getContext('2d');
+
+    function init(){
+      best = parseInt(localStorage.getItem(BEST_KEY)||'0',10);
+      $('#best').textContent = best;
+      reset();
+      applySpeedLabel();
+      resizeCanvas();
+      draw();
+    }
+
+    function reset(){
+      score = 0; $('#score').textContent = score;
+      dir = {x:1,y:0}; pendingDir = null;
+      const startX = Math.floor(cols/3), startY = Math.floor(rows/2);
+      snake = [ {x:startX,y:startY}, {x:startX-1,y:startY}, {x:startX-2,y:startY} ];
+      spawnFood();
+      paused = false; running = false; stopLoop();
+    }
+
+    function spawnFood(){
+      while(true){
+        const x = Math.floor(Math.random()*cols);
+        const y = Math.floor(Math.random()*rows);
+        if(!snake.some(s=>s.x===x && s.y===y)){ food = {x,y}; return; }
+      }
+    }
+
+    function start(){ if(running) return; running = true; paused=false; runLoop(); showToast('Mulai!'); }
+    function pause(){ if(!running) return; paused = !paused; if(paused){ stopLoop(); showToast('Pause'); } else { runLoop(); showToast('Lanjut'); } }
+    function stopLoop(){ if(loopId){ clearInterval(loopId); loopId=null; } }
+    function runLoop(){ stopLoop(); const interval = 1000/ tickPerSec; loopId = setInterval(step, interval); }
+
+    function step(){
+      if(pendingDir){ dir = pendingDir; pendingDir=null; }
+      const head = {x:snake[0].x + dir.x, y:snake[0].y + dir.y};
+      head.x = (head.x + cols)%cols; head.y = (head.y + rows)%rows; // wrap edges (lebih mudah untuk pemula)
+      if(snake.some(s=>s.x===head.x && s.y===head.y)){
+        gameOver(); return;
+      }
+      snake.unshift(head);
+      if(head.x===food.x && head.y===food.y){
+        score++; $('#score').textContent = score; if(score>best){ best=score; localStorage.setItem(BEST_KEY,best); $('#best').textContent=best; }
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+      draw();
+    }
+
+    function gameOver(){
+      stopLoop(); running=false; paused=false; flashCanvas(); showToast('Game Over! Tekan Reset atau Start.');
+    }
+
+    function flashCanvas(){ canvas.animate([{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:220,easing:'ease-out'}); }
+
+    function draw(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = '#0a1016'; ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.strokeStyle = THEMES[theme].grid; ctx.lineWidth = 1; ctx.globalAlpha = .18;
+      for(let x=0;x<=cols;x++){ ctx.beginPath(); ctx.moveTo(x*cell+.5,0); ctx.lineTo(x*cell+.5,rows*cell); ctx.stroke(); }
+      for(let y=0;y<=rows;y++){ ctx.beginPath(); ctx.moveTo(0,y*cell+.5); ctx.lineTo(cols*cell,y*cell+.5); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+
+      // food (lebih besar dan kontras)
+      drawRounded(food.x*cell+1, food.y*cell+1, cell-2, cell-2, 8, THEMES[theme].food);
+
+      // snake (warna putih untuk tubuh, kepala berwarna; outline agar jelas)
+      for(let i=snake.length-1;i>=0;i--){
+        const s = snake[i];
+        const isHead = i===0;
+        drawRounded(s.x*cell+1, s.y*cell+1, cell-2, cell-2, isHead?8:6, isHead?THEMES[theme].head:'#ffffff');
+        ctx.strokeStyle = 'rgba(0,0,0,.38)'; ctx.lineWidth = 2; ctx.stroke();
+      }
+    }
+
+    function drawRounded(x,y,w,h,r,color){
+      ctx.fillStyle = color; const rr = Math.min(r, w/2, h/2);
+      ctx.beginPath(); ctx.moveTo(x+rr,y);
+      ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr);
+      ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr);
+      ctx.closePath(); ctx.fill();
+    }
+
+    function setDirection(nx,ny){
+      if((nx === -dir.x && ny === 0) || (ny === -dir.y && nx === 0)) return;
+      pendingDir = {x:nx,y:ny};
+    }
+
+    window.addEventListener('keydown',e=>{
+      if(['ArrowUp','KeyW'].includes(e.code)) setDirection(0,-1);
+      else if(['ArrowDown','KeyS'].includes(e.code)) setDirection(0,1);
+      else if(['ArrowLeft','KeyA'].includes(e.code)) setDirection(-1,0);
+      else if(['ArrowRight','KeyD'].includes(e.code)) setDirection(1,0);
+      else if(e.code==='Space') pause();
+    });
+
+    $('#btnUp').addEventListener('click',()=>setDirection(0,-1));
+    $('#btnDown').addEventListener('click',()=>setDirection(0,1));
+    $('#btnLeft').addEventListener('click',()=>setDirection(-1,0));
+    $('#btnRight').addEventListener('click',()=>setDirection(1,0));
+    $('#btnStart').addEventListener('click',start);
+    $('#btnPause').addEventListener('click',pause);
+    $('#btnReset').addEventListener('click',()=>{ reset(); draw(); });
+
+    // Sentuhan: threshold lebih rendah agar mudah
+    let tStart = null;
+    canvas.addEventListener('touchstart',e=>{ tStart = e.changedTouches[0]; }, {passive:true});
+    canvas.addEventListener('touchend',e=>{
+      if(!tStart) return; const t = e.changedTouches[0];
+      const dx = t.clientX - tStart.clientX; const dy = t.clientY - tStart.clientY;
+      const ax = Math.abs(dx), ay = Math.abs(dy);
+      if(Math.max(ax,ay) < 12) return; // lebih peka
+      if(ax>ay){ setDirection(dx>0?1:-1,0); } else { setDirection(0, dy>0?1:-1); }
+      if(window.navigator && window.navigator.vibrate){ try{ navigator.vibrate(10); }catch(_){} }
+      tStart=null;
+    }, {passive:true});
+
+    function resizeCanvas(){
+      const parent = canvas.parentElement;
+      const maxW = parent.clientWidth - 24;
+      const size = Math.round(clamp(maxW, 320, 640));
+      cols = rows = parseInt($('#boardSize').value,10);
+      cell = Math.floor(size / cols);
+      const pix = cell * cols;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.width = canvas.style.height = pix + 'px';
+      canvas.width = canvas.height = Math.floor(pix * dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      draw();
+    }
+
+    window.addEventListener('resize',resizeCanvas);
+
+    $('#boardSize').addEventListener('change',()=>{ reset(); resizeCanvas(); showToast('Ukuran papan diubah'); });
+    $('#speed').addEventListener('input',e=>{ tickPerSec = parseInt(e.target.value,10); applySpeedLabel(); if(running && !paused) runLoop(); });
+    $('#theme').addEventListener('change',e=>{ theme = e.target.value; draw(); });
+
+    function applySpeedLabel(){
+      const v=tickPerSec; let label='Santai';
+      if(v<=6) label='Sangat Santai'; else if(v<=8) label='Santai'; else if(v<=11) label='Normal'; else if(v<=13) label='Cepat'; else label='Ekstrem';
+      $('#speedLabel').textContent = label; $('#speedDesc').textContent = label;
+    }
+
+    function showToast(msg){
+      const el = $('#toast'); el.textContent = msg; el.style.display='block';
+      clearTimeout(el._t); el._t = setTimeout(()=>{ el.style.display='none'; }, 1300);
+    }
+
+    init();
+  </script>
+</body>
+</html>

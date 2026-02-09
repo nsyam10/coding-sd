@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Level 8 — Bentuk ke Kata</title>
+<style>
+:root{
+  --brand1:#7c3aed; --brand2:#22d3ee; --bg1:#0f172a; --bg2:#111827; 
+  --ink:#e5e7eb; --good:#22c55e; --bad:#f43f5e; --shadow:0 25px 60px rgba(0,0,0,.5); --r-lg:18px
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Comic Sans MS','Comic Neue',system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 800px at -10% -20%, #16223e 0%, transparent 60%),
+    radial-gradient(1000px 700px at 120% 0%, #1a0e36 0%, transparent 65%),
+    linear-gradient(180deg,var(--bg1),var(--bg2));
+  overflow-x:hidden; padding:16px;
+}
+.orb{position:fixed; filter:blur(60px); opacity:.5; z-index:-1; mix-blend-mode:screen}
+.orb.one{width:420px;height:420px;background:radial-gradient(circle,#7c3aed,transparent 60%);top:-120px;left:-120px;animation:float1 12s ease-in-out infinite}
+.orb.two{width:420px;height:420px;background:radial-gradient(circle,#22d3ee,transparent 60%);bottom:-120px;right:-120px;animation:float2 13s ease-in-out infinite}
+@keyframes float1{50%{transform:translate(40px,30px) scale(1.05)}}
+@keyframes float2{50%{transform:translate(-40px,-20px) scale(1.08)}}
+.topbar{background:linear-gradient(90deg,var(--brand1),var(--brand2));padding:14px 16px;border-radius:16px;box-shadow:0 8px 20px rgba(124,58,237,.35);margin-bottom:16px}
+.brand{display:flex;gap:12px;align-items:center;max-width:960px;margin:0 auto; flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:#ffffff22;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #ffffff55,0 8px 18px rgba(0,0,0,.2)}
+.brand h1{font-size:19px}
+.brand small{display:block;font-size:12px;opacity:.95}
+.wrap{max-width:960px;margin:0 auto}
+.card{background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.04));border:1px solid #ffffff22;border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow);backdrop-filter: blur(10px)}
+p.lead{opacity:.95;margin:6px 0 12px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 8px}
+.pill{background:#0b1222cc;border:1px solid #34425a;color:#dbeafe;border-radius:999px;padding:8px 12px;font-weight:900}
+.progress{width:100%;height:12px;background:#0b1222;border:1px solid #22324b;border-radius:999px;overflow:hidden;margin-top:4px}
+.bar{height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .35s ease}
+.legend{display:none;margin:8px auto 12px;max-width:820px;gap:10px;flex-wrap:wrap;justify-content:center}
+.legend.show{display:flex}
+.tag{background:#0b1222;border:1px solid #22324b;border-radius:999px;padding:6px 10px;display:flex;align-items:center;gap:8px;font-weight:900}
+.emoji{font-size:18px}
+.questions-container{margin:14px auto;max-width:820px}
+.question{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#0d1b34;border:1px solid #22324b;border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 10px 18px rgba(0,0,0,.25)}
+.bubble{font-size:34px;line-height:1;width:54px;height:54px;display:grid;place-items:center;background:#0b1222;border:1px solid #22324b;border-radius:50%;box-shadow:0 10px 18px rgba(0,0,0,.25)}
+.bubble.op{background:#1f2937;color:#facc15;animation:blink 1.2s infinite alternate;}
+@keyframes blink{0%{transform:scale(1);opacity:1}50%{transform:scale(1.1);opacity:0.7}100%{transform:scale(1);opacity:1}}
+.answer-box{border:2px solid #34425a;background:#0b1222;color:#e5e7eb;border-radius:10px;padding:10px;width:120px;font-size:1.2rem;text-align:center;font-weight:900;outline:none;transition:.25s}
+.answer-box:focus{border-color:#6ea3ff;box-shadow:0 0 0 3px rgba(110,163,255,.2)}
+.answer-box.correct{box-shadow:0 0 0 3px var(--good) inset}
+.answer-box.incorrect{animation:shake .25s;box-shadow:0 0 0 3px var(--bad) inset}
+@keyframes shake{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}100%{transform:translateX(0)}}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+button{appearance:none;border:none;cursor:pointer;user-select:none;font-weight:900;font-size:16px;padding:12px 18px;border-radius:14px;transition:transform .06s ease,opacity .2s ease}
+.btn-primary{color:#0b1222;background:linear-gradient(90deg,#a7f3d0,#67e8f9);box-shadow:0 10px 26px rgba(34,211,238,.35),0 0 0 2px #0ea5e9 inset}
+.btn-secondary{background:#0b1222;color:#e5e7eb;border:1.5px solid #334155;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.btn-ghost{color:#111827;background:linear-gradient(90deg,var(--brand1),var(--brand2));box-shadow:0 12px 28px rgba(124,58,237,.35)}
+button:active{transform:translateY(2px)} button:disabled{opacity:.6;cursor:not-allowed}
+.notif{margin-top:10px;font-weight:900}
+.success{color:var(--good)} .error{color:var(--bad)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (max-width:600px){
+  .question{padding:8px; gap:6px;}
+  .bubble{width:40px; height:40px; font-size:24px;}
+  .bubble.op{width:36px; height:36px; font-size:20px;}
+  .answer-box{width:100px; padding:8px; font-size:1rem;}
+  .btns button{padding:8px 12px; font-size:14px;}
+  .topbar{padding:10px; border-radius:12px;}
+  .brand h1{font-size:16px;}
+  .brand small{font-size:10px;}
+  .pill{padding:6px 10px; font-size:12px;}
+  .progress{height:10px;}
+}
+</style>
+</head>
+<body>
+<div class="orb one"></div>
+<div class="orb two"></div>
+<canvas id="confetti"></canvas>
+<audio id="winSound" src="https://www.soundjay.com/misc/sounds/bell-ringing-01.mp3"></audio>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">🔤</div>
+    <div>
+      <h1>Level 8 — Bentuk → Kata</h1>
+      <small>Tema: Edukasi • Bentuk menjadi kata</small>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <p class="lead">Ubah deretan bentuk menjadi kata yang benar!</p>
+    <div class="stats"><div class="pill">Skor: <span id="score">0</span>/10</div></div>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <div class="btns" style="margin-top:12px">
+      <button id="hintBtn" class="btn-secondary" type="button">💡 Lihat Petunjuk</button>
+    </div>
+    <div id="legend" class="legend"></div>
+    <div id="questions" class="questions-container"></div>
+    <div class="btns">
+      <button class="btn-secondary" id="backBtn" type="button">⬅ Back</button>
+      <button class="btn-primary" id="restartBtn" type="button">🔄 Restart Level</button>
+      <button class="btn-ghost" id="nextBtn" type="button" disabled>Next Level ➜</button>
+    </div>
+    <div class="notif" id="notif"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+// Mapping bentuk ke huruf
+const mapping = {
+  "⭐":"S","🔺":"E","🔷":"K","❤️":"O","🟨":"L","🔶":"A","🟡":"B","🟢":"U","🟣":"K","🟠":"P","🟤":"I","🔹":"M","🔸":"R"
+};
+
+// Soal yang mudah dipahami anak SD
+const soalBank = [
+  {q:["⭐","🔺","🔷","❤️","🟨","🔶","⭐"], a:"SEKOLAH"},
+  {q:["🟡","🟢","🟣","🟠"], a:"BUKU"},
+  {q:["⭐","🟨","🔷","🔺"], a:"MEJA"},
+  {q:["❤️","🟨","🟤","🟠","🟢"], a:"PENSIL"},
+  {q:["🔶","🟡","🟢","🟠"], a:"BOLA"},
+  {q:["🟡","🟢","🟠","🟣"], a:"KOTAK"},
+  {q:["🔺","🟨","🔶","🟠"], a:"TOPI"},
+  {q:["❤️","🔶","⭐","🔷"], a:"RUMAH"},
+  {q:["🟠","🟤","🔺"], a:"KUNCI"},
+  {q:["⭐","🟤","🟨"], a:"GURU"}
+];
+
+let score = 0;
+const totalQuestions = soalBank.length;
+const questionsContainer = document.getElementById('questions');
+const scoreDisplay = document.getElementById('score');
+const progressBar = document.getElementById('bar');
+const legendEl = document.getElementById('legend');
+const notif = document.getElementById('notif');
+const nextBtn = document.getElementById('nextBtn');
+const hintBtn = document.getElementById('hintBtn');
+const restartBtn = document.getElementById('restartBtn');
+const backBtn = document.getElementById('backBtn');
+const winSound = document.getElementById('winSound');
+
+// Tampilkan legend mapping
+function showLegend() {
+  legendEl.innerHTML = '';
+  for (let k in mapping) {
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.innerHTML = `<span class="emoji">${k}</span> → <span>${mapping[k]}</span>`;
+    legendEl.appendChild(tag);
+  }
+  legendEl.classList.toggle('show');
+  hintBtn.textContent = legendEl.classList.contains('show')?'🔒 Sembunyikan Petunjuk':'💡 Lihat Petunjuk';
+}
+hintBtn.onclick = showLegend;
+
+// Update skor & progress
+function updateProgress(){
+  let correct=0;
+  document.querySelectorAll('.answer-box').forEach(input=>{
+    const val=input.value.trim().toUpperCase();
+    const ans=input.getAttribute('data-answer');
+    if(val===ans){
+      input.classList.add('correct'); input.classList.remove('incorrect');
+      correct++;
+    } else if(val!==''){input.classList.add('incorrect'); input.classList.remove('correct');}
+    else input.classList.remove('correct','incorrect');
+  });
+  scoreDisplay.textContent=correct;
+  progressBar.style.width=(correct/totalQuestions*100)+'%';
+  
+  if(correct===totalQuestions){
+    nextBtn.disabled=false;
+    notif.textContent='🎉 Selamat! Semua jawaban benar.';
+    notif.className='notif success';
+    winSound.play();
+    confetti({
+      particleCount: 150,
+      spread: 70,
+      origin: { y: 0.6 }
+    });
+  } else{
+    nextBtn.disabled=true;
+    notif.textContent=correct>0?'Teruskan sampai selesai!':'';
+    notif.className='notif';
+  }
+}
+
+// Buat soal
+function createQuestions(){
+  questionsContainer.innerHTML='';
+  soalBank.forEach(s=>{
+    const div=document.createElement('div'); div.className='question';
+    const shapesHTML = s.q.map(e=>`<div class="bubble">${e}</div>`).join('');
+    div.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px">${shapesHTML}</div>
+                     <input type="text" class="answer-box" placeholder="Ketik jawaban" data-answer="${s.a}">`;
+    const input=div.querySelector('input');
+    input.addEventListener('input', updateProgress);
+    input.addEventListener('focus', ()=>input.select());
+    questionsContainer.appendChild(div);
+  });
+}
+
+function restartGame(){
+  document.querySelectorAll('.answer-box').forEach(i=>i.value='');
+  score=0; updateProgress();
+}
+
+restartBtn.addEventListener('click', restartGame);
+backBtn.addEventListener('click', ()=>{window.location.href='course.html';});
+nextBtn.addEventListener('click', ()=>{if(!nextBtn.disabled) window.location.href='level9.html';});
+
+createQuestions();
+updateProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 25 – Urutkan Jumlah & Bilangan</title>
+<style>
+  body { font-family: 'Comic Sans MS', Arial, sans-serif; background: linear-gradient(135deg, #e1bee7, #bbdefb); margin: 0; padding: 0; min-height: 100vh; }
+  .container { max-width: 900px; margin: 20px auto; padding: 20px; background: #fff; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+  header { text-align: center; background: linear-gradient(135deg, #6a1b9a, #8e24aa); color: #fff; padding: 20px; border-radius: 12px 12px 0 0; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 24px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+  .soal { margin: 20px 0; padding: 20px; border: 2px dashed #6a1b9a; border-radius: 12px; background: #f9f9f9; transition: all 0.3s; }
+  .soal.correct { border-color: #4caf50; background: #f1f8e9; }
+  .soal.incorrect { border-color: #f44336; background: #ffebee; }
+  .items { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin: 15px 0; }
+  .item { text-align: center; background: #f3e5f5; border: 2px solid #ab47bc; border-radius: 10px; padding: 15px; min-width: 80px; box-shadow: 0 3px 6px rgba(0,0,0,0.1); }
+  .item span { font-size: 2.2rem; display: block; }
+  .jawaban { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 15px; }
+  input[type="number"] { width: 70px; height: 50px; text-align: center; font-size: 1.2rem; border: 2px solid #aaa; border-radius: 8px; font-weight: bold; }
+  input.correct-input { border-color: #4caf50; background-color: #e8f5e9; }
+  input.incorrect-input { border-color: #f44336; background-color: #ffebee; }
+  .notif { text-align: center; margin: 20px 0; font-weight: bold; padding: 15px; border-radius: 10px; display: none; font-size: 18px; }
+  .notif.success { background: #e8f5e9; color: #2e7d32; border: 2px solid #4caf50; }
+  .notif.error { background: #ffebee; color: #c62828; border: 2px solid #f44336; }
+  .button-container { text-align: center; margin: 25px 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; }
+  button { padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 3px 6px rgba(0,0,0,0.2); }
+  #back { background: #5c6bc0; color: white; } #restart { background: #f44336; color: white; } #check { background: #4caf50; color: white; } #next { background: #ff9800; color: white; display: none; }
+  footer { text-align: center; padding: 20px; background: #ede7f6; font-size: 14px; border-top: 2px dashed #6a1b9a; margin-top: 20px; border-radius: 0 0 12px 12px; }
+</style>
+</head>
+<body>
+<header><h1>🎮 Level 25 – Urutkan Jumlah & Bilangan</h1></header>
+<div class="container">
+  <div class="progress-container"><div class="progress-bar" id="progress"></div></div>
+  <div class="progress-text" id="progressText">0 / 10 Soal Terisi</div>
+  <div id="quiz-area"></div>
+  <div id="notif" class="notif"></div>
+  <div class="button-container">
+    <button id="back" onclick="window.location.href='course.html'">⬅ Kembali</button>
+    <button id="restart" onclick="restart()">🔄 Mulai Ulang</button>
+    <button id="check" onclick="cekJawaban()">✅ Cek Jawaban</button>
+    <button id="next" onclick="window.location.href='level9.html'">➡ Level Berikutnya</button>
+  </div>
+</div>
+<footer><p>© 2023 Game Edukasi – Urutkan Jumlah Gambar & Bilangan</p></footer>
+
+<script>
+const soalBank = [
+  {t:"Urutkan permen 🍬 dari sedikit ke banyak!", items:["🍬","🍬🍬","🍬🍬🍬🍬"]},
+  {t:"Urutkan pesawat ✈️ dari banyak ke sedikit!", items:["✈️✈️✈️✈️","✈️✈️✈️","✈️✈️"]},
+  {t:"Mana yang paling sedikit?", items:["📚📚📚📚","🍎","🚗🚗🚗🚗🚗"]}, 
+  {t:"Susun bilangan kecil ke besar!", items:["3","7","10","5"], cekUrut:["3","5","7","10"]},
+  {t:"Susun bilangan besar ke kecil!", items:["2","9","6","8"], cekUrut:["9","8","6","2"]},
+  {t:"Susun bilangan kecil ke besar!", items:["4","1","7","5"], cekUrut:["1","4","5","7"]},
+  {t:"Susun bilangan besar ke kecil!", items:["12","15","9","11"], cekUrut:["15","12","11","9"]},
+  {t:"Susun bilangan kecil ke besar!", items:["18","14","16","20"], cekUrut:["14","16","18","20"]},
+  {t:"Susun bilangan besar ke kecil!", items:["25","22","30","27"], cekUrut:["30","27","25","22"]},
+  {t:"Susun bilangan kecil ke besar!", items:["13","19","15","17"], cekUrut:["13","15","17","19"]}
+];
+
+function buatSoal(){
+  const area = document.getElementById("quiz-area");
+  area.innerHTML = "";
+  soalBank.forEach((s, idx) => {
+    const div = document.createElement("div");
+    div.className = "soal";
+    div.id = `soal-${idx}`;
+    div.innerHTML = `
+      <h3>${idx+1}. ${s.t}</h3>
+      <div class="items">${s.items.map(i => `<div class="item"><span>${i}</span></div>`).join("")}</div>
+      <div class="jawaban">${s.items.map(()=>`<input type="number" min="1" max="${s.items.length}" placeholder="...">`).join("")}</div>
+      <div class="feedback" id="feedback-${idx}"></div>
+    `;
+    area.appendChild(div);
+  });
+}
+buatSoal();
+
+function cekJawaban(){
+  let semuaBenar = true;
+  let terisi = 0, total = document.querySelectorAll("input").length;
+
+  soalBank.forEach((s, idx) => {
+    const inputs = document.querySelectorAll(`#soal-${idx} input`);
+    let soalBenar = true;
+
+    if (s.cekUrut){ // soal bilangan
+      const jawabanUser = Array.from(inputs).map(i=>i.value);
+      if (JSON.stringify(jawabanUser) !== JSON.stringify(s.cekUrut)){ soalBenar=false; semuaBenar=false; }
+    } else { // soal hitung objek
+      const counts = s.items.map(it=>it.length); // hitung panjang string (jumlah emoji/angka)
+      const sorted = [...counts].sort((a,b)=>a-b);
+      const jawabanUser = Array.from(inputs).map(i=>i.value).map(Number);
+      // cocokan urutan sesuai sorted
+      if (JSON.stringify(jawabanUser) !== JSON.stringify(sorted.map((_,i)=>i+1))){ soalBenar=false; semuaBenar=false; }
+    }
+
+    inputs.forEach(i=>i.classList.remove("correct-input","incorrect-input"));
+    if (soalBenar){ inputs.forEach(i=>i.classList.add("correct-input")); document.getElementById(`feedback-${idx}`).textContent="✓ Benar!"; }
+    else { inputs.forEach(i=>i.classList.add("incorrect-input")); document.getElementById(`feedback-${idx}`).textContent="✗ Coba periksa lagi urutanmu!"; }
+
+    if(Array.from(inputs).every(i=>i.value!=="")) terisi += inputs.length;
+  });
+
+  document.getElementById("progressText").textContent = `${terisi} / ${total} Jawaban Terisi`;
+  if(semuaBenar && terisi===total){ document.getElementById("notif").textContent="🎉 Selamat! Semua jawaban benar!"; document.getElementById("notif").className="notif success"; document.getElementById("notif").style.display="block"; document.getElementById("next").style.display="inline-block"; }
+  else { document.getElementById("notif").textContent="❌ Masih ada yang salah/kosong."; document.getElementById("notif").className="notif error"; document.getElementById("notif").style.display="block"; }
+}
+
+function restart(){ document.querySelectorAll("input").forEach(i=>i.value=""); document.querySelectorAll(".feedback").forEach(f=>f.textContent=""); document.getElementById("notif").style.display="none"; document.getElementById("next").style.display="none"; }
+</script>
+</body>
+</html>

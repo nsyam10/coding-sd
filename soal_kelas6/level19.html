@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 19 - Pasangan</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 120px;
+      height: 120px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23e11d48"><path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 5.5V7H9V5.5L3 7V9L10 11V13H8V15H10V21H12V15H14V13H12V11L21 9Z"/></svg>') no-repeat center;
+      background-size: contain;
+      opacity: 0.1;
+      transform: rotate(15deg);
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    h1 {
+      color: #9f1239;
+      font-size: 28px;
+      margin-bottom: 8px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .level-info {
+      color: #e11d48;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    
+    .instructions {
+      background: #ffe4e6;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 2px solid #fecdd3;
+    }
+    
+    .question-container {
+      margin-bottom: 25px;
+    }
+    
+    .question {
+      margin: 20px 0;
+      padding: 20px;
+      background: #fff1f2;
+      border-radius: 16px;
+      border: 2px solid #fecdd3;
+      position: relative;
+      transition: all 0.3s;
+    }
+    
+    .question:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .question-number {
+      position: absolute;
+      top: -15px;
+      left: 15px;
+      background: #e11d48;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    .question-text {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #9f1239;
+    }
+    
+    .pair-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+    
+    .pair-item {
+      padding: 15px 20px;
+      background: white;
+      border: 2px solid #fecdd3;
+      border-radius: 12px;
+      font-weight: bold;
+      text-align: center;
+      min-width: 100px;
+      font-size: 18px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .pair-connector {
+      font-size: 24px;
+      color: #e11d48;
+      font-weight: bold;
+    }
+    
+    .pair-options {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+    
+    .pair-option {
+      padding: 12px 18px;
+      background: white;
+      border: 2px solid #fecdd3;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      min-width: 80px;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    .pair-option:hover {
+      background: #ffe4e6;
+      transform: scale(1.1);
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0 20px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 10px;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-check {
+      background: #e11d48;
+      color: white;
+    }
+    
+    .btn-check:hover {
+      background: #be123c;
+      transform: translateY(-2px);
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-restart:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+    }
+    
+    .btn-back {
+      background: #6b7280;
+      color: white;
+    }
+    
+    .btn-back:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-next:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #4b5563;
+      font-size: 16px;
+      padding-top: 15px;
+      border-top: 2px dashed #fecdd3;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 18px 30px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s, top 0.5s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    .success {
+      background: #10b981;
+    }
+    
+    .error {
+      background: #ef4444;
+    }
+    
+    .progress-container {
+      height: 10px;
+      background: #ffe4e6;
+      border-radius: 5px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: #e11d48;
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    .selected {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+      transform: scale(1.1);
+    }
+    
+    .correct {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+    }
+    
+    .incorrect {
+      background: #fee2e2 !important;
+      border-color: #ef4444 !important;
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+        border-radius: 15px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .level-info {
+        font-size: 16px;
+      }
+      
+      .question {
+        padding: 15px;
+      }
+      
+      .question-text {
+        font-size: 16px;
+      }
+      
+      .pair-item {
+        padding: 12px 15px;
+        font-size: 16px;
+        min-width: 80px;
+      }
+      
+      .pair-option {
+        padding: 10px 15px;
+        font-size: 14px;
+        min-width: 70px;
+      }
+      
+      button {
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+      
+      .buttons {
+        gap: 10px;
+      }
+      
+      .pair-container {
+        gap: 10px;
+      }
+      
+      .pair-options {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Level 19 - Pasangan</h1>
+      <div class="level-info">Temukan pasangan yang tepat!</div>
+      <div class="instructions">Pilihlah jawaban yang merupakan pasangan dari kata yang diberikan!</div>
+    </header>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="question-container">
+      <div class="question">
+        <div class="question-number">1</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Matahari</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="1" data-value="Bulan">Bulan</div>
+          <div class="pair-option" data-question="1" data-value="Bintang">Bintang</div>
+          <div class="pair-option" data-question="1" data-value="Awan">Awan</div>
+          <div class="pair-option" data-question="1" data-value="Langit">Langit</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">2</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Air</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="2" data-value="Api">Api</div>
+          <div class="pair-option" data-question="2" data-value="Tanah">Tanah</div>
+          <div class="pair-option" data-question="2" data-value="Angin">Angin</div>
+          <div class="pair-option" data-question="2" data-value="Es">Es</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">3</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Panas</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="3" data-value="Dingin">Dingin</div>
+          <div class="pair-option" data-question="3" data-value="Hangat">Hangat</div>
+          <div class="pair-option" data-question="3" data-value="Sejuk">Sejuk</div>
+          <div class="pair-option" data-question="3" data-value="Lembut">Lembut</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">4</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Besar</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="4" data-value="Kecil">Kecil</div>
+          <div class="pair-option" data-question="4" data-value="Tinggi">Tinggi</div>
+          <div class="pair-option" data-question="4" data-value="Lebar">Lebar</div>
+          <div class="pair-option" data-question="4" data-value="Banyak">Banyak</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">5</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Hitam</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="5" data-value="Putih">Putih</div>
+          <div class="pair-option" data-question="5" data-value="Abu-abu">Abu-abu</div>
+          <div class="pair-option" data-question="5" data-value="Coklat">Coklat</div>
+          <div class="pair-option" data-question="5" data-value="Biru">Biru</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">6</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Senyum</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="6" data-value="Sedih">Sedih</div>
+          <div class="pair-option" data-question="6" data-value="Marah">Marah</div>
+          <div class="pair-option" data-question="6" data-value="Takut">Takut</div>
+          <div class="pair-option" data-question="6" data-value="Terkejut">Terkejut</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">7</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Atas</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="7" data-value="Bawah">Bawah</div>
+          <div class="pair-option" data-question="7" data-value="Samping">Samping</div>
+          <div class="pair-option" data-question="7" data-value="Depan">Depan</div>
+          <div class="pair-option" data-question="7" data-value="Belakang">Belakang</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">8</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Cepat</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="8" data-value="Lambat">Lambat</div>
+          <div class="pair-option" data-question="8" data-value="Sedang">Sedang</div>
+          <div class="pair-option" data-question="8" data-value="Pelan">Pelan</div>
+          <div class="pair-option" data-question="8" data-value="Santai">Santai</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">9</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Pagi</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="9" data-value="Malam">Malam</div>
+          <div class="pair-option" data-question="9" data-value="Siang">Siang</div>
+          <div class="pair-option" data-question="9" data-value="Sore">Sore</div>
+          <div class="pair-option" data-question="9" data-value="Petang">Petang</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">10</div>
+        <div class="question-text">Temukan pasangan dari:</div>
+        <div class="pair-container">
+          <div class="pair-item">Jauh</div>
+          <div class="pair-connector">↔</div>
+          <div class="pair-item">…</div>
+        </div>
+        <div class="pair-options">
+          <div class="pair-option" data-question="10" data-value="Dekat">Dekat</div>
+          <div class="pair-option" data-question="10" data-value="Sedang">Sedang</div>
+          <div class="pair-option" data-question="10" data-value="Sepi">Sepi</div>
+          <div class="pair-option" data-question="10" data-value="Rapat">Rapat</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>✓</span> Periksa Jawaban
+      </button>
+      <button class="btn-restart" onclick="restart()">
+        <span>🔄</span> Mulai Ulang
+      </button>
+      <button class="btn-back" onclick="back()">
+        <span>⬅️</span> Kembali ke Course
+      </button>
+      <button class="btn-next" id="nextBtn" disabled onclick="next()">
+        <span>➡️</span> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 19 - Aplikasi Pembelajaran Pasangan Kata untuk SD</p>
+      <p>© 2023 Aplikasi Pendidikan Anak</p>
+    </footer>
+  </div>
+  
+  <div class="notification" id="notification"></div>
+  
+  <script>
+    // Jawaban yang benar untuk setiap soal
+    const correctAnswers = [
+      "Bulan",      // q1: Matahari ↔ Bulan
+      "Api",        // q2: Air ↔ Api
+      "Dingin",     // q3: Panas ↔ Dingin
+      "Kecil",      // q4: Besar ↔ Kecil
+      "Putih",      // q5: Hitam ↔ Putih
+      "Sedih",      // q6: Senyum ↔ Sedih
+      "Bawah",      // q7: Atas ↔ Bawah
+      "Lambat",     // q8: Cepat ↔ Lambat
+      "Malam",      // q9: Pagi ↔ Malam
+      "Dekat"       // q10: Jauh ↔ Dekat
+    ];
+    
+    let answeredCorrectly = false;
+    let correctCount = 0;
+    let userAnswers = {};
+    
+    // Fungsi untuk memilih opsi
+    function setupOptionSelection() {
+      const options = document.querySelectorAll('.pair-option');
+      
+      options.forEach(option => {
+        option.addEventListener('click', function() {
+          const questionNum = this.dataset.question;
+          const value = this.dataset.value;
+          
+          // Hapus seleksi sebelumnya untuk pertanyaan ini
+          document.querySelectorAll(`.pair-option[data-question="${questionNum}"]`).forEach(opt => {
+            opt.classList.remove('selected');
+          });
+          
+          // Tandai opsi yang dipilih
+          this.classList.add('selected');
+          
+          // Simpan jawaban user
+          userAnswers[questionNum] = value;
+        });
+      });
+    }
+    
+    // Fungsi untuk memeriksa jawaban
+    function checkAnswers() {
+      const options = document.querySelectorAll('.pair-option');
+      correctCount = 0;
+      
+      // Reset semua kelas
+      options.forEach(option => {
+        option.classList.remove('correct', 'incorrect');
+      });
+      
+      // Periksa setiap soal
+      for (let i = 1; i <= 10; i++) {
+        const userAnswer = userAnswers[i];
+        const correctAnswer = correctAnswers[i-1];
+        
+        if (userAnswer) {
+          // Tandai semua opsi untuk pertanyaan ini
+          const questionOptions = document.querySelectorAll(`.pair-option[data-question="${i}"]`);
+          
+          questionOptions.forEach(option => {
+            if (option.dataset.value === correctAnswer) {
+              option.classList.add('correct');
+            }
+            
+            if (option.dataset.value === userAnswer && userAnswer !== correctAnswer) {
+              option.classList.add('incorrect');
+            }
+          });
+          
+          if (userAnswer === correctAnswer) {
+            correctCount++;
+          }
+        } else {
+          // Tandai jawaban yang benar jika tidak ada jawaban
+          const correctOption = document.querySelector(`.pair-option[data-question="${i}"][data-value="${correctAnswer}"]`);
+          if (correctOption) {
+            correctOption.classList.add('correct');
+          }
+        }
+      }
+      
+      // Perbarui progress bar
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      if (correctCount === correctAnswers.length) {
+        notification.textContent = 'Selamat! Kamu menjawab semua pertanyaan dengan benar!';
+        notification.className = 'notification success';
+        answeredCorrectly = true;
+        document.getElementById('nextBtn').disabled = false;
+        
+        // Tampilkan konfeti
+        showConfetti();
+      } else {
+        notification.textContent = `Kamu menjawab ${correctCount} dari ${correctAnswers.length} pertanyaan dengan benar. Coba lagi!`;
+        notification.className = 'notification error';
+        answeredCorrectly = false;
+        document.getElementById('nextBtn').disabled = true;
+      }
+      
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      // Sembunyikan notifikasi setelah 4 detik
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 4000);
+    }
+    
+    // Fungsi untuk memperbarui progress bar
+    function updateProgressBar() {
+      const progressBar = document.getElementById('progressBar');
+      const progress = (correctCount / correctAnswers.length) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+    
+    // Fungsi untuk mereset semua jawaban
+    function restart() {
+      // Reset semua pilihan
+      const options = document.querySelectorAll('.pair-option');
+      options.forEach(option => {
+        option.classList.remove('selected', 'correct', 'incorrect');
+      });
+      
+      answeredCorrectly = false;
+      correctCount = 0;
+      userAnswers = {};
+      document.getElementById('nextBtn').disabled = true;
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      notification.textContent = 'Silakan coba lagi! Kamu pasti bisa!';
+      notification.className = 'notification';
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 2000);
+    }
+    
+    // Fungsi untuk navigasi
+    function back() {
+      if (confirm('Apakah kamu yakin ingin kembali ke halaman course? Jawaban yang sudah diisi akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function next() {
+      if (answeredCorrectly) {
+        window.location.href = 'level20.html';
+      } else {
+        const notification = document.getElementById('notification');
+        notification.textContent = 'Jawab semua pertanyaan dengan benar terlebih dahulu!';
+        notification.className = 'notification error';
+        notification.style.opacity = '1';
+        notification.style.top = '20px';
+        
+        setTimeout(() => {
+          notification.style.opacity = '0';
+          notification.style.top = '0';
+        }, 2000);
+      }
+    }
+    
+    // Fungsi untuk efek konfeti sederhana
+    function showConfetti() {
+      const colors = ['#e11d48', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+      const container = document.querySelector('.container');
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'absolute';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = '50%';
+        confetti.style.top = '0';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.opacity = '0';
+        confetti.style.zIndex = '9999';
+        
+        container.appendChild(confetti);
+        
+        // Animasi konfeti
+        const animation = confetti.animate([
+          { opacity: 0, top: '0', transform: 'rotate(0deg)' },
+          { opacity: 1, top: '50%', transform: 'rotate(360deg)' },
+          { opacity: 0, top: '100%', transform: 'rotate(720deg)' }
+        ], {
+          duration: 1500 + Math.random() * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+        });
+        
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    window.onload = function() {
+      setupOptionSelection();
+    };
+  </script>
+</body>
+</html>

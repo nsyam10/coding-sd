@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 16 - Pola Tas Tio</title>
+  <style>
+    body {
+      font-family:"Comic Sans MS", Arial, sans-serif;
+      background:#e3f2fd;
+      margin:0; padding:0;
+      display:flex; flex-direction:column;
+      min-height:100vh;
+    }
+    header {
+      background:#1976d2;
+      color:white;
+      padding:20px;
+      text-align:center;
+    }
+    main { flex:1; padding:20px; }
+    .story {
+      background:#fff;
+      padding:15px;
+      border-radius:10px;
+      margin-bottom:20px;
+    }
+    .bags {
+      display:grid;
+      grid-template-columns: repeat(5,1fr);
+      gap:15px;
+      text-align:center;
+      margin:20px 0;
+    }
+    .bags img {
+      width:70px;
+      height:70px;
+    }
+    .bags div {
+      background:#fff;
+      padding:10px;
+      border-radius:10px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.2);
+    }
+    .question {
+      background:#fff3e0;
+      padding:15px;
+      margin:10px 0;
+      border-radius:10px;
+    }
+    input[type="text"] {
+      padding:5px;
+      border-radius:5px;
+      border:1px solid #ccc;
+      width:220px;
+      margin-top:5px;
+    }
+    button {
+      margin:5px;
+      padding:10px 20px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .back { background:#e53935; color:white; }
+    .restart { background:#fbc02d; }
+    .check { background:#039be5; color:white; }
+    .next { background:#43a047; color:white; }
+    footer {
+      background:#1976d2;
+      color:white;
+      text-align:center;
+      padding:15px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Level 16 - Pola Tas Tio 🎒</h1>
+  </header>
+
+  <main>
+    <div class="story">
+      <p><b>Tio punya tiga tas.</b> Setiap hari Tio pakai tas berbeda ke sekolah dari Senin sampai Jumat. Pola Tio menggunakan tas seperti ini:</p>
+    </div>
+
+    <div class="bags">
+      <div><img src="https://img.icons8.com/color/96/backpack.png" style="filter:hue-rotate(0deg);" alt="Tas Merah"><br>Senin</div>
+      <div><img src="https://img.icons8.com/color/96/backpack.png" style="filter:hue-rotate(90deg);" alt="Tas Hijau"><br>Selasa</div>
+      <div><img src="https://img.icons8.com/color/96/backpack.png" style="filter:grayscale(100%);" alt="Tas Abu"><br>Rabu</div>
+      <div><img src="https://img.icons8.com/color/96/backpack.png" style="filter:hue-rotate(0deg);" alt="Tas Merah"><br>Kamis</div>
+      <div><img src="https://img.icons8.com/color/96/backpack.png" style="filter:hue-rotate(90deg);" alt="Tas Hijau"><br>Jumat</div>
+    </div>
+
+    <div class="story">
+      <p><b>Pertanyaan:</b><br>
+      Jika pola ini berulang setiap minggu, tas apa yang Tio pakai pada hari-hari berikut?</p>
+    </div>
+
+    <form id="quizForm">
+      <div class="question">1️⃣ Selasa minggu ketiga: <input type="text" name="q1" placeholder="contoh: Tas Hijau"></div>
+      <div class="question">2️⃣ Senin minggu keempat: <input type="text" name="q2" placeholder="contoh: Tas Merah"></div>
+      <div class="question">3️⃣ Jumat minggu keempat: <input type="text" name="q3" placeholder="contoh: Tas Hijau"></div>
+      <div class="question">4️⃣ Rabu minggu kelima: <input type="text" name="q4" placeholder="contoh: Tas Abu"></div>
+      <div class="question">5️⃣ Kamis minggu ketiga: <input type="text" name="q5" placeholder="contoh: Tas Merah"></div>
+      <div class="question">6️⃣ Senin minggu kelima: <input type="text" name="q6" placeholder="contoh: Tas Merah"></div>
+      <div class="question">7️⃣ Selasa minggu keempat: <input type="text" name="q7" placeholder="contoh: Tas Hijau"></div>
+      <div class="question">8️⃣ Jumat minggu kelima: <input type="text" name="q8" placeholder="contoh: Tas Hijau"></div>
+
+      <button type="button" class="check" onclick="checkAnswers()">✅ Cek Jawaban</button>
+    </form>
+
+    <p id="result"></p>
+
+    <div>
+      <button class="back" onclick="window.location.href='course.html'">⬅ Back</button>
+      <button class="restart" onclick="window.location.reload()">🔄 Restart</button>
+      <button class="next" id="nextBtn" disabled>Next ➡</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>📘 Level 16 - Belajar Pola Berulang dalam Kehidupan Sehari-hari</p>
+  </footer>
+
+  <script>
+    function checkAnswers(){
+      const f=document.getElementById("quizForm"); let score=0;
+      if(f.q1.value.toLowerCase().includes("hijau")) score++;
+      if(f.q2.value.toLowerCase().includes("merah")) score++;
+      if(f.q3.value.toLowerCase().includes("hijau")) score++;
+      if(f.q4.value.toLowerCase().includes("abu")) score++;
+      if(f.q5.value.toLowerCase().includes("merah")) score++;
+      if(f.q6.value.toLowerCase().includes("merah")) score++;
+      if(f.q7.value.toLowerCase().includes("hijau")) score++;
+      if(f.q8.value.toLowerCase().includes("hijau")) score++;
+
+      document.getElementById("result").innerHTML="Skor kamu: "+score+"/8";
+      if(score===8){
+        alert("🎉 Selamat! Semua jawaban benar.");
+        document.getElementById("nextBtn").disabled=false;
+        document.getElementById("nextBtn").onclick=function(){window.location.href="level17.html";}
+      } else {
+        alert("❌ Masih ada yang salah. Coba lagi ya!");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Level 3: Menyalin Gambar Grid</title>
+  <style>
+    :root{
+      --bg1:#f3e5f5; --bg2:#e1bee7;
+      --brand1:#9c27b0; --brand2:#7b1fa2;
+      --ink:#24123a;
+      --ok1:#4caf50; --ok2:#2e7d32;
+      --warn1:#ff5252; --warn2:#e53935;
+      --card:#ffffff;
+      --muted:#6a1b9a;
+    }
+
+    *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    html,body{ height:100%; }
+    body{
+      font-family:'Comic Sans MS', cursive, Arial, sans-serif;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--ink);
+      min-height:100vh; display:flex; flex-direction:column;
+    }
+
+    /* HEADER */
+    header{
+      position:sticky; top:0; z-index:1000;
+      background:linear-gradient(90deg,var(--brand1),var(--brand2));
+      color:#fff; box-shadow:0 6px 16px rgba(0,0,0,.25);
+    }
+    .header-inner{ max-width:1100px; margin:0 auto; padding:10px 14px 12px; }
+    .bar{ display:flex; align-items:center; gap:10px; }
+    .title{ flex:1; text-align:center; font-weight:900; font-size:1.1rem; letter-spacing:.2px; }
+    .subtitle{ text-align:center; font-size:.92rem; opacity:.95; margin-top:6px; }
+
+    .icon-btn{
+      width:44px; height:44px; border:none; border-radius:999px; cursor:pointer;
+      display:grid; place-items:center; font-size:1.2rem; background:#ffd54f; color:#222;
+      box-shadow:0 4px 10px rgba(0,0,0,.18); outline:3px solid #ffc107;
+    }
+
+    /* KONTEN */
+    .container{ max-width:1100px; width:100%; margin:0 auto; padding:14px; flex:1; isolation:isolate; }
+
+    .instructions{
+      background:var(--card); border:3px dashed #ba68c8; color:var(--muted);
+      border-radius:16px; padding:12px; text-align:center;
+      box-shadow:0 6px 12px rgba(0,0,0,.08); margin:10px auto 14px;
+    }
+
+    .grid-container{
+      display:flex; flex-wrap:wrap; justify-content:center; align-items:stretch;
+      gap:18px; margin:10px 0 6px; position:relative; z-index:2;
+    }
+
+    .question{
+      position:relative;
+      background:var(--card); border:3px solid #ba68c8; border-radius:18px;
+      max-width:380px; width:100%;
+      padding:14px; text-align:center;
+      box-shadow:0 10px 22px rgba(123,31,162,.12);
+    }
+    .question-title{ color:#7b1fa2; font-weight:900; font-size:1rem; margin-bottom:10px; }
+    .canvas-container{ display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .canvas-label{ font-weight:900; color:var(--muted); }
+
+    canvas{
+      width:100%; height:auto; max-width:320px; display:block;
+      border:3px solid #ab47bc; border-radius:12px; background:#fafafa;
+      box-shadow:0 6px 12px rgba(0,0,0,.08);
+      touch-action:none;
+    }
+
+    /* ====== BUTTON SYSTEM ====== */
+    .btn{
+      border:none; cursor:pointer; font-family:inherit; font-weight:900;
+      border-radius:999px;
+      transition:transform .06s ease, box-shadow .06s ease, opacity .2s ease;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .btn:active{ transform:translateY(1px); box-shadow:0 4px 10px rgba(0,0,0,.18); }
+    .btn:focus-visible{ outline:3px solid #ffee58; outline-offset:2px; }
+
+    .btn-primary{ background:linear-gradient(90deg,#00c853,#2e7d32); color:#fff; padding:12px 20px; min-height:48px; font-size:16px; box-shadow:0 6px 14px rgba(0,0,0,.14); }
+    .btn-secondary{ background:linear-gradient(90deg,#ff9800,#f57c00); color:#fff; padding:12px 20px; min-height:48px; font-size:16px; box-shadow:0 6px 14px rgba(0,0,0,.14); }
+
+    /* Compact khusus tombol Hapus Gambar */
+    .btn-compact{
+      padding:8px 14px;
+      min-height:40px;
+      font-size:14px;
+      border-radius:12px;
+      box-shadow:0 3px 8px rgba(0,0,0,.10);
+    }
+    .btn-outline-danger{ background:#fff; color:#e53935; border:2px solid #e53935; }
+    .btn-outline-danger:hover{ background:rgba(229,57,53,.06); }
+
+    .btn-row{ display:flex; justify-content:center; gap:10px; margin-top:12px; flex-wrap:wrap; }
+
+    .nav-btns{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0 6px; }
+    .nav-btn{ width:100%; text-decoration:none; }
+    .nav-btn > .btn{ width:100%; }
+
+    .disabled{ opacity:.6; cursor:not-allowed; box-shadow:none; }
+
+    /* Notifikasi */
+    .notification{
+      position:fixed; top:8px; left:50%; transform:translateX(-50%);
+      padding:10px 14px; border-radius:14px; font-weight:900; text-align:center;
+      color:#fff; box-shadow:0 12px 24px rgba(0,0,0,.22); display:none; z-index:1200;
+      min-width:240px; max-width:92vw; letter-spacing:.2px;
+    }
+    .notification.success{ background:linear-gradient(135deg,var(--ok1),var(--ok2)); }
+    .notification.error{ background:linear-gradient(135deg,var(--warn1),var(--warn2)); }
+
+    footer{ margin:18px 0 6px; text-align:center; color:var(--muted); font-weight:700; }
+
+    /* ====== MOBILE TWEAKS ====== */
+    @media (max-width:768px){
+      .question{ max-width:100%; }
+      .title{ font-size:1.05rem; }
+      .subtitle{ font-size:.9rem; }
+
+      /* Tombol di kartu: compact tidak full-width */
+      .btn-row .btn-compact{ width:auto; }
+
+      /* Nav bawah: dua kolom rapi */
+      .nav-btns{ grid-template-columns:1fr 1fr; gap:10px; }
+      .nav-btn > .btn{ min-height:54px; font-size:15px; }
+
+      .icon-btn{ width:40px; height:40px; font-size:1.1rem; }
+    }
+
+    @media (max-width:400px){
+      .container{ padding:12px; }
+      .nav-btns{ gap:8px; }
+      .btn-row{ gap:8px; }
+    }
+
+    @supports (padding: max(0px)){
+      .container{ padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header id="hdr">
+    <div class="header-inner">
+      <div class="bar">
+        <div class="title">Level 3: Coba Salin Gambar</div>
+        <button id="soundBtn" class="icon-btn" title="Suara ON/OFF">🔊</button>
+      </div>
+      <div class="subtitle">Salin gambar di kotak kanan. Tarik dari titik ke titik pada grid ya!</div>
+    </div>
+  </header>
+
+  <!-- KONTEN -->
+  <div class="container">
+    <div class="instructions">
+      <p>📝 <b>Cara main:</b> Lihat contoh di kiri, gambar ulang di kanan.</p>
+      <p>✨ <b>Fitur:</b> garis pratinjau, snap ke grid, cek otomatis.</p>
+    </div>
+
+    <div id="quiz" class="grid-container"></div>
+
+    <!-- NAV BUTTONS -->
+    <div class="nav-btns">
+      <a href="course.html" class="nav-btn"><button class="btn btn-secondary" type="button">⬅️ Back</button></a>
+      <a href="level4.html" class="nav-btn" id="nextLink"><button id="nextBtn" class="btn btn-primary disabled" aria-disabled="true" type="button">Next Level ➡️</button></a>
+    </div>
+
+    <footer>📘 Latihan ini melatih pengenalan pola & koordinasi motorik halus.</footer>
+  </div>
+
+  <!-- Notifikasi -->
+  <div class="notification" id="notification" aria-live="assertive" role="status">Contoh pesan</div>
+
+  <!-- Audio -->
+  <audio id="audio-success" src="success.mp3" preload="auto"></audio>
+  <audio id="audio-error" src="error.mp3" preload="auto"></audio>
+  <audio id="audio-tap" src="tap.mp3" preload="auto"></audio>
+
+  <script>
+    /* ===== Sound ===== */
+    class Sound{
+      constructor(){ this.enabled = true; this.ctx = null; this.unlockWebAudio(); }
+      unlockWebAudio(){ addEventListener('pointerdown',()=>{ try{ if(!this.ctx){ this.ctx=new (window.AudioContext||window.webkitAudioContext)(); } }catch(e){} },{once:true}); }
+      toggle(on){ this.enabled = on; }
+      play(tag){
+        if(!this.enabled) return;
+        const el = document.getElementById(tag);
+        if(el && el.src){ el.currentTime=0; const p=el.play(); if(p&&p.catch){ p.catch(()=>this.beepFallback(tag)); } }
+        else{ this.beepFallback(tag); }
+      }
+      beepFallback(tag){
+        try{
+          if(!this.ctx) this.ctx=new (window.AudioContext||window.webkitAudioContext)();
+          const o=this.ctx.createOscillator(); const g=this.ctx.createGain();
+          const now=this.ctx.currentTime;
+          let f=500, d=.12, t='sine';
+          if(tag==='audio-success'){ f=760; d=.14; t='triangle'; }
+          if(tag==='audio-error'){ f=220; d=.18; t='sawtooth'; }
+          if(tag==='audio-tap'){ f=560; d=.08; t='square'; }
+          o.type=t; o.frequency.setValueAtTime(f,now); g.gain.setValueAtTime(0,now);
+          g.gain.linearRampToValueAtTime(.18,now+.01); g.gain.exponentialRampToValueAtTime(0.0001,now+d);
+          o.connect(g).connect(this.ctx.destination); o.start(now); o.stop(now+d);
+        }catch(e){}
+      }
+      tap(){ this.play('audio-tap'); }
+      success(){ this.play('audio-success'); navigator.vibrate?.(40); }
+      error(){ this.play('audio-error'); navigator.vibrate?.([30,40,30]); }
+    }
+    const SFX = new Sound();
+    document.getElementById('soundBtn').addEventListener('click',()=>{ SFX.toggle(!SFX.enabled); const b=document.getElementById('soundBtn'); b.textContent=SFX.enabled?'🔊':'🔇'; if(SFX.enabled) SFX.tap(); });
+
+    /* ===== Notifikasi ===== */
+    function showNotification(type,msg){
+      const n=document.getElementById('notification');
+      n.className='notification '+type;
+      n.textContent=msg;
+      n.style.display='none'; void n.offsetWidth; n.style.display='block';
+      clearTimeout(showNotification._t);
+      showNotification._t=setTimeout(()=>{ n.style.display='none'; },1600);
+    }
+
+    /* ===== Grid & Checker ===== */
+    function drawGrid(ctx,size=8){ const step=40; ctx.clearRect(0,0,step*size,step*size); ctx.strokeStyle="#e0e0e0"; ctx.lineWidth=1;
+      for(let i=0;i<=size;i++){ ctx.beginPath(); ctx.moveTo(i*step,0); ctx.lineTo(i*step,step*size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,i*step); ctx.lineTo(step*size,i*step); ctx.stroke(); } }
+    const dist=(x1,y1,x2,y2)=>Math.hypot(x2-x1,y2-y1);
+    function snapToGrid(x,y,grid=40,max=320){ const clamp=(v,min,max)=>Math.min(Math.max(v,min),max);
+      return {x:Math.round(clamp(x,0,max)/grid)*grid, y:Math.round(clamp(y,0,max)/grid)*grid}; }
+    function checkPatternCompletion(user,pat,th=10){
+      if(user.length!==pat.length) return false;
+      for(const l of user){ if(l.x1===l.x2 && l.y1===l.y2) return false; }
+      const used=new Array(pat.length).fill(false); let matched=0;
+      for(const u of user){ let bi=-1,bs=Infinity;
+        for(let i=0;i<pat.length;i++){ if(used[i]) continue; const p=pat[i];
+          const d1=dist(u.x1,u.y1,p.x1,p.y1)+dist(u.x2,u.y2,p.x2,p.y2);
+          const d2=dist(u.x1,u.y1,p.x2,p.y2)+dist(u.x2,u.y2,p.x1,p.y1);
+          const s=Math.min(d1,d2); if(s<bs){bs=s;bi=i;} }
+        if(bi!==-1 && bs<=th*2){ used[bi]=true; matched++; } else return false; }
+      return matched===pat.length;
+    }
+
+    /* ===== Pola (10 soal) ===== */
+    const patterns=[
+      {name:"Garis Diagonal Kiri → Kanan",lines:[{x1:40,y1:40,x2:280,y2:280}],draw:c=>{c.beginPath();c.moveTo(40,40);c.lineTo(280,280);c.stroke();}},
+      {name:"Garis Diagonal Kanan → Kiri",lines:[{x1:280,y1:40,x2:40,y2:280}],draw:c=>{c.beginPath();c.moveTo(280,40);c.lineTo(40,280);c.stroke();}},
+      {name:"Kotak",lines:[{x1:80,y1:80,x2:240,y2:80},{x1:240,y1:80,x2:240,y2:240},{x1:240,y1:240,x2:80,y2:240},{x1:80,y1:240,x2:80,y2:80}],draw:c=>{c.beginPath();c.rect(80,80,160,160);c.stroke();}},
+      {name:"Segitiga",lines:[{x1:160,y1:40,x2:280,y2:280},{x1:280,y1:280,x2:40,y2:280},{x1:40,y1:280,x2:160,y2:40}],draw:c=>{c.beginPath();c.moveTo(160,40);c.lineTo(280,280);c.lineTo(40,280);c.closePath();c.stroke();}},
+      {name:"Bentuk L",lines:[{x1:80,y1:40,x2:80,y2:280},{x1:80,y1:280,x2:240,y2:280}],draw:c=>{c.beginPath();c.moveTo(80,40);c.lineTo(80,280);c.lineTo(240,280);c.stroke();}},
+      {name:"Zigzag",lines:[{x1:40,y1:240,x2:120,y2:80},{x1:120,y1:80,x2:200,y2:240},{x1:200,y1:240,x2:280,y2:80}],draw:c=>{c.beginPath();c.moveTo(40,240);c.lineTo(120,80);c.lineTo(200,240);c.lineTo(280,80);c.stroke();}},
+      {name:"Tanda Plus",lines:[{x1:160,y1:40,x2:160,y2:280},{x1:40,y1:160,x2:280,y2:160}],draw:c=>{c.beginPath();c.moveTo(160,40);c.lineTo(160,280);c.moveTo(40,160);c.lineTo(280,160);c.stroke();}},
+      {name:"Tanda X",lines:[{x1:40,y1:40,x2:280,y2:280},{x1:280,y1:40,x2:40,y2:280}],draw:c=>{c.beginPath();c.moveTo(40,40);c.lineTo(280,280);c.moveTo(280,40);c.lineTo(40,280);c.stroke();}},
+      {name:"Garis Horizontal",lines:[{x1:40,y1:160,x2:280,y2:160}],draw:c=>{c.beginPath();c.moveTo(40,160);c.lineTo(280,160);c.stroke();}},
+      {name:"Garis Vertikal",lines:[{x1:160,y1:40,x2:160,y2:280}],draw:c=>{c.beginPath();c.moveTo(160,40);c.lineTo(160,280);c.stroke();}},
+    ];
+
+    /* ===== Render Soal ===== */
+    const quiz=document.getElementById('quiz');
+    let completedFlags=new Array(patterns.length).fill(false);
+
+    function updateNextButtonState(){
+      const allDone=completedFlags.every(Boolean);
+      const nextBtn=document.getElementById('nextBtn');
+      const nextLink=document.getElementById('nextLink');
+      if(allDone){
+        nextBtn.classList.remove('disabled'); nextBtn.removeAttribute('aria-disabled');
+        nextLink.onclick=null; SFX.success(); showNotification('success','Hebat! Semua pola selesai! 🎉');
+      }else{
+        nextBtn.classList.add('disabled'); nextBtn.setAttribute('aria-disabled','true');
+        nextLink.onclick=(e)=>{ e.preventDefault(); SFX.error(); showNotification('error','Selesaikan semua pola dulu ya!'); };
+      }
+    }
+
+    function getClientXY(e){ const t=e.touches?.[0]||e.changedTouches?.[0]||null; return {x:t?t.clientX:e.clientX, y:t?t.clientY:e.clientY}; }
+    function toCanvasXY(canvas,cx,cy){ const r=canvas.getBoundingClientRect(); const sx=canvas.width/r.width, sy=canvas.height/r.height; return {x:(cx-r.left)*sx, y:(cy-r.top)*sy}; }
+
+    function createCanvas(pattern,index){
+      const card=document.createElement('section'); card.className='question';
+      card.innerHTML=`<p class="question-title"><b>Soal ${index+1}:</b> ${pattern.name}</p>`;
+
+      const wrap=document.createElement('div'); wrap.className='canvas-container';
+
+      const ex=document.createElement('div'); ex.innerHTML='<p class="canvas-label">Contoh</p>';
+      const c1=document.createElement('canvas'); c1.width=c1.height=320;
+      const cx1=c1.getContext('2d'); drawGrid(cx1); cx1.strokeStyle="#7b1fa2"; cx1.lineWidth=4; cx1.lineCap='round'; pattern.draw(cx1);
+      ex.appendChild(c1);
+
+      const dr=document.createElement('div'); dr.innerHTML='<p class="canvas-label">Gambarmu</p>';
+      const c2=document.createElement('canvas'); c2.width=c2.height=320;
+      const cx2=c2.getContext('2d'); drawGrid(cx2);
+
+      let userLines=[], drawing=false, sx=0, sy=0, px=null, py=null, done=false;
+
+      function redraw(){
+        drawGrid(cx2);
+        cx2.strokeStyle=done?"#4caf50":"#2196f3"; cx2.lineWidth=4; cx2.lineCap='round';
+        userLines.forEach(l=>{cx2.beginPath();cx2.moveTo(l.x1,l.y1);cx2.lineTo(l.x2,l.y2);cx2.stroke();});
+        if(drawing && px!=null){ cx2.save(); cx2.setLineDash([8,6]); cx2.strokeStyle="#1976d2";
+          cx2.beginPath(); cx2.moveTo(sx,sy); cx2.lineTo(px,py); cx2.stroke(); cx2.restore();
+          cx2.beginPath(); cx2.arc(px,py,4,0,Math.PI*2); cx2.fillStyle="#1976d2"; cx2.fill(); }
+      }
+      function perfect(){
+        done=true; userLines=[]; drawGrid(cx2); cx2.strokeStyle="#4caf50"; cx2.lineWidth=4; cx2.lineCap='round'; pattern.draw(cx2);
+        if(!completedFlags[index]){ completedFlags[index]=true; updateNextButtonState(); }
+        SFX.success(); showNotification('success','Pola pas! Mantap! ✨');
+      }
+      function start(e){ if(done) return; drawing=true; SFX.tap();
+        const {x:cx,y:cy}=getClientXY(e); const {x,y}=toCanvasXY(c2,cx,cy); const s=snapToGrid(x,y);
+        sx=s.x; sy=s.y; px=sx; py=sy; e.preventDefault?.(); redraw(); }
+      function move(e){ if(!drawing||done) return; const {x:cx,y:cy}=getClientXY(e); const {x,y}=toCanvasXY(c2,cx,cy); const s=snapToGrid(x,y); px=s.x; py=s.y; e.preventDefault?.(); redraw(); }
+      function stop(e){ if(!drawing||done) return; drawing=false; SFX.tap();
+        const {x:cx,y:cy}=getClientXY(e); const {x,y}=toCanvasXY(c2,cx,cy); const s=snapToGrid(x,y); const exx=s.x, eyy=s.y; px=py=null;
+        if(sx===exx && sy===eyy){ SFX.error(); showNotification('error','Tarik garis antar titik grid ya!'); redraw(); return; }
+        userLines.push({x1:sx,y1:sy,x2:exx,y2:eyy}); redraw();
+        if(userLines.length===pattern.lines.length){ if(checkPatternCompletion(userLines,pattern.lines)){ setTimeout(perfect,200); } else { SFX.error(); showNotification('error','Belum pas, coba perbaiki ya 👍'); } }
+      }
+
+      // Desktop
+      c2.addEventListener('mousedown',start); c2.addEventListener('mousemove',move); c2.addEventListener('mouseup',stop);
+      c2.addEventListener('mouseleave',()=>{ if(drawing){ drawing=false; px=py=null; redraw(); }});
+      // Sentuh
+      c2.addEventListener('touchstart',start,{passive:false}); c2.addEventListener('touchmove',move,{passive:false}); c2.addEventListener('touchend',stop);
+
+      const btns=document.createElement('div'); btns.className='btn-row';
+      const reset=document.createElement('button');
+      reset.className='btn btn-outline-danger btn-compact';
+      reset.type='button';
+      reset.textContent='🗑️ Hapus Gambar';
+      reset.onclick=()=>{ userLines=[]; done=false; px=py=null; redraw(); SFX.tap(); if(completedFlags[index]){ completedFlags[index]=false; updateNextButtonState(); } showNotification('success','Dihapus—coba lagi ya!'); };
+      btns.appendChild(reset);
+
+      dr.appendChild(c2); wrap.appendChild(ex); wrap.appendChild(dr);
+      card.appendChild(wrap); card.appendChild(btns);
+      return card;
+    }
+
+    // Render semua soal
+    patterns.forEach((p,i)=> document.getElementById('quiz').appendChild(createCanvas(p,i)));
+    updateNextButtonState();
+  </script>
+</body>
+</html>

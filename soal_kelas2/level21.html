@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kelas 2 - Level 1</title>
+<style>
+  body { 
+    font-family: 'Comic Sans MS', Arial, sans-serif; 
+    background: linear-gradient(135deg, #f9f9f9 0%, #e3f2fd 100%);
+    padding: 20px;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    flex: 1;
+  }
+  
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    border-bottom: 3px dashed #2e7d32;
+    padding-bottom: 15px;
+  }
+  
+  h2 { 
+    color: #2e7d32; 
+    margin: 0;
+    font-size: 28px;
+  }
+  
+  .level-info {
+    color: #5c6bc0;
+    font-weight: bold;
+    margin: 5px 0;
+  }
+  
+  .soal { 
+    margin-bottom: 25px;
+    padding: 15px;
+    background: #f1f8e9;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+  
+  .soal p {
+    margin-top: 0;
+    font-size: 18px;
+  }
+  
+  label { 
+    display: block; 
+    margin: 10px 0;
+    padding: 10px;
+    background: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+    border: 1px solid #e0e0e0;
+  }
+  
+  label:hover {
+    background: #e8f5e9;
+  }
+  
+  input[type="radio"] {
+    margin-right: 10px;
+  }
+  
+  .button-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  button {
+    padding: 12px 18px;
+    background: #2e7d32;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+  }
+  
+  button:hover {
+    background: #1b5e20;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 8px rgba(0,0,0,0.2);
+  }
+  
+  button:active {
+    transform: translateY(0);
+  }
+  
+  #back {
+    background: #5c6bc0;
+  }
+  
+  #back:hover {
+    background: #3f51b5;
+  }
+  
+  #next-level {
+    background: #ff9800;
+    display: none;
+  }
+  
+  #next-level:hover {
+    background: #f57c00;
+  }
+  
+  #restart {
+    background: #f44336;
+  }
+  
+  #restart:hover {
+    background: #d32f2f;
+  }
+  
+  footer {
+    text-align: center;
+    margin-top: 30px;
+    padding: 15px;
+    color: #616161;
+    font-size: 14px;
+    border-top: 2px dashed #2e7d32;
+  }
+  
+  .progress-container {
+    margin: 15px 0;
+    background: #e0e0e0;
+    height: 20px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  
+  .progress-bar {
+    height: 100%;
+    background: #4caf50;
+    width: 0%;
+    transition: width 0.5s;
+    border-radius: 10px;
+  }
+  
+  .notification {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 15px 25px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.5s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+  
+  .success {
+    background: #4caf50;
+  }
+  
+  .error {
+    background: #f44336;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h2>Kelas 2 - Level 1</h2>
+    <div class="level-info">Pemrograman Dasar untuk Anak</div>
+  </header>
+  
+  <div class="progress-container">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+  
+  <div id="quiz"></div>
+  
+  <div class="button-container">
+    <button id="back" onclick="window.location.href='course.html'">Kembali ke Course</button>
+    <button id="restart" onclick="restartQuiz()">Mulai Ulang</button>
+    <button onclick="cekJawaban()">Cek Jawaban</button>
+    <button id="next-level" onclick="window.location.href='level22.html'">Lanjut Level 2</button>
+  </div>
+  
+  <footer>
+    <p>Belajar Pemrograman Dasar - Level 1 | Soal ini dirancang untuk siswa kelas 2 SD</p>
+  </footer>
+</div>
+
+<div id="notification" class="notification"></div>
+
+<script>
+const soalList = [
+  { q:"Apa yang dilakukan perintah <code>ulang 3 kali</code>?", 
+    options:["Mengulang sesuatu 3 kali","Menghitung sampai 10","Menggambar lingkaran"], ans:0 },
+  { q:"Apa fungsi perintah <code>maju 10 langkah</code>?", 
+    options:["Mundur 10 langkah","Maju 10 langkah","Melompat"], ans:1 },
+  { q:"Apa arti simbol <code>→</code> di program?", 
+    options:["Bergerak ke kanan","Bergerak ke kiri","Berhenti"], ans:0 },
+  { q:"Perintah <code>putar kanan 90</code> artinya?", 
+    options:["Putar ke kanan 90 derajat","Putar ke kiri 90 derajat","Putar penuh"], ans:0 },
+  { q:"Jika kita menulis <code>ulang 5 kali maju 2 langkah</code>, maka total langkah?", 
+    options:["10 langkah","5 langkah","2 langkah"], ans:0 },
+  { q:"Perintah <code>hapus</code> biasanya digunakan untuk?", 
+    options:["Menggambar","Menghapus gambar","Maju"], ans:1 },
+  { q:"Simbol <code>←</code> artinya?", 
+    options:["Bergerak ke kanan","Bergerak ke kiri","Berhenti"], ans:1 },
+  { q:"Perintah <code>putar kiri 45</code> artinya?", 
+    options:["Putar ke kiri 45 derajat","Putar ke kanan 45 derajat","Putar penuh"], ans:0 },
+  { q:"Jika ada perintah <code>ulang 2 kali putar kanan 180</code>, maka total putaran?", 
+    options:["180 derajat","360 derajat","90 derajat"], ans:1 },
+  { q:"Perintah <code>mulai</code> biasanya digunakan untuk?", 
+    options:["Mengakhiri program","Memulai program","Mengulang program"], ans:1 },
+  { q:"Apa yang terjadi jika kita memberikan perintah <code>maju 0 langkah</code>?", 
+    options:["Bergerak maju","Tidak bergerak","Bergerak mundur"], ans:1 },
+  { q:"Apa fungsi dari perintah <code>tulis 'Halo'</code>?", 
+    options:["Membaca tulisan","Menulis teks 'Halo'","Menghapus tulisan"], ans:1 },
+  { q:"Jika kita ingin menggambar persegi, berapa kali kita perlu mengulang perintah maju dan putar?", 
+    options:["2 kali","3 kali","4 kali"], ans:2 },
+  { q:"Apa yang dilakukan perintah <code>jika bertemu tepi, pantulkan</code>?", 
+    options:["Berhenti di tepi","Memantul ketika mencapai tepi layar","Melompati tepi"], ans:1 },
+  { q:"Simbol <code>↻</code> biasanya berarti?", 
+    options:["Berhenti","Mundur","Berputar"], ans:2 }
+];
+
+let current = 0;
+let score = 0;
+
+function updateProgress() {
+  const progress = ((current) / soalList.length) * 100;
+  document.getElementById('progress').style.width = progress + '%';
+}
+
+function showNotification(message, isSuccess) {
+  const notification = document.getElementById('notification');
+  notification.textContent = message;
+  notification.className = isSuccess ? 'notification success' : 'notification error';
+  notification.style.opacity = 1;
+  
+  setTimeout(() => {
+    notification.style.opacity = 0;
+  }, 2000);
+}
+
+function loadSoal(){
+  const s = soalList[current];
+  let html = `<div class="soal"><p><b>Soal ${current+1}:</b> ${s.q}</p>`;
+  s.options.forEach((opt, i) => {
+    html += `<label><input type="radio" name="ans" value="${i}"> ${opt}</label>`;
+  });
+  html += "</div>";
+  document.getElementById("quiz").innerHTML = html;
+  updateProgress();
+}
+
+function cekJawaban(){
+  let ans = document.querySelector('input[name="ans"]:checked');
+  if(!ans){ 
+    showNotification("Pilih jawaban dulu!", false);
+    return; 
+  }
+  
+  if(parseInt(ans.value) === soalList[current].ans){
+    score++;
+    showNotification("🎉 Jawaban Benar! Kamu hebat!", true);
+    
+    if(current < soalList.length - 1){
+      setTimeout(() => {
+        current++;
+        loadSoal();
+      }, 1500);
+    } else {
+      setTimeout(() => {
+        document.getElementById('quiz').innerHTML = `
+          <div style="text-align:center; padding:30px;">
+            <h2 style="color:#4caf50;">🎉 Selamat! 🎉</h2>
+            <p>Kamu telah menyelesaikan semua ${soalList.length} soal!</p>
+            <p>Nilai kamu: ${score} dari ${soalList.length}</p>
+            <p>Klik tombol "Lanjut Level 2" untuk melanjutkan petualanganmu!</p>
+          </div>
+        `;
+        document.getElementById('next-level').style.display = 'block';
+        updateProgress();
+      }, 1500);
+    }
+  } else {
+    showNotification("❌ Jawaban Salah, coba lagi!", false);
+  }
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  loadSoal();
+  document.getElementById('next-level').style.display = 'none';
+  showNotification("Kuis dimulai ulang! Semangat!", true);
+}
+
+loadSoal();
+</script>
+</body>
+</html>

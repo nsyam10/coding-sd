@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Kelas 6 - Full Ultimate Multiplayer</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  /* Font yang ramah anak */
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Neue:wght@400;700&display=swap');
+  
+  :root {
+    --primary: #FF6B6B;
+    --secondary: #4ECDC4;
+    --accent: #FFD166;
+    --dark: #1A535C;
+    --light: #F7F7F7;
+    --success: #06D6A0;
+    --warning: #FF9E64;
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: 'Comic Neue', cursive;
+    background: linear-gradient(135deg, #36D1DC, #5B86E5);
+    color: #333;
+    min-height: 100vh;
+    padding: 15px;
+    text-align: center;
+  }
+  
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  }
+  
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    color: var(--dark);
+    font-size: 2.5rem;
+    margin: 15px 0;
+    text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5);
+  }
+  
+  .header {
+    background: var(--primary);
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 20px;
+    color: white;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  }
+  
+  .login-area {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 15px 0;
+  }
+  
+  input {
+    padding: 12px 15px;
+    border: 3px solid var(--accent);
+    border-radius: 50px;
+    font-size: 16px;
+    font-family: 'Comic Neue', cursive;
+    min-width: 200px;
+    text-align: center;
+  }
+  
+  input:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.3);
+  }
+  
+  button {
+    padding: 12px 20px;
+    margin: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 50px;
+    border: none;
+    background: var(--secondary);
+    color: white;
+    font-family: 'Comic Neue', cursive;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.1);
+  }
+  
+  button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.1);
+  }
+  
+  .btn-primary {
+    background: var(--primary);
+  }
+  
+  .btn-accent {
+    background: var(--accent);
+    color: #333;
+  }
+  
+  .btn-success {
+    background: var(--success);
+  }
+  
+  .btn-back {
+    background: linear-gradient(135deg, var(--primary), #ff8f8f);
+    color: white;
+    padding: 12px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-family: 'Comic Neue', cursive;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .btn-back:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.1);
+  }
+  
+  .btn-back:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.1);
+  }
+  
+  .score-board {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    margin: 15px 0;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  
+  .score-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .score-label {
+    font-size: 14px;
+    color: #666;
+  }
+  
+  .score-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--dark);
+  }
+  
+  #labArea {
+    margin: 20px auto;
+    width: 100%;
+    min-height: 400px;
+    border-radius: 15px;
+    background: white;
+    padding: 20px;
+    text-align: left;
+    overflow: auto;
+    position: relative;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    border: 3px dashed var(--accent);
+  }
+  
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+  }
+  
+  .module-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 15px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+    cursor: pointer;
+    border: 3px solid transparent;
+  }
+  
+  .module-btn:hover {
+    transform: translateY(-5px);
+    border-color: var(--secondary);
+  }
+  
+  .module-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+  }
+  
+  textarea {
+    width: 100%;
+    height: 120px;
+    font-family: monospace;
+    margin-bottom: 15px;
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 14px;
+  }
+  
+  iframe {
+    width: 100%;
+    height: 250px;
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    margin-top: 15px;
+  }
+  
+  .drag-blocks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+    justify-content: center;
+  }
+  
+  .drag-block {
+    padding: 10px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.1);
+    transition: all 0.2s;
+  }
+  
+  .drag-block:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.1);
+  }
+  
+  .drag-block:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.1);
+  }
+  
+  #leaderboard {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    margin-top: 20px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    text-align: left;
+  }
+  
+  .leaderboard-title {
+    font-family: 'Fredoka One', cursive;
+    color: var(--dark);
+    margin-bottom: 10px;
+    text-align: center;
+    font-size: 1.5rem;
+  }
+  
+  .leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed #eee;
+  }
+  
+  .leaderboard-name {
+    font-weight: bold;
+  }
+  
+  .leaderboard-score {
+    color: var(--primary);
+    font-weight: bold;
+  }
+  
+  .coin {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: gold;
+    border-radius: 50%;
+    animation: jump 1s linear;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+    z-index: 10;
+  }
+  
+  @keyframes jump {
+    0% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-50px) scale(1.2); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  
+  /* Responsive design */
+  @media (max-width: 768px) {
+    h1 {
+      font-size: 2rem;
+    }
+    
+    .module-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    
+    .score-board {
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    h1 {
+      font-size: 1.7rem;
+    }
+    
+    .module-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    input {
+      min-width: 100%;
+    }
+    
+    .login-area {
+      flex-direction: column;
+    }
+  }
+  
+  /* Animasi tambahan */
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  
+  .pulse {
+    animation: pulse 2s infinite;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1><i class="fas fa-flask"></i> Lab Kelas 6 - Ultimate Multiplayer</h1>
+    <p>Tempat belajar coding yang seru dan menyenangkan!</p>
+  </div>
+
+  <!-- Add back button here -->
+  <button class="btn-back" onclick="window.location.href='../menu/laboratory.html'" style="margin-bottom: 15px;">
+    <i class="fas fa-arrow-left"></i> Kembali ke Menu
+  </button>
+
+  <div class="login-area">
+    <input id="username" placeholder="Masukkan nama kamu">
+    <button class="btn-primary" onclick="startGame()">
+      <i class="fas fa-play"></i> Mulai Petualangan
+    </button>
+  </div>
+
+  <div class="score-board">
+    <div class="score-item">
+      <div class="score-label">Skor</div>
+      <div class="score-value" id="score">0</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">Level</div>
+      <div class="score-value" id="level">1</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">Koin</div>
+      <div class="score-value"><i class="fas fa-coins" style="color:gold"></i> <span id="coins">0</span></div>
+    </div>
+  </div>
+
+  <div id="labArea">
+    <div style="text-align:center; padding:40px 20px;">
+      <i class="fas fa-gamepad" style="font-size:50px; color:#ccc; margin-bottom:15px;"></i>
+      <p>Masukkan nama kamu dan klik "Mulai Petualangan" untuk memulai!</p>
+    </div>
+  </div>
+
+  <div id="leaderboard">
+    <div class="leaderboard-title"><i class="fas fa-trophy"></i> Papan Skor</div>
+    <div id="leaderboardContent">Memuat...</div>
+  </div>
+</div>
+
+<audio id="audioClick" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+
+<script>
+// ===== Firebase Setup =====
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "SENDER_ID",
+  appId: "APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ===== Global Variables =====
+let username, score=0, level=1, coins=0;
+let projectFiles=[];
+
+// ===== Start Game =====
+function startGame(){
+  username=document.getElementById('username').value.trim();
+  if(!username){ alert("Masukkan nama dulu ya!"); return; }
+  score=0; level=1; coins=0;
+  updateScoreDisplay();
+  loadModuleMenu();
+  listenLeaderboard();
+  playClick();
+}
+
+// ===== Module Menu =====
+function loadModuleMenu(){
+  const area=document.getElementById('labArea');
+  area.innerHTML=`
+    <h2 style="text-align:center; color:var(--dark);"><i class="fas fa-th-large"></i> Pilih Modul Permainan</h2>
+    <div class="module-grid">
+      <div class="module-btn" onclick="loadWebStudio()">
+        <div class="module-icon" style="color:var(--primary);"><i class="fas fa-code"></i></div>
+        <div>Web Studio</div>
+      </div>
+      <div class="module-btn" onclick="loadAIPlayground()">
+        <div class="module-icon" style="color:var(--secondary);"><i class="fas fa-robot"></i></div>
+        <div>AI Playground</div>
+      </div>
+      <div class="module-btn" onclick="loadProjectManager()">
+        <div class="module-icon" style="color:var(--accent);"><i class="fas fa-folder"></i></div>
+        <div>Project Manager</div>
+      </div>
+      <div class="module-btn" onclick="loadPortfolioBuilder()">
+        <div class="module-icon" style="color:var(--success);"><i class="fas fa-briefcase"></i></div>
+        <div>Portfolio Builder</div>
+      </div>
+    </div>
+  `;
+}
+
+// ===== Score & Leaderboard =====
+function updateScore(points){
+  score+=points;
+  coins+=points;
+  if(score>=level*50){ level++; }
+  updateScoreDisplay();
+  db.ref('players/'+username).set({score:score, level:level, coins:coins});
+  playClick();
+  spawnCoin();
+}
+
+function updateScoreDisplay(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('level').textContent=level;
+  document.getElementById('coins').textContent=coins;
+}
+
+function listenLeaderboard(){
+  db.ref('players').on('value', snapshot=>{
+    const data=snapshot.val()||{};
+    const sorted=Object.entries(data).sort((a,b)=>b[1].score-a[1].score);
+    const lbContent=document.getElementById('leaderboardContent');
+    lbContent.innerHTML=sorted.slice(0, 5).map((e, i) => `
+      <div class="leaderboard-item">
+        <span class="leaderboard-name">${i+1}. ${e[0]}</span>
+        <span class="leaderboard-score">${e[1].score} pts</span>
+      </div>
+    `).join('');
+  });
+}
+
+// ===== Audio Click =====
+function playClick(){
+  const audio=document.getElementById('audioClick');
+  audio.currentTime=0;
+  audio.play();
+}
+
+// ===== Web Studio =====
+function loadWebStudio(){
+  const area=document.getElementById('labArea');
+  area.innerHTML=`
+    <h2 style="color:var(--primary);"><i class="fas fa-code"></i> Web Studio</h2>
+    <p>Klik blok di bawah untuk menambahkan kode:</p>
+    
+    <div class="drag-blocks">
+      <div class="drag-block" style="background:#d32f2f;" onclick="addCode('<h2>Halo Dunia!</h2>')">
+        <i class="fas fa-heading"></i> Judul
+      </div>
+      <div class="drag-block" style="background:#1976d2;" onclick="addCode('<p>Ini paragraf interaktif</p>')">
+        <i class="fas fa-paragraph"></i> Paragraf
+      </div>
+      <div class="drag-block" style="background:#388e3c;" onclick="addCode('<button>Click Me</button>')">
+        <i class="fas fa-hand-pointer"></i> Button
+      </div>
+      <div class="drag-block" style="background:#fbc02d;" onclick="addCode('alert(\\'Hello AI!\\');')">
+        <i class="fas fa-exclamation-circle"></i> Alert JS
+      </div>
+    </div>
+    
+    <textarea id="codeArea" placeholder="Kode akan muncul di sini..."></textarea>
+    
+    <div style="text-align:center;">
+      <button class="btn-success" onclick="runWebCode()">
+        <i class="fas fa-play"></i> Jalankan Kode
+      </button>
+      <button class="btn-accent" onclick="loadModuleMenu()">
+        <i class="fas fa-arrow-left"></i> Kembali
+      </button>
+    </div>
+    
+    <div id="webOutput"></div>
+  `;
+}
+
+function addCode(code){
+  document.getElementById('codeArea').value += code + '\n';
+  updateScore(5);
+}
+
+function runWebCode(){
+  const code=document.getElementById('codeArea').value;
+  const outputDiv = document.getElementById('webOutput');
+  outputDiv.innerHTML = `
+    <h3 style="margin-top:15px;">Hasil Kode:</h3>
+    <iframe srcdoc="${code.replace(/"/g, '&quot;')}"></iframe>
+  `;
+  updateScore(10);
+}
+
+// ===== AI Playground =====
+function loadAIPlayground(){
+  const area=document.getElementById('labArea');
+  area.innerHTML=`
+    <h2 style="color:var(--secondary);"><i class="fas fa-robot"></i> AI Playground</h2>
+    <p>AI akan menebak angka antara 1-10. Dapatkan 10 poin jika tebakan benar!</p>
+    
+    <button class="btn-accent pulse" onclick="aiGuess()" style="margin:20px auto; display:block;">
+      <i class="fas fa-brain"></i> AI Tebak Angka
+    </button>
+    
+    <div id="aiChart" style="text-align:center; padding:15px; font-size:18px; background:#f0f8ff; border-radius:10px;">
+      Belum menebak...
+    </div>
+    
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn-accent" onclick="loadModuleMenu()">
+        <i class="fas fa-arrow-left"></i> Kembali
+      </button>
+    </div>
+  `;
+}
+
+function aiGuess(){
+  const target=Math.floor(Math.random()*10)+1;
+  const guess=Math.floor(Math.random()*10)+1;
+  const chart=document.getElementById('aiChart');
+  chart.innerHTML = `
+    <div style="font-size:24px; margin-bottom:10px;">
+      <span style="color:var(--secondary);">AI menebak: ${guess}</span> | 
+      <span style="color:var(--primary);">Angka benar: ${target}</span>
+    </div>
+  `;
+  
+  if(guess===target) {
+    chart.innerHTML += `<div style="color:var(--success); font-weight:bold;"><i class="fas fa-check-circle"></i> Tebakan benar! +10 poin</div>`;
+    updateScore(10);
+  } else {
+    chart.innerHTML += `<div style="color:var(--warning);"><i class="fas fa-times-circle"></i> Tebakan salah, coba lagi!</div>`;
+  }
+}
+
+// ===== Project Manager =====
+function loadProjectManager(){
+  const area=document.getElementById('labArea');
+  area.innerHTML=`
+    <h2 style="color:var(--accent);"><i class="fas fa-folder"></i> Project Manager</h2>
+    <p>Kelola file proyek kamu di sini:</p>
+    
+    <div style="display:flex; gap:10px; margin:15px 0; flex-wrap:wrap;">
+      <input id="fileName" placeholder="Nama File" style="flex:1;">
+      <button class="btn-success" onclick="addFile()">
+        <i class="fas fa-plus"></i> Tambah File
+      </button>
+    </div>
+    
+    <div id="fileList" style="background:#f9f9f9; padding:15px; border-radius:10px; min-height:100px;">
+      ${projectFiles.length ? projectFiles.map((f,i)=>`${i+1}. ${f}<br>`).join('') : 'Belum ada file...'}
+    </div>
+    
+    <div style="text-align:center; margin-top:20px;">
+      <button class="btn-accent" onclick="loadModuleMenu()">
+        <i class="fas fa-arrow-left"></i> Kembali
+      </button>
+    </div>
+  `;
+}
+
+function addFile(){
+  const name=document.getElementById('fileName').value.trim();
+  if(name){ 
+    projectFiles.push(name); 
+    document.getElementById('fileName').value=''; 
+    document.getElementById('fileList').innerHTML = projectFiles.map((f,i)=>`${i+1}. ${f}<br>`).join('');
+    updateScore(5);
+  }
+}
+
+// ===== Portfolio Builder =====
+function loadPortfolioBuilder(){
+  const area=document.getElementById('labArea');
+  area.innerHTML=`
+    <h2 style="color:var(--success);"><i class="fas fa-briefcase"></i> Portfolio Builder</h2>
+    <p>Buat portfolio keren dengan blok kode berikut:</p>
+    
+    <div class="drag-blocks">
+      <div class="drag-block" style="background:#d32f2f;" onclick="addPortfolioCode('<h2>Karya Saya</h2>')">
+        <i class="fas fa-heading"></i> Judul
+      </div>
+      <div class="drag-block" style="background:#1976d2;" onclick="addPortfolioCode('<p>Deskripsi karya</p>')">
+        <i class="fas fa-paragraph"></i> Paragraf
+      </div>
+      <div class="drag-block" style="background:#388e3c;" onclick="addPortfolioCode('<button>Click Me</button>')">
+        <i class="fas fa-hand-pointer"></i> Button
+      </div>
+    </div>
+    
+    <textarea id="portfolioCode" placeholder="Kode portfolio akan muncul di sini..."></textarea>
+    
+    <div style="text-align:center;">
+      <button class="btn-success" onclick="runPortfolio()">
+        <i class="fas fa-eye"></i> Lihat Portfolio
+      </button>
+      <button class="btn-accent" onclick="loadModuleMenu()">
+        <i class="fas fa-arrow-left"></i> Kembali
+      </button>
+    </div>
+    
+    <iframe id="portfolioPreview" style="display:none;"></iframe>
+  `;
+}
+
+function addPortfolioCode(code){
+  document.getElementById('portfolioCode').value += code + '\n';
+  updateScore(5);
+}
+
+function runPortfolio(){
+  const code=document.getElementById('portfolioCode').value;
+  const preview = document.getElementById('portfolioPreview');
+  preview.srcdoc = code;
+  preview.style.display = 'block';
+  updateScore(10);
+}
+
+// ===== Animasi Koin =====
+function spawnCoin(){
+  const area = document.getElementById('labArea');
+  const coin=document.createElement('div');
+  coin.className='coin';
+  coin.style.left=Math.random()*80 + '%';
+  coin.style.top=Math.random()*50 + 'px';
+  area.appendChild(coin);
+  setTimeout(()=>coin.remove(),1000);
+}
+</script>
+
+</body>
+</html>

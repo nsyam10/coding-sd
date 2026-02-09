@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Level 12: Cari Bentuk</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#6e8efb; --bg2:#a777e3;
+    --ink:#1f2a44; --card:#ffffffef;
+    --accent:#ff6b6b; --amber:#ffd166; --ok:#10b981; --blue:#118ab2;
+    --r:20px; --tap:56px; --shadow:0 16px 36px rgba(0,0,0,.16); --soft:0 10px 24px rgba(0,0,0,.12);
+    --gap:clamp(10px, 2.6vw, 14px);
+  }
+  *{box-sizing:border-box} html,body{height:100%; overflow-x:hidden}
+  body{
+    margin:0; min-height:100svh; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; padding:14px;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    background-size:200% 200%; animation:bg 18s ease infinite;
+    font-family:'Poppins', system-ui, -apple-system, Segoe UI, sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    padding-left:max(14px, env(safe-area-inset-left));
+    padding-right:max(14px, env(safe-area-inset-right));
+    padding-bottom:max(14px, env(safe-area-inset-bottom));
+  }
+  @keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+  @media (prefers-reduced-motion:reduce){ body{animation:none}}
+  body::before{
+    content:""; position:absolute; inset:0; z-index:-1; opacity:.14;
+    background-image:radial-gradient(var(--amber) 2px,transparent 2px), radial-gradient(var(--accent) 2px,transparent 2px);
+    background-size:40px 40px; background-position:0 0, 20px 20px;
+  }
+
+  .topbar{
+    width:100%; max-width:760px; margin:0 auto 14px;
+    display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center;
+    background:var(--card); border-radius:var(--r); padding:10px 12px; box-shadow:var(--shadow);
+  }
+  .brand{ text-align:center; line-height:1.05 }
+  .brand h1{ margin:0; color:#2b2d42; font-weight:800; font-size:clamp(1.1rem,5.6vw,1.6rem) }
+  .brand small{ color:#6c7aa7; font-weight:600; font-size:clamp(.75rem,2.8vw,.9rem) }
+
+  .btn{
+    border:none; border-radius:999px; color:#fff; font-weight:800; letter-spacing:.2px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    min-height:var(--tap); padding:12px 18px; box-shadow:var(--soft);
+    transition:transform .16s, box-shadow .16s, filter .16s; text-shadow:0 1px 0 rgba(0,0,0,.2);
+    font-size:clamp(.95rem,3.2vw,1rem);
+  }
+  .btn:hover{ transform:translateY(-2px)} .btn:active{ transform:translateY(1px)}
+  .btn-back{ background:linear-gradient(145deg,#ff9e00,#ff6b6b,#ff2d8d)}
+  .btn-reset{ background:linear-gradient(145deg,#06d6a0,#00b894,#0ea5e9)}
+  .btn-next{ background:linear-gradient(145deg,#22c55e,#16a34a,#0ea5e9); opacity:.5; pointer-events:none }
+  .btn-next.active{ opacity:1; pointer-events:auto }
+
+  .sound-fab{ --size:48px; width:var(--size); height:var(--size); border:0; border-radius:50%; cursor:pointer;
+    display:grid; place-items:center; color:#fff; position:relative; isolation:isolate; box-shadow:0 12px 24px rgba(0,0,0,.18);
+    transition:transform .16s, background .2s ease; }
+  .sound-fab svg{ width:20px; height:20px; z-index:2 }
+  .sound-fab.is-on{ background:linear-gradient(135deg,#00eaff,#0072ff)} .sound-fab.is-off{ background:linear-gradient(135deg,#d6e0f0,#a8b4c9)}
+  .sound-fab:active{ transform:translateY(1px)}
+  .ring,.ring2{ position:absolute; inset:0; border-radius:50%; border:2px solid #fff; opacity:.85; transform:scale(.6); animation:ping 1.4s ease-out infinite }
+  .ring2{ animation-delay:.35s; opacity:.55 } .sound-fab.is-off .ring,.sound-fab.is-off .ring2{ display:none }
+  @keyframes ping{ to{ transform:scale(1.55); opacity:0 } }
+
+  .container{ width:100%; max-width:760px; margin:0 auto; background:var(--card); border-radius:var(--r); padding:16px 14px 18px; box-shadow:var(--shadow) }
+  .title{ color:#fff; background:linear-gradient(135deg,#ff6b6b,#ffd166); padding:10px 14px; border-radius:16px; display:inline-block; font-weight:800; font-size:clamp(1.05rem,5.2vw,1.4rem); margin-bottom:10px }
+
+  /* FIX: bubble petunjuk tidak menabrak ikon 💡 */
+  .instructions{
+    position:relative; display:flex; align-items:center;
+    background:#fff6da; border:3px dashed var(--amber); border-radius:16px;
+    padding:12px 14px 12px 44px;  /* padding kiri untuk ikon */
+    min-height:48px; margin:10px 0 16px; font-weight:800; color:#333;
+  }
+  .instructions::before{ content:"💡"; position:absolute; left:12px; top:50%; transform:translateY(-50%); }
+
+  .progress-wrap{ margin:12px 0 14px }
+  .progress-top{ display:flex; justify-content:space-between; align-items:center; font-weight:800; margin-bottom:8px }
+  .score-badge{ display:inline-block; padding:6px 12px; border-radius:999px; font-weight:800; color:#223; background:linear-gradient(135deg,#fdcb6e,#ffeaa7) }
+  .rail{ height:22px; background:#eef2ff; border-radius:999px; overflow:hidden; position:relative }
+  .fill{ height:100%; width:0%; background:linear-gradient(90deg,#00f5a0,#00d692); transition:width .45s ease }
+  .pct{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:800; color:#223; font-size:.95rem }
+
+  /* GRID: SELALU RAPI, tidak melebar */
+  .game-area{
+    display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:var(--gap);
+    width:100%; max-width:520px; margin:16px auto 10px;
+  }
+  .shape{
+    aspect-ratio:1/1; width:100%;
+    border-radius:18px; border:clamp(3px,1vw,5px) solid #fff;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    background:#fff; box-shadow:0 10px 18px rgba(0,0,0,.15);
+    font-size:clamp(2rem, 10vw, 3rem); line-height:1;
+    transition:transform .16s ease, box-shadow .16s ease;
+    outline:3px solid transparent; outline-offset:3px; user-select:none;
+  }
+  .shape:hover{ transform:translateY(-3px) scale(1.03); box-shadow:0 14px 24px rgba(0,0,0,.22) }
+  .shape:active{ transform:translateY(1px) scale(.98) }
+  .shape:focus-visible{ outline:3px solid #222 }
+
+  .feedback{ min-height:40px; text-align:center; font-weight:800; border-radius:12px; padding:10px; margin-top:8px }
+  .success{ color:var(--ok); background:rgba(16,185,129,.12); border:2px solid var(--ok); animation:pop .35s }
+  .wrong{ color:var(--accent); background:rgba(255,77,109,.12); border:2px solid var(--accent); animation:shake .35s }
+  @keyframes pop{0%{transform:scale(.75);opacity:.3}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-10px)}}
+
+  .nav{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:12px }
+
+  .confetti{position:fixed;width:14px;height:14px;top:-20px;z-index:9999;opacity:.9;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:0}}
+  @media(max-width:480px){ .shape{ font-size:clamp(1.8rem, 12vw, 2.6rem) } }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <button class="btn btn-back" id="btnBack" type="button">⬅️ Back</button>
+    <div class="brand">
+      <h1>Level 12: Cari Bentuk</h1>
+      <small>Ikuti petunjuk & klik bentuk yang tepat</small>
+    </div>
+    <button id="soundBtn" class="sound-fab is-on" aria-label="Suara On/Off" aria-pressed="false" title="Suara">
+      <span class="ring" aria-hidden="true"></span><span class="ring2" aria-hidden="true"></span>
+      <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M17.5 7a7 7 0 0 1 0 10"/>
+      </svg>
+      <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+        <path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 8l5 5m0-5l-5 5"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="container">
+    <div class="title">Petualangan Bentuk</div>
+
+    <div id="instruction" class="instructions">Klik bentuk yang diminta!</div>
+
+    <div class="progress-wrap" aria-live="polite">
+      <div class="progress-top">
+        <span id="progressText">Soal 1 dari 10</span>
+        <span class="score-badge" id="scoreDisplay">Skor: 0/10</span>
+      </div>
+      <div class="rail">
+        <div id="progressFill" class="fill"></div>
+        <div id="progressPct" class="pct">0%</div>
+      </div>
+    </div>
+
+    <div id="gameArea" class="game-area" role="group" aria-label="Pilihan bentuk"></div>
+
+    <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+
+    <div class="nav">
+      <button class="btn btn-reset" id="btnRestart" type="button">🔄 Restart Level</button>
+      <button class="btn btn-next" id="nextBtn" type="button" title="Jawab semua benar untuk membuka Level 13">Next Level ➡️</button>
+    </div>
+  </div>
+
+<script>
+/* ===== Data ===== */
+const SHAPES = { square:"🟩", circle:"🔵", triangle:"🔺", star:"⭐", heart:"❤️", moon:"🌙", diamond:"💎", flower:"🌸" };
+const TITLES = { square:"Kotak", circle:"Lingkaran", triangle:"Segitiga", star:"Bintang", heart:"Hati", moon:"Bulan", diamond:"Berlian", flower:"Bunga" };
+
+/* ===== State ===== */
+let q=0, TOTAL=10, score=0, target="", locked=false;
+
+/* ===== Sound ===== */
+class Sound{
+  constructor(){ this.enabled=(localStorage.getItem('soundEnabled')??'1')==='1'; this.ctx=null }
+  _init(){ if(!this.ctx){ this.ctx=new (window.AudioContext||window.webkitAudioContext)() } if(this.ctx?.state==='suspended'){ this.ctx.resume() } }
+  toggle(){ this.enabled=!this.enabled; localStorage.setItem('soundEnabled', this.enabled?'1':'0'); return this.enabled }
+  tone({f=600,d=.12,v=.16,type='sine'}={}){ if(!this.enabled) return; this._init(); const t=this.ctx.currentTime;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t+d) }
+  click(){ this.tone({f:520,d:.05,v:.12,type:'square'}) }
+  correct(){ this.tone({f:560,d:.08,v:.18,type:'triangle'}); setTimeout(()=>this.tone({f:760,d:.08,v:.18,type:'triangle'}),110); setTimeout(()=>this.tone({f:980,d:.1,v:.18,type:'triangle'}),220) }
+  wrong(){ this.tone({f:240,d:.12,v:.2,type:'square'}); setTimeout(()=>this.tone({f:180,d:.14,v:.18,type:'square'}),140) }
+  win(){ this.tone({f:700,d:.08,v:.16}); setTimeout(()=>this.tone({f:880,d:.1,v:.16}),100); setTimeout(()=>this.tone({f:1040,d:.12,v:.16}),210) }
+}
+const sound=new Sound();
+const sBtn=document.getElementById('soundBtn'), sOn=document.getElementById('soundIconOn'), sOff=document.getElementById('soundIconOff');
+function syncSoundUI(){ const on=sound.enabled; sBtn.classList.toggle('is-on',on); sBtn.classList.toggle('is-off',!on); sOn.style.display=on?'':'none'; sOff.style.display=on?'none':''; sBtn.setAttribute('aria-pressed', on?'false':'true') }
+sBtn.addEventListener('click',()=>{ const st=sound.toggle(); syncSoundUI(); if(st){ try{ sound._init(); sound.click(); }catch{} } navigator.vibrate?.(12) });
+['pointerdown','touchstart','keydown'].forEach(e=>document.addEventListener(e,()=>{ try{ sound._init() }catch{} },{once:true}));
+syncSoundUI();
+
+/* ===== Elements ===== */
+const game=document.getElementById('gameArea');
+const instruction=document.getElementById('instruction');
+const progressText=document.getElementById('progressText');
+const progressFill=document.getElementById('progressFill');
+const progressPct=document.getElementById('progressPct');
+const scoreDisplay=document.getElementById('scoreDisplay');
+const feedback=document.getElementById('feedback');
+const nextBtn=document.getElementById('nextBtn');
+const btnRestart=document.getElementById('btnRestart');
+const btnBack=document.getElementById('btnBack');
+
+/* ===== Helpers ===== */
+const keys=Object.keys(SHAPES);
+const ri=n=>Math.floor(Math.random()*n);
+function setFB(t,c){ feedback.textContent=t; feedback.className='feedback'+(c?' '+c:'') }
+function updScore(){ scoreDisplay.textContent=`Skor: ${score}/${TOTAL}` }
+function updProgress(){ const p=Math.round((q/TOTAL)*100); progressFill.style.width=p+'%'; progressPct.textContent=p+'%'; progressText.textContent=`Soal ${Math.min(q+1,TOTAL)} dari ${TOTAL}` }
+
+/* ===== Render ===== */
+function render(){
+  locked=false; game.innerHTML=''; setFB('','');
+  target=keys[ri(keys.length)];
+  instruction.textContent=`Klik bentuk: ${SHAPES[target]} ${TITLES[target]}`;
+
+  const pos=ri(6);
+  for(let i=0;i<6;i++){
+    const b=document.createElement('button');
+    b.type='button'; b.className='shape';
+    const k=(i===pos)?target:(()=>{let t; do{t=keys[ri(keys.length)]}while(t===target); return t;})();
+    b.textContent=SHAPES[k]; b.setAttribute('aria-label',TITLES[k]);
+    b.addEventListener('pointerdown',()=>sound.click());
+    b.addEventListener('click',()=>choose(k===target,b));
+    game.appendChild(b);
+  }
+
+  updProgress(); updScore();
+}
+
+/* ===== Logic ===== */
+function choose(ok, el){
+  if(locked) return; locked=true;
+  if(ok){ score++; setFB('✅ Benar!','success'); navigator.vibrate?.(10); sound.correct(); }
+  else { setFB('❌ Salah. Coba lagi!','wrong'); navigator.vibrate?.(30); sound.wrong(); el.style.animation='shake .5s'; setTimeout(()=>el.style.animation='',500); }
+  updScore(); q++;
+
+  if(q>=TOTAL){ finish(); } else { updProgress(); setTimeout(render,900); }
+}
+
+function finish(){
+  updProgress();
+  const perfect = score===TOTAL;
+  const msg = perfect ? '💯 Sempurna!' : (score>=Math.ceil(TOTAL*0.7) ? '🎉 Keren!' : '👍 Bagus!');
+  setFB(perfect ? `${msg} Ketuk "Level 13" untuk lanjut.` : `${msg} Untuk membuka Level 13, jawab semua soal benar. Ketuk "Restart Level" ya!`, 'success');
+
+  if(perfect){
+    confetti(100); sound.win();
+    nextBtn.classList.add('active'); nextBtn.title='Lanjut ke Level 13';
+    nextBtn.addEventListener('click',()=>{ window.location.href='level13.html'; }, {once:true});
+    nextBtn.focus();
+  }else{
+    nextBtn.classList.remove('active');  // tetap terkunci jika tidak sempurna
+  }
+}
+
+/* ===== Confetti ===== */
+function confetti(n=80){
+  const cols=['#ff6b6b','#ffd166','#06d6a0','#118ab2','#ff9f43','#6e8efb','#a777e3'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div'); c.className='confetti';
+    c.style.backgroundColor=cols[ri(cols.length)];
+    c.style.left=(Math.random()*100)+'vw';
+    c.style.animationDuration=(Math.random()*3+2)+'s';
+    document.body.appendChild(c); setTimeout(()=>c.remove(),5000);
+  }
+}
+
+/* ===== Nav ===== */
+btnRestart.addEventListener('click',()=>{
+  const ok=confirm('Mulai ulang Level 12 dari awal?'); if(!ok) return;
+  q=0; score=0; nextBtn.classList.remove('active'); setFB('',''); render();
+});
+btnBack.addEventListener('click',()=>{ window.location.href='course.html' });
+
+/* start */
+render();
+</script>
+</body>
+</html>

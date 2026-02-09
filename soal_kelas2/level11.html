@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 11 — Bentuk & Panah</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+  :root {
+    --brand1:#7c3aed;
+    --brand2:#22d3ee;
+    --bg1:#0f172a;
+    --bg2:#111827;
+    --ink:#f9fafb;
+    --accent:#38bdf8;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:"Comic Sans MS",Arial;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--ink);display:flex;justify-content:center;align-items:center;
+    min-height:100vh;padding:20px;
+  }
+  .container{
+    background:rgba(255,255,255,0.05);
+    border:2px solid rgba(255,255,255,0.1);
+    border-radius:20px;padding:25px;text-align:center;
+    box-shadow:0 0 25px rgba(0,0,0,0.3);
+    max-width:800px;width:100%;
+  }
+  h1{color:var(--accent);text-shadow:0 0 10px rgba(56,189,248,0.6);}
+  .grid{display:grid;grid-template-columns:repeat(5,60px);gap:8px;justify-content:center;margin:15px auto;}
+  .cell{width:60px;height:60px;background:#1e293b;border:2px solid #334155;border-radius:10px;font-size:2rem;display:flex;justify-content:center;align-items:center;}
+  .soal{font-weight:bold;color:var(--accent);margin-top:10px;}
+  input{margin-top:12px;padding:10px;border-radius:10px;border:2px solid var(--brand2);text-align:center;font-size:1rem;width:180px;background:#0f172a;color:var(--ink);}
+  input.correct{border-color:#22c55e;box-shadow:0 0 10px #22c55e;}
+  input.wrong{border-color:#ef4444;box-shadow:0 0 10px #ef4444;}
+  .pulse-correct{animation:pulseGreen 1s ease-in-out 2;}
+  @keyframes pulseGreen{
+    0%{box-shadow:0 0 0px #22c55e;transform:scale(1);}
+    50%{box-shadow:0 0 25px #22c55e;transform:scale(1.05);}
+    100%{box-shadow:0 0 0px #22c55e;transform:scale(1);}
+  }
+  .notif{margin-top:15px;font-weight:bold;}
+  .success{color:#22c55e;}
+  .error{color:#ef4444;}
+  .btns{margin-top:20px;display:flex;justify-content:center;gap:10px;}
+  button{padding:10px 18px;border:none;border-radius:12px;cursor:pointer;font-weight:bold;transition:0.3s;display:flex;align-items:center;gap:8px;color:white;}
+  .back{background:#ef4444;}
+  .restart{background:#eab308;}
+  .next{background:var(--brand1);}
+  .next:disabled{background:#555;}
+  button:hover{transform:scale(1.05);}
+  .progress-container{width:100%;max-width:500px;height:10px;background:rgba(255,255,255,0.1);border-radius:6px;overflow:hidden;margin:10px auto;}
+  .progress-bar{width:0%;height:100%;background:linear-gradient(90deg,var(--brand2),var(--brand1));transition:width 0.3s ease;}
+  .level-info{display:flex;justify-content:space-between;color:#94a3b8;font-size:0.9rem;max-width:500px;margin:0 auto;}
+  footer{margin-top:25px;color:#94a3b8;font-size:0.85rem;}
+  .correct-anim{animation:spinGlow 1s ease-in-out;}
+  @keyframes spinGlow{
+    0%{transform:scale(1) rotate(0deg);box-shadow:0 0 0px #22c55e;}
+    25%{transform:scale(1.05) rotate(10deg);box-shadow:0 0 20px #22c55e;}
+    50%{transform:scale(1.1) rotate(-10deg);box-shadow:0 0 30px #22c55e;}
+    75%{transform:scale(1.05) rotate(5deg);box-shadow:0 0 20px #22c55e;}
+    100%{transform:scale(1) rotate(0deg);box-shadow:0 0 0px transparent;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Level 11 — Bentuk & Panah</h1>
+  <div class="level-info">
+    <span>Progress</span><span id="score">0/1</span>
+  </div>
+  <div class="progress-container"><div id="progress" class="progress-bar"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="soal" id="soal"></div>
+  <input id="jawab" placeholder="Isi bentuk akhir">
+  <div class="btns">
+    <button class="restart" id="restartBtn"><i class="fas fa-redo"></i> Ulang</button>
+    <button class="next" id="nextBtn" disabled><i class="fas fa-arrow-right"></i> Next</button>
+  </div>
+  <div id="notif" class="notif"></div>
+  <footer>Level ini melatih anak untuk berpikir logis mengikuti arah panah.</footer>
+</div>
+
+<audio id="benarSound" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_7c9de9e11e.mp3"></audio>
+<audio id="salahSound" src="https://cdn.pixabay.com/download/audio/2021/09/23/audio_5b4a64c56a.mp3"></audio>
+
+<script>
+const grid = document.getElementById("grid");
+const bentuk = [
+  ["⭕","🔺","⬣","⬛","⭐"],
+  ["🔵","🟥","⭐","⬛","⬣"],
+  ["⬣","⭐","🔵","⬛","⬣"],
+  ["🟥","🔺","⬣","⭐","⬛"],
+  ["⭐","🔵","⬣","🟥","⬛"]
+];
+
+// tampilkan grid
+for(let i=0;i<5;i++){
+  for(let j=0;j<5;j++){
+    const cell=document.createElement("div");
+    cell.className="cell";
+    cell.textContent=bentuk[i][j];
+    grid.appendChild(cell);
+  }
+}
+
+// soal tetap
+const soal = { start:[0,0], path:["➡️","➡️","⬇️"], ans:bentuk[1][2] };
+document.getElementById("soal").textContent = 
+`Mulai dari baris 1 kolom 1, ikuti panah: ➡️ ➡️ ⬇️`;
+
+// elemen
+const input = document.getElementById("jawab");
+const notif = document.getElementById("notif");
+const nextBtn = document.getElementById("nextBtn");
+const progress = document.getElementById("progress");
+const score = document.getElementById("score");
+const benarSound = document.getElementById("benarSound");
+const salahSound = document.getElementById("salahSound");
+const container = document.querySelector(".container");
+
+function confettiFire(){
+  confetti({particleCount:120,spread:70,origin:{y:0.6}});
+}
+
+// cek jawaban
+input.onchange=()=>{
+  if(input.value.trim()===soal.ans){
+    input.classList.add("correct","pulse-correct");
+    notif.textContent="🎉 Jawaban benar! Bentuk akhirnya ⭐";
+    notif.className="notif success";
+    nextBtn.disabled=false;
+    progress.style.width="100%";
+    score.textContent="1/1";
+    benarSound.play();
+    confettiFire();
+    container.classList.add("correct-anim");
+    setTimeout(()=>container.classList.remove("correct-anim"),1000);
+    setTimeout(()=>input.classList.remove("pulse-correct"),2000);
+  }else{
+    input.classList.add("wrong");
+    notif.textContent="❌ Salah, coba lagi!";
+    notif.className="notif error";
+    nextBtn.disabled=true;
+    progress.style.width="0%";
+    score.textContent="0/1";
+    salahSound.play();
+  }
+}
+
+document.getElementById("restartBtn").onclick=()=>location.reload();
+document.getElementById("nextBtn").onclick=()=>alert("Lanjut ke level 12 🚀");
+</script>
+</body>
+</html>

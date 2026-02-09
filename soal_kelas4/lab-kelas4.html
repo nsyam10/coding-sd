@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Kelas 4 - Functions & Arrays</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7fbff; --text:#1e293b; --primary:#a7f3d0; --card:#ffffff; --shadow:0 10px 20px rgba(0,0,0,.07);
+      --radius-xl:20px; --muted:#d1fae5;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:'Baloo 2', system-ui, sans-serif; background:var(--bg); color:var(--text);}
+    header{position:sticky; top:0; background:var(--primary); color:#fff; padding:14px 16px; box-shadow:var(--shadow);}
+    .brand{display:flex; align-items:center; gap:12px;}
+    .logo{width:42px; height:42px; border-radius:50%; background:#fff; color:var(--primary); display:grid; place-items:center; font-weight:700;}
+    main{max-width:1000px; margin:16px auto; padding:0 16px 80px;}
+    h1,h2,h3,h4{margin:0;}
+    .lab-header{background:linear-gradient(135deg, #a7f3d0 0%, #6ee7b7 100%); border-radius:var(--radius-xl); padding:24px; text-align:center; box-shadow:var(--shadow); margin-bottom:24px;}
+    .lab-header p{opacity:0.9; margin-top:12px;}
+    .experiment-grid{display:grid; grid-template-columns:1fr; gap:20px;}
+    .experiment-card{background:var(--card); border-radius:16px; padding:20px; border-left:6px solid var(--primary); box-shadow:0 4px 12px rgba(0,0,0,.05);}
+    .exp-header{display:flex; align-items:flex-start; gap:12px; margin-bottom:12px;}
+    .exp-emoji{font-size:2rem;}
+    .exp-level{background:var(--muted); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.7rem; font-weight:600;}
+    .exp-features{list-style:none; padding:0; margin:12px 0;}
+    .exp-features li{padding:4px 0;}
+    .exp-actions{display:flex; gap:8px; align-items:center; margin-top:12px;}
+    .lab-btn{padding:10px 16px; border:none; border-radius:10px; cursor:pointer; font-weight:600; transition:all 0.3s ease;}
+    .lab-btn.primary{background:var(--primary); color:#fff;}
+    .lab-btn.secondary{background:var(--muted); color:var(--text);}
+    .lab-btn:hover{opacity:0.9; transform:translateY(-1px);}
+    a{text-decoration:none; color:inherit;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">🧪</div>
+      <h1>Lab Kelas 4</h1>
+    </div>
+  </header>
+
+  <main>
+    <div class="lab-header">
+      <h1>🧩 Functions & Arrays</h1>
+      <p>Eksperimen dengan fungsi custom, array/list, dan membuat animasi sederhana yang keren.</p>
+    </div>
+
+    <div class="experiment-grid">
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">🔧</span>
+          <div class="exp-info">
+            <h4>Function Builder</h4>
+            <span class="exp-level">MENENGAH</span>
+          </div>
+        </div>
+        <p>Buat fungsi sendiri untuk mengotomatisasi tugas dan menyederhanakan kode.</p>
+        <ul class="exp-features">
+          <li>Membuat fungsi custom</li>
+          <li>Parameter dan return value</li>
+          <li>Gunakan fungsi di proyek mini</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Function Builder')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Function Builder')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">📊</span>
+          <div class="exp-info">
+            <h4>Array Explorer</h4>
+            <span class="exp-level">MENENGAH</span>
+          </div>
+        </div>
+        <p>Jelajahi struktur data array/list untuk menyimpan dan mengelola banyak informasi.</p>
+        <ul class="exp-features">
+          <li>Membuat array/list</li>
+          <li>Manipulasi data array</li>
+          <li>Visualisasi data sederhana</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Array Explorer')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Array Explorer')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">🎨</span>
+          <div class="exp-info">
+            <h4>Animation Studio</h4>
+            <span class="exp-level">MENENGAH</span>
+          </div>
+        </div>
+        <p>Membuat animasi sederhana menggunakan kode untuk meningkatkan interaksi visual.</p>
+        <ul class="exp-features">
+          <li>Gerakkan objek dengan kode</li>
+          <li>Animasi sprite dan bentuk</li>
+          <li>Kontrol interaksi pengguna</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Animation Studio')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Animation Studio')">Info</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:24px;">
+      <a href="../laboratory.html" class="lab-btn secondary">⬅ Kembali ke Laboratory</a>
+    </div>
+  </main>
+</body>
+</html>

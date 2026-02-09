@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas 4 - Level 23 (Koordinat Interaktif)</title>
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <style>
+    body { font-family:'Comic Sans MS', cursive; background:linear-gradient(135deg,#ffdde1,#ee9ca7); margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .container { background:#fff; border-radius:20px; padding:20px; box-shadow:0 6px 15px rgba(0,0,0,0.3); max-width:800px; width:100%; text-align:center; }
+    h2 { color:#d62828; margin-bottom:10px; }
+    p { font-size:18px; }
+    #plot { width:100%; height:500px; }
+    .btn { padding:10px 20px; margin:10px; border:none; border-radius:10px; font-size:16px; cursor:pointer; }
+    .btn-green { background:#06d6a0; color:#fff; }
+    .btn-yellow { background:#ffd166; color:#333; }
+    #notif { font-size:18px; font-weight:bold; margin-top:10px; }
+    footer { background:#333; color:#fff; text-align:center; padding:10px; margin-top:20px; border-radius:0 0 20px 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kelas 4 - Level 23</h2>
+    <p><b>Petunjuk:</b> Klik titik koordinat berikut di grafik!</p>
+    <p>A=(4,5), B=(4,4), C=(3,2), D=(2,1), E=(1,3), F=(2,3), G=(3,5)</p>
+    <div id="plot"></div>
+    <button class="btn btn-green" onclick="connect()">Hubungkan Garis</button>
+    <button class="btn btn-yellow" onclick="restart()">Ulangi</button>
+    <div id="notif"></div>
+  </div>
+  <footer>Level 23 - Koordinat Interaktif</footer>
+
+  <script>
+    // Titik koordinat benar
+    const correctPoints = [[4,5],[4,4],[3,2],[2,1],[1,3],[2,3],[3,5]];
+    let selectedPoints = [];
+
+    function drawGrid(){
+      let layout={
+        xaxis:{range:[0,6],dtick:1,zeroline:false,title:"X"},
+        yaxis:{range:[0,6],dtick:1,zeroline:false,title:"Y"},
+        margin:{t:20},
+        plot_bgcolor:"#f9f9f9",
+        paper_bgcolor:"#fff",
+        clickmode:"event+select"
+      };
+      Plotly.newPlot("plot",[],layout);
+
+      let plot=document.getElementById("plot");
+      plot.on("plotly_click",function(data){
+        let x=Math.round(data.points[0].x);
+        let y=Math.round(data.points[0].y);
+        addPoint(x,y);
+      });
+    }
+
+    function addPoint(x,y){
+      selectedPoints.push([x,y]);
+
+      Plotly.addTraces("plot",{
+        x:[x],y:[y],
+        mode:"markers+text",
+        type:"scatter",
+        text:["("+x+","+y+")"],
+        textposition:"top center",
+        marker:{size:12,color:"#ef476f"}
+      });
+
+      // Cek apakah sesuai koordinat benar
+      let found=correctPoints.some(p=>p[0]===x && p[1]===y);
+      let notif=document.getElementById("notif");
+      if(found){
+        notif.textContent="✅ Benar! Titik ("+x+","+y+") sesuai.";
+        notif.style.color="#155724";
+      }else{
+        notif.textContent="❌ Salah! Titik ("+x+","+y+") tidak ada di soal.";
+        notif.style.color="#721c24";
+      }
+    }
+
+    function connect(){
+      if(selectedPoints.length<correctPoints.length){
+        document.getElementById("notif").textContent="⚠️ Lengkapi semua titik dulu!";
+        document.getElementById("notif").style.color="#e67e22";
+        return;
+      }
+      // Susun sesuai urutan benar
+      let x=[4,4,3,2,1,2,3,4];
+      let y=[5,4,2,1,3,3,5,5];
+      Plotly.addTraces("plot",{
+        x:x,y:y,
+        mode:"lines",
+        type:"scatter",
+        line:{color:"#118ab2",width:3}
+      });
+      document.getElementById("notif").textContent="🎉 Semua titik berhasil dihubungkan!";
+      document.getElementById("notif").style.color="#155724";
+    }
+
+    function restart(){
+      selectedPoints=[];
+      document.getElementById("notif").textContent="";
+      drawGrid();
+    }
+
+    drawGrid();
+  </script>
+</body>
+</html>

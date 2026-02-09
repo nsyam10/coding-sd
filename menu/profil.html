@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profil Gamer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --text: #1e293b;
+      --primary: #25c2a0;
+      --secondary: #ffcc00;
+      --accent: #ff6b6b;
+      --purple: #7c4dff;   
+      --blue: #4dabf7;
+      --card: #ffffff;
+      --muted: #e6f2ff;
+      --shadow: 0 10px 20px rgba(0,0,0,.07);
+      --radius: 20px;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg, var(--bg), #eaf6ff 40%, #e7fff6);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ====== LAYOUT GRID ====== */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 768px) {
+      .profile-layout {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    /* ====== SIDEBAR ====== */
+    .profile-sidebar {
+      background: linear-gradient(90deg, var(--primary), var(--blue));
+      color: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      height: fit-content;
+    }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 16px;
+      border: 3px solid var(--card);
+      box-shadow: 0 0 0 2px var(--accent);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .profile-avatar:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 2px var(--accent), 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .profile-title {
+      color: var(--text-light);
+      font-size: 14px;
+      font-weight: 400;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-item {
+      background: var(--card);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .stat-item:hover {
+      background: var(--border);
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .nav-link i {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* ====== CONTENT ====== */
+    .profile-content {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+    }
+
+    .section-header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .form {
+        grid-template-columns: 1fr 1fr;
+      }
+      
+      .form-group-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .form-input, .form-textarea, .form-select {
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      transition: var(--transition);
+      background-color: var(--bg);
+    }
+
+    .form-input:focus, 
+    .form-textarea:focus, 
+    .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 194, 160, 0.2);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, var(--primary), var(--blue));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn-secondary {
+      background: var(--muted);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-back {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-back:hover {
+      background: var(--accent-light);
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: linear-gradient(45deg, var(--primary), var(--blue));
+      color: white;
+      padding: 16px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 767px) {
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      
+      .profile-stats {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-actions {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">
+        <i class="fas fa-user-circle"></i>
+        Profil Gamer
+      </h1>
+      <button class="btn btn-back" onclick="window.location.href='../menu/game.html'">
+        <i class="fas fa-arrow-left"></i>
+        Kembali ke Menu
+      </button>
+    </div>
+
+    <div class="profile-layout">
+      <!-- Sidebar -->
+      <div class="profile-sidebar">
+        <div class="profile-header">
+          <div class="profile-avatar" onclick="changeAvatar()">
+            <span id="avatarIcon">🎮</span>
+          </div>
+          <div class="profile-name" id="displayName">Player_001</div>
+          <div class="profile-title">Gamer Keren</div>
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div class="profile-content">
+        <div class="section-header">
+          <h2 class="section-title">
+            <i class="fas fa-user-edit"></i>
+            Edit Profil
+          </h2>
+        </div>
+
+        <form id="profileForm" class="form">
+          <div class="form-group">
+            <label for="username" class="form-label">Nama Pengguna</label>
+            <input type="text" id="username" class="form-input" value="Player_001">
+          </div>
+          
+          <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" id="email" class="form-input" value="player001@gmail.com">
+          </div>
+          
+          <div class="form-group form-group-full">
+            <label for="bio" class="form-label">Tentang Saya</label>
+            <textarea id="bio" class="form-textarea">Aku suka tantangan dan selalu berusaha meningkatkan skill bermain game!</textarea>
+          </div>
+          
+          <div class="form-group form-group-full">
+            <label for="favoriteGame" class="form-label">Game Favorit</label>
+            <select id="favoriteGame" class="form-select">
+              <option value="snake">Snake Game</option>
+              <option value="flappy">Flappy Bird</option>
+              <option value="brick">Brick Breaker</option>
+              <option value="memory">Memory Game</option>
+              <option value="puzzle">Puzzle</option>
+              <option value="builder">Game Builder</option>
+              <option value="debug">Debug Game</option>
+              <option value="math">Matematika</option>
+              <option value="tictactoe">Tic Tac Toe</option>
+              <option value="race">Turbo Race</option>
+              <option value="word">Word Search</option>
+              <option value="zombie">Zombie Shooter</option>
+            </select>
+          </div>
+          
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save"></i>
+              Simpan Perubahan
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="resetProfile()">
+              <i class="fas fa-redo"></i>
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Profil berhasil disimpan!</span>
+  </div>
+
+  <script>
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      
+      toastMessage.textContent = message;
+      toast.classList.add('show');
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    function changeAvatar() {
+      const avatarIcon = document.getElementById('avatarIcon');
+      const avatars = ['🎮','🕹️','👾','🤖','🚀','🧩','🐻','🦁','👻','🧸'];
+      const current = avatars.indexOf(avatarIcon.textContent);
+      const next = (current + 1) % avatars.length;
+      avatarIcon.textContent = avatars[next];
+      localStorage.setItem("avatarIcon", avatarIcon.textContent);
+      showToast("Avatar diperbarui!");
+    }
+
+    // Load profil + statistik
+    window.addEventListener("DOMContentLoaded", () => {
+      // profil
+      if(localStorage.getItem("username")) {
+        document.getElementById("username").value = localStorage.getItem("username");
+        document.getElementById("displayName").textContent = localStorage.getItem("username");
+      }
+      if(localStorage.getItem("email")) document.getElementById("email").value = localStorage.getItem("email");
+      if(localStorage.getItem("bio")) document.getElementById("bio").value = localStorage.getItem("bio");
+      if(localStorage.getItem("favoriteGame")) document.getElementById("favoriteGame").value = localStorage.getItem("favoriteGame");
+      if(localStorage.getItem("avatarIcon")) document.getElementById("avatarIcon").textContent = localStorage.getItem("avatarIcon");
+
+      // statistik sinkron dari game.html
+      const stats = JSON.parse(localStorage.getItem('gameStats')) || {
+        totalGames: 0,
+        totalScore: 0,
+        totalTime: 0,
+        highScore: 0
+      };
+      document.getElementById('totalGames').textContent = stats.totalGames;
+      document.getElementById('totalScore').textContent = stats.totalScore;
+      document.getElementById('hoursPlayed').textContent = Math.floor(stats.totalTime/60);
+      document.getElementById('achievements').textContent = stats.achievements ? stats.achievements.length : 0;
+    });
+
+    // Simpan profil
+    document.getElementById('profileForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      localStorage.setItem("username", document.getElementById("username").value);
+      localStorage.setItem("email", document.getElementById("email").value);
+      localStorage.setItem("bio", document.getElementById("bio").value);
+      localStorage.setItem("favoriteGame", document.getElementById("favoriteGame").value);
+      document.getElementById("displayName").textContent = document.getElementById("username").value;
+      showToast("Profil berhasil disimpan!");
+    });
+
+    function resetProfile() {
+      if(confirm("Yakin ingin mengatur ulang profil? Semua data akan dihapus.")) {
+        localStorage.clear();
+        showToast("Profil diatur ulang. Halaman akan dimuat ulang.");
+        setTimeout(() => {
+          location.reload();
+        }, 1500);
+      }
+    }
+  </script>
+</body>
+</html>

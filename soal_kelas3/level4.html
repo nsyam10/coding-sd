@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 4 - Logika & Perulangan</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0288d1;
+      --primary-light: #b3e5fc;
+      --secondary: #fbc02d;
+      --success: #43a047;
+      --danger: #e53935;
+      --light: #e1f5fe;
+      --dark: #01579b;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--primary-light), #81d4fa);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 25px 0;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><circle cx="50" cy="50" r="40" stroke="white" stroke-width="10" fill="none" /><path d="M20,20 L80,80 M80,20 L20,80" stroke="white" stroke-width="8" /></svg>');
+      opacity: 0.1;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      position: relative;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    header p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    main {
+      flex: 1;
+      padding: 30px 0;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+    
+    ol {
+      list-style: none;
+      counter-reset: quiz-counter;
+    }
+    
+    ol li {
+      background: var(--light);
+      margin: 15px 0;
+      padding: 20px;
+      border-radius: 12px;
+      border-left: 5px solid var(--primary);
+      transition: transform 0.3s, box-shadow 0.3s;
+      counter-increment: quiz-counter;
+      position: relative;
+    }
+    
+    ol li:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    ol li::before {
+      content: counter(quiz-counter);
+      background: var(--primary);
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      left: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 15px;
+      margin-top: 8px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 136, 209, 0.2);
+    }
+    
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .back {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .restart {
+      background: var(--secondary);
+      color: #333;
+    }
+    
+    .next {
+      background: var(--success);
+      color: white;
+    }
+    
+    #submit-btn {
+      background: var(--primary);
+      color: white;
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 20px auto;
+      display: block;
+      width: 100%;
+      max-width: 300px;
+    }
+    
+    #result {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+    }
+    
+    .decoration {
+      position: fixed;
+      z-index: -1;
+      opacity: 0.15;
+    }
+    
+    .decoration.circle {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: var(--primary);
+      top: 10%;
+      left: 5%;
+    }
+    
+    .decoration.square {
+      width: 150px;
+      height: 150px;
+      background: var(--secondary);
+      bottom: 15%;
+      right: 5%;
+      transform: rotate(45deg);
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    @media (max-width: 768px) {
+      .btn-container {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      button {
+        width: 100%;
+      }
+      
+      .decoration {
+        display: none;
+      }
+    }
+    
+    /* Animasi */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .card {
+      animation: fadeIn 0.5s ease;
+    }
+    
+    ol li {
+      animation: fadeIn 0.5s ease;
+      animation-fill-mode: both;
+    }
+    
+    ol li:nth-child(1) { animation-delay: 0.1s; }
+    ol li:nth-child(2) { animation-delay: 0.2s; }
+    ol li:nth-child(3) { animation-delay: 0.3s; }
+    ol li:nth-child(4) { animation-delay: 0.4s; }
+    ol li:nth-child(5) { animation-delay: 0.5s; }
+    ol li:nth-child(6) { animation-delay: 0.6s; }
+    ol li:nth-child(7) { animation-delay: 0.7s; }
+    ol li:nth-child(8) { animation-delay: 0.8s; }
+    ol li:nth-child(9) { animation-delay: 0.9s; }
+    ol li:nth-child(10) { animation-delay: 1.0s; }
+  </style>
+</head>
+<body>
+  <div class="decoration circle"></div>
+  <div class="decoration square"></div>
+  
+  <header>
+    <div class="container">
+      <h1><i class="fas fa-brain"></i> Level 4 - Logika & Perulangan</h1>
+      <p>Belajar logika "Jika…" dan "Ulangi" dengan contoh sehari-hari 🧠</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <div class="card">
+      <form id="quizForm">
+        <ol>
+          <li>Jika hujan, kita harus membawa _____? 
+            <input type="text" name="q1" placeholder="Masukkan jawaban...">
+          </li>
+          <li>Kalau tidak hujan, kita bisa membawa _____? 
+            <input type="text" name="q2" placeholder="Masukkan jawaban...">
+          </li>
+          <li>"Kalau lapar → makan" adalah contoh logika apa? 
+            <input type="text" name="q3" placeholder="Masukkan jawaban...">
+          </li>
+          <li>"Kalau tidak lapar → minum" adalah contoh logika apa? 
+            <input type="text" name="q4" placeholder="Masukkan jawaban...">
+          </li>
+          <li>Jika perintah "ulang 3 kali: tepuk tangan", maka berapa kali tepuk tangan? 
+            <input type="number" name="q5" placeholder="Masukkan angka...">
+          </li>
+          <li>Contoh kegiatan yang diulang setiap pagi adalah _____? 
+            <input type="text" name="q6" placeholder="Masukkan jawaban...">
+          </li>
+          <li>"Menggosok gigi 2 kali sehari" adalah contoh _____? 
+            <input type="text" name="q7" placeholder="Masukkan jawaban...">
+          </li>
+          <li>Kalau lampu merah → berhenti, lampu hijau → _____? 
+            <input type="text" name="q8" placeholder="Masukkan jawaban...">
+          </li>
+          <li>"Kalau dapat angka 6, lempar dadu lagi" adalah contoh logika? 
+            <input type="text" name="q9" placeholder="Masukkan jawaban...">
+          </li>
+          <li>Perintah komputer "ulang 5 kali: tulis Halo" akan menulis kata Halo berapa kali? 
+            <input type="number" name="q10" placeholder="Masukkan angka...">
+          </li>
+        </ol>
+        <button type="button" id="submit-btn" onclick="checkAnswers()">
+          <i class="fas fa-check-circle"></i> Cek Jawaban
+        </button>
+      </form>
+      <p id="result"></p>
+    </div>
+
+    <div class="btn-container">
+      <button class="back" onclick="window.location.href='course.html'">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button class="restart" onclick="window.location.reload()">
+        <i class="fas fa-redo"></i> Restart
+      </button>
+      <button class="next" id="nextBtn" disabled>
+        Next <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-book"></i> Level 4 - Logika Dasar & Perulangan Sehari-hari</p>
+  </footer>
+
+  <script>
+    function checkAnswers() {
+      const f = document.getElementById("quizForm");
+      let score = 0;
+
+      if(f.q1.value.toLowerCase().includes("payung")) score++;
+      if(f.q2.value.toLowerCase().includes("topi")) score++;
+      if(f.q3.value.toLowerCase().includes("if") || f.q3.value.toLowerCase().includes("jika")) score++;
+      if(f.q4.value.toLowerCase().includes("else") || f.q4.value.toLowerCase().includes("tidak")) score++;
+      if(f.q5.value == 3) score++;
+      if(f.q6.value.toLowerCase().includes("siram") || f.q6.value.toLowerCase().includes("gosok") || 
+         f.q6.value.toLowerCase().includes("mandi") || f.q6.value.toLowerCase().includes("sarapan")) score++;
+      if(f.q7.value.toLowerCase().includes("ulang") || f.q7.value.toLowerCase().includes("perulangan")) score++;
+      if(f.q8.value.toLowerCase().includes("jalan") || f.q8.value.toLowerCase().includes("maju")) score++;
+      if(f.q9.value.toLowerCase().includes("cabang") || f.q9.value.toLowerCase().includes("if") || 
+         f.q9.value.toLowerCase().includes("kondisi")) score++;
+      if(f.q10.value == 5) score++;
+
+      // Update progress bar
+      document.getElementById("progress").style.width = (score * 10) + "%";
+      
+      const result = document.getElementById("result");
+      result.innerHTML = "Skor kamu: " + score + "/10";
+      
+      if(score === 10) {
+        result.style.color = "var(--success)";
+        alert("🎉 Selamat! Semua jawaban benar. Level 4 selesai.");
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("nextBtn").onclick = function() {
+          window.location.href = "level5.html";
+        };
+      } else {
+        result.style.color = "var(--danger)";
+        alert("❌ Masih ada yang salah. Coba lagi ya!");
+      }
+    }
+    
+    // Animate progress bar on load
+    document.addEventListener("DOMContentLoaded", function() {
+      setTimeout(function() {
+        document.getElementById("progress").style.width = "0%";
+      }, 300);
+    });
+  </script>
+</body>
+</html>

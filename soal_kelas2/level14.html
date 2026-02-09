@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Level 14 — Huruf Awal Hewan 🐾</title>
+<style>
+:root {
+  --bg1: #0f172a;
+  --bg2: #1e293b;
+  --brand1: #14b8a6;
+  --brand2: #0ea5e9;
+  --ink: #f8fafc;
+}
+* {
+  box-sizing: border-box;
+  transition: 0.3s ease;
+}
+body {
+  margin: 0;
+  font-family: "Poppins", "Comic Sans MS", sans-serif;
+  background: linear-gradient(135deg, var(--bg1), var(--bg2));
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: 20px;
+  overflow-x: hidden;
+}
+h1 {
+  font-size: 28px;
+  color: #22d3ee;
+  text-shadow: 0 0 12px #22d3ee;
+  margin-bottom: 10px;
+  text-align: center;
+  animation: fadeIn 1s ease forwards;
+}
+p.petunjuk {
+  text-align: center;
+  font-size: 15px;
+  color: #cbd5e1;
+  max-width: 500px;
+  margin-bottom: 25px;
+  opacity: 0;
+  animation: fadeIn 1s ease forwards 0.5s;
+}
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px;
+  max-width: 700px;
+  width: 100%;
+}
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid var(--brand1);
+  border-radius: 20px;
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0 0 15px rgba(20, 184, 166, 0.3);
+  opacity: 0;
+  transform: scale(0.8);
+  animation: popIn 0.7s ease forwards;
+}
+.card:nth-child(1) { animation-delay: 0.3s; }
+.card:nth-child(2) { animation-delay: 0.5s; }
+.card:nth-child(3) { animation-delay: 0.7s; }
+.card:nth-child(4) { animation-delay: 0.9s; }
+.card:nth-child(5) { animation-delay: 1.1s; }
+.card:nth-child(6) { animation-delay: 1.3s; }
+.card:nth-child(7) { animation-delay: 1.5s; }
+.card:nth-child(8) { animation-delay: 1.7s; }
+.icon {
+  font-size: 60px;
+  margin-bottom: 8px;
+}
+.options {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+button:hover {
+  background: var(--brand2);
+  transform: scale(1.1);
+}
+.benar {
+  background-color: #10b981 !important;
+  animation: glowGreen 0.6s ease;
+}
+.salah {
+  background-color: #ef4444 !important;
+  animation: shake 0.4s ease;
+}
+.card.selesai {
+  border-color: #10b981;
+  box-shadow: 0 0 15px #10b981;
+  opacity: 0.9;
+}
+#tombolArea {
+  margin-top: 30px;
+  display: flex;
+  gap: 15px;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+.tombol-aksi {
+  padding: 10px 20px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  color: white;
+}
+#back {
+  background-color: #64748b;
+}
+#ulang {
+  background-color: #0ea5e9;
+}
+#next {
+  background-color: #10b981;
+}
+.tombol-aksi:hover {
+  transform: scale(1.1);
+  filter: brightness(1.2);
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+@keyframes glowGreen {
+  0% { box-shadow: 0 0 0px #10b981; }
+  50% { box-shadow: 0 0 15px #10b981; }
+  100% { box-shadow: 0 0 0px #10b981; }
+}
+</style>
+</head>
+<body>
+<h1>🐾 Level 14 — Huruf Awal Hewan</h1>
+<p class="petunjuk">Pilih huruf awal yang benar sesuai nama hewan di bawah ini!<br>Jika semua benar, tombol Next Level akan muncul ✨</p>
+
+<div class="container">
+  <div class="card"><div class="icon">🐶</div><h3>Anjing</h3><div class="options"><button>A</button><button>K</button><button>S</button></div></div>
+  <div class="card"><div class="icon">🐘</div><h3>Gajah</h3><div class="options"><button>G</button><button>S</button><button>L</button></div></div>
+  <div class="card"><div class="icon">🦁</div><h3>Singa</h3><div class="options"><button>S</button><button>P</button><button>M</button></div></div>
+  <div class="card"><div class="icon">🐔</div><h3>Ayam</h3><div class="options"><button>A</button><button>C</button><button>T</button></div></div>
+  <div class="card"><div class="icon">🦊</div><h3>Rubah</h3><div class="options"><button>R</button><button>B</button><button>H</button></div></div>
+  <div class="card"><div class="icon">🐱</div><h3>Kucing</h3><div class="options"><button>K</button><button>A</button><button>N</button></div></div>
+  <div class="card"><div class="icon">🐰</div><h3>Kelinci</h3><div class="options"><button>K</button><button>S</button><button>G</button></div></div>
+  <div class="card"><div class="icon">🐦</div><h3>Burung</h3><div class="options"><button>B</button><button>R</button><button>D</button></div></div>
+</div>
+
+<div id="tombolArea">
+  <button id="back" class="tombol-aksi">⬅️ Back</button>
+  <button id="ulang" class="tombol-aksi">🔁 Restart Level</button>
+  <button id="next" class="tombol-aksi">➡️ Next Level</button>
+</div>
+
+<audio id="soundBenar" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_017dddf5f0.mp3"></audio>
+<audio id="soundSalah" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3c05b4a62d.mp3"></audio>
+
+<script>
+const soundBenar = document.getElementById("soundBenar");
+const soundSalah = document.getElementById("soundSalah");
+const cards = document.querySelectorAll(".card");
+let totalBenar = 0;
+
+cards.forEach(card => {
+  const nama = card.querySelector("h3").textContent.trim();
+  const hurufBenar = nama[0].toUpperCase();
+
+  card.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (card.classList.contains("selesai")) return; // sudah dijawab
+
+      if (btn.textContent === hurufBenar) {
+        btn.classList.add("benar");
+        card.classList.add("selesai");
+        soundBenar.play();
+        totalBenar++;
+
+        setTimeout(() => {
+          card.style.opacity = "0.7";
+        }, 500);
+
+        if (totalBenar === cards.length) {
+          setTimeout(() => {
+            document.getElementById("tombolArea").style.opacity = "1";
+          }, 800);
+        }
+      } else {
+        btn.classList.add("salah");
+        soundSalah.play();
+        setTimeout(() => btn.classList.remove("salah"), 600);
+      }
+    });
+  });
+});
+
+document.getElementById("ulang").onclick = () => location.reload();
+document.getElementById("next").onclick = () => location.href = "level15.html";
+document.getElementById("back").onclick = () => location.href = "course.html";
+</script>
+</body>
+</html>

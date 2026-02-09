@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Game Matematika: Angka Genap & Ganjil</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins','Comic Sans MS',cursive,sans-serif}
+
+    body{
+      background:linear-gradient(135deg,#6a11cb 0%,#2575fc 100%);
+      min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#fff;padding:15px
+    }
+
+    header{width:100%;max-width:800px;text-align:center;margin:10px auto 12px}
+    header h1{color:#FFD700;text-shadow:2px 2px 0 #FF6B6B;font-size:2rem;margin-bottom:6px;display:inline-block;position:relative}
+    header h1::after{content:'';position:absolute;left:0;bottom:-6px;width:100%;height:3px;border-radius:3px;background:linear-gradient(90deg,#ff6b6b,#ffd166,#06d6a0,#118ab2)}
+    header p{opacity:.95;margin-top:14px;font-size:1.05rem}
+
+    .help-section{
+      margin:14px auto 0;background:linear-gradient(145deg,#74b9ff,#0984e3);
+      padding:14px;border-radius:14px;box-shadow:0 5px 15px rgba(0,0,0,.12);max-width:800px
+    }
+    .help-section h3{color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.2);font-size:1.05rem;margin-bottom:10px;display:flex;align-items:center;gap:8px;justify-content:center}
+    .help-content{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+    .help-item{
+      background:#fff;border-radius:10px;min-width:140px;padding:10px 12px;text-align:center;box-shadow:0 5px 10px rgba(0,0,0,.08);
+      color:#333;
+    }
+    .help-item h4{font-size:.95rem;margin-bottom:6px;color:#222}
+    .help-item p{font-size:.9rem;line-height:1.25;color:#333}
+    .help-item.genap{border:3px solid #00b894}
+    .help-item.ganjil{border:3px solid #6c5ce7}
+
+    .container{
+      width:100%;max-width:800px;background:#fff;color:#333;border-radius:20px;padding:22px;margin-top:14px;
+      box-shadow:0 15px 30px rgba(0,0,0,.22);position:relative
+    }
+    .container::before{content:'';position:absolute;inset:0 0 auto;height:5px;border-radius:5px 5px 0 0;background:linear-gradient(90deg,#ff6b6b,#ffd166,#06d6a0,#118ab2)}
+
+    .top-actions{display:flex;justify-content:flex-end;margin-bottom:10px}
+    .sound-toggle{
+      background:linear-gradient(145deg,#10b981,#059669); color:#fff; border:none; border-radius:999px; padding:8px 12px; font-weight:700;
+      display:flex; align-items:center; gap:8px; cursor:pointer; box-shadow:0 5px 15px rgba(0,0,0,.12); transition:.2s;
+    }
+    .sound-toggle.off{background:linear-gradient(145deg,#94a3b8,#64748b)}
+
+    .mode-selector{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .mode-btn{padding:10px 16px;border:none;border-radius:999px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;
+      background:linear-gradient(145deg,#fd79a8,#e84393);color:#fff;box-shadow:0 5px 15px rgba(0,0,0,.12);transition:.25s}
+    .mode-btn.active{background:linear-gradient(145deg,#00b894,#55efc4);transform:translateY(-2px)}
+    .mode-btn:hover{transform:translateY(-2px)}
+
+    .instructions{background:#FFEAA7;border:3px dashed #FF6B6B;color:#333;border-radius:14px;padding:12px 12px 12px 40px;margin-bottom:14px;position:relative;text-align:center}
+    .instructions::before{content:'💡';position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+
+    .progress-container{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(145deg,#4ECDC4,#2a8f87);
+      color:#fff;border-radius:999px;padding:10px 16px;margin-bottom:14px;box-shadow:0 4px 8px rgba(0,0,0,.08)}
+    .score{background:rgba(255,255,255,.2);padding:4px 12px;border-radius:999px}
+
+    .progress-bar-container{height:18px;border-radius:10px;background:#dfe6e9;overflow:hidden;box-shadow:inset 0 2px 5px rgba(0,0,0,.08);margin:12px 0 8px}
+    .progress-bar{height:100%;width:0%;border-radius:10px;background:linear-gradient(90deg,#fd79a8,#e84393);position:relative;transition:width .45s}
+    .progress-bar::after{content:'';position:absolute;inset:0;background-image:linear-gradient(-45deg,rgba(255,255,255,.2) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.2) 75%,transparent 75%,transparent);
+      background-size:30px 30px;animation:move 1s linear infinite}
+    @keyframes move{0%{background-position:0 0}100%{background-position:30px 30px}}
+
+    #levelInstruction{text-align:center;margin:6px 0 12px}
+
+    .game-area{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+    .number-btn{
+      aspect-ratio:1/1;border:none;border-radius:16px;font-size:2rem;font-weight:800;cursor:pointer;color:#fff;
+      background:linear-gradient(145deg,#6c5ce7,#a29bfe);box-shadow:0 8px 15px rgba(0,0,0,.12);transition:.25s;position:relative;overflow:hidden
+    }
+    .number-btn::before{content:'';position:absolute;inset:-10px;background:linear-gradient(45deg,#ff6b6b,#ffd166,#06d6a0,#118ab2);z-index:-1;border-radius:22px;opacity:0;transition:.25s}
+    .number-btn:hover{transform:translateY(-3px) scale(1.03)}
+    .number-btn:hover::before{opacity:.3}
+    .number-btn.correct{background:linear-gradient(145deg,#00b894,#55efc4);transform:scale(.96)}
+    .number-btn.incorrect{background:linear-gradient(145deg,#d63031,#ff7675);animation:shake .45s}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+    .feedback{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:10px;padding:8px;margin:4px 0 8px;font-size:1.1rem}
+    .feedback.correct{color:#00b894;background:rgba(0,184,148,.1);animation:pulse .5s}
+    .feedback.incorrect{color:#d63031;background:rgba(214,48,49,.1);animation:shake .45s}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+    .navigation{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:14px}
+    .nav-btn{padding:11px 18px;border:none;border-radius:999px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 5px 15px rgba(0,0,0,.12);transition:.25s}
+    .nav-btn:hover{transform:translateY(-2px)}
+    .back-btn{background:linear-gradient(145deg,#8395a7,#576574);color:#fff}
+    .restart-btn{background:linear-gradient(145deg,#ff9f43,#ff7f00);color:#fff}
+    .next-btn{background:linear-gradient(145deg,#3742fa,#2f3542);color:#fff;opacity:.5;cursor:not-allowed}
+    .next-btn.active{opacity:1;cursor:pointer}
+
+    .completion-message{display:none;margin-top:14px;padding:16px;border-radius:14px;color:#fff;background:linear-gradient(145deg,#00b894,#55efc4);
+      text-align:center;box-shadow:0 10px 20px rgba(0,0,0,.12)}
+    .completion-message h2{font-size:1.6rem;margin-bottom:8px}
+    .star-rating{color:#FFD700;font-size:2rem;text-shadow:0 0 10px rgba(255,215,0,.4);margin:6px 0}
+
+    footer{margin:16px auto 6px;text-align:center;background:rgba(0,0,0,.2);padding:12px;border-radius:12px;width:100%;max-width:800px;font-size:.9rem}
+
+    .notification{position:fixed;top:16px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;color:#fff;font-weight:700;
+      display:none;z-index:1000;min-width:260px;box-shadow:0 5px 20px rgba(0,0,0,.25)}
+    .notification.success{background:linear-gradient(145deg,#06d6a0,#048a64)}
+    .notification.error{background:linear-gradient(145deg,#ff6b6b,#ff0000)}
+
+    @media (max-width:600px){
+      header h1{font-size:1.6rem}
+      header p{font-size:.95rem}
+      .help-section{padding:10px}
+      .help-section h3{font-size:.95rem}
+      .help-item{min-width:120px;padding:8px 10px}
+      .help-item h4{font-size:.88rem}
+      .help-item p{font-size:.82rem}
+      .container{padding:18px}
+      .mode-btn{padding:9px 14px;font-size:.95rem}
+      .game-area{grid-template-columns:repeat(3,1fr);gap:10px}
+      .number-btn{font-size:1.8rem;border-radius:14px}
+      .nav-btn{width:100%;justify-content:center}
+      .progress-container{flex-direction:column;gap:8px;padding:10px 12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><i class="fas fa-calculator"></i> Game Matematika Seru</h1>
+    <p>Temukan angka genap & ganjil dengan benar!</p>
+
+    <div class="help-section" aria-label="Petunjuk">
+      <h3><i class="fas fa-lightbulb"></i> Petunjuk</h3>
+      <div class="help-content">
+        <div class="help-item genap">
+          <h4>⭐ Angka Genap</h4>
+          <p>2, 4, 6, 8, 10, …</p>
+          <p>Berakhiran 0, 2, 4, 6, 8</p>
+        </div>
+        <div class="help-item ganjil">
+          <h4>🌙 Angka Ganjil</h4>
+          <p>1, 3, 5, 7, 9, …</p>
+          <p>Berakhiran 1, 3, 5, 7, 9</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="top-actions">
+      <button id="soundToggle" class="sound-toggle"><i class="fas fa-volume-up"></i> Suara: ON</button>
+    </div>
+
+    <div class="mode-selector" role="tablist" aria-label="Pilih Mode">
+      <button class="mode-btn active" data-mode="genap"><i class="fas fa-star"></i> Angka Genap</button>
+      <button class="mode-btn" data-mode="ganjil"><i class="fas fa-moon"></i> Angka Ganjil</button>
+    </div>
+
+    <div class="instructions">
+      <i class="fas fa-info-circle"></i>
+      Instruksi: <span id="modeInstruction">Klik angka genap</span> untuk menjawab soal!
+    </div>
+
+    <div class="progress-container">
+      <div class="question-counter">Soal: <span id="currentQuestion">1</span>/10</div>
+      <div class="score-container"><i class="fas fa-trophy"></i> Skor: <span id="score" class="score">0</span>/10</div>
+    </div>
+
+    <div class="progress-bar-container"><div id="progress" class="progress-bar"></div></div>
+
+    <h2 id="levelInstruction" style="text-align:center;margin:6px 0 12px;">Klik angka genap!</h2>
+
+    <div id="gameArea" class="game-area" aria-live="polite"></div>
+
+    <div id="feedback" class="feedback">Ayo klik <span id="feedbackMode">angka genap</span>!</div>
+
+    <div class="navigation">
+      <button class="nav-btn back-btn" onclick="window.location.href='course.html'"><i class="fas fa-arrow-left"></i> Back</button>
+      <button class="nav-btn restart-btn" id="restartBtn"><i class="fas fa-redo"></i> Restart Level</button>
+      <button id="nextLevelBtn" class="nav-btn next-btn" onclick="window.location.href='level15.html'"><i class="fas fa-arrow-right"></i> Next Level</button>
+    </div>
+
+    <div id="completionMessage" class="completion-message" aria-live="polite">
+      <h2>Selamat! <i class="fas fa-trophy"></i></h2>
+      <p>Kamu telah menyelesaikan semua soal!</p>
+      <div id="starRating" class="star-rating">
+        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+      </div>
+      <p id="completionText">Sekarang kamu bisa melanjutkan ke level berikutnya!</p>
+    </div>
+  </div>
+
+  <footer>Game Matematika Seru — Belajar Mengenal Angka Genap dan Ganjil.</footer>
+
+  <div id="notification" class="notification"></div>
+
+  <script>
+    // ====== GAME STATE ======
+    let currentMode = 'genap';
+    let currentQuestion = 1;
+    let score = 0;
+    let gameCompleted = false;
+    const totalQuestions = 10;
+
+    // ====== AUDIO ENGINE (Web Audio, tanpa file eksternal) ======
+    let audioCtx = null;
+    let soundOn = true;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+    function playTone(freq=440, duration=0.15, type='sine', vol=0.2, glideTo=null) {
+      if (!soundOn) return;
+      ensureAudio();
+      const t0 = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (glideTo) osc.frequency.linearRampToValueAtTime(glideTo, t0 + duration);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    }
+    function playClick() { playTone(550, 0.07, 'square', 0.10); }
+    function playCorrect() { playTone(660, 0.09, 'sine', 0.18); setTimeout(()=>playTone(880, 0.12, 'sine', 0.18), 95); }
+    function playWrong() { playTone(220, 0.18, 'sawtooth', 0.18, 160); }
+    function playWin() { playTone(523, 0.12, 'triangle', 0.2); setTimeout(()=>playTone(659, 0.14, 'triangle', 0.2), 130); setTimeout(()=>playTone(784, 0.18, 'triangle', 0.22), 280); }
+    function playRestart() { playTone(700, 0.09, 'square', 0.12); }
+
+    // ====== INIT ======
+    document.addEventListener('DOMContentLoaded', () => {
+      const soundBtn = document.getElementById('soundToggle');
+      soundBtn.addEventListener('click', () => {
+        ensureAudio();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        soundOn = !soundOn;
+        soundBtn.classList.toggle('off', !soundOn);
+        soundBtn.innerHTML = soundOn
+          ? '<i class="fas fa-volume-up"></i> Suara: ON'
+          : '<i class="fas fa-volume-mute"></i> Suara: OFF';
+        if (soundOn) playClick();
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          playClick();
+          setMode(btn.dataset.mode);
+        });
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', ()=>{
+        playRestart();
+        restartGame();
+      });
+
+      updateProgress();       // mulai 0%
+      generateQuestion();
+
+      window.addEventListener('pointerdown', () => {
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }, { once:true });
+    });
+
+    function setMode(mode){
+      if(gameCompleted) return;
+      currentMode = mode;
+
+      document.querySelectorAll('.mode-btn').forEach(btn=>{
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+
+      const modeText = mode === 'genap' ? 'genap' : 'ganjil';
+      document.getElementById('modeInstruction').textContent = `Klik angka ${modeText}`;
+      document.getElementById('levelInstruction').textContent   = `Klik angka ${modeText}!`;
+      const fb = document.getElementById('feedback');
+      fb.className = 'feedback';
+      fb.innerHTML = `Ayo klik <span id="feedbackMode">angka ${modeText}</span>!`;
+
+      currentQuestion = 1;
+      score = 0;
+      updateProgress(); // kembali ke 0%
+      document.getElementById('score').textContent = score;
+
+      generateQuestion();
+    }
+
+    function generateQuestion(){
+      if(gameCompleted) return;
+      const gameArea = document.getElementById('gameArea');
+      gameArea.innerHTML = '';
+
+      // 1 jawaban benar sesuai mode
+      let correctNumber;
+      do{
+        correctNumber = Math.floor(Math.random()*30)+1;
+      }while((currentMode==='genap' && correctNumber%2!==0) || (currentMode==='ganjil' && correctNumber%2===0));
+
+      // 8 pilihan salah
+      let numbers = [correctNumber];
+      while(numbers.length<9){
+        const r = Math.floor(Math.random()*30)+1;
+        const salahUntukGenap = (currentMode==='genap' && r%2!==0);
+        const salahUntukGanjil = (currentMode==='ganjil' && r%2===0);
+        if(!numbers.includes(r) && (salahUntukGenap || salahUntukGanjil)){
+          numbers.push(r);
+        }
+      }
+      numbers = shuffle(numbers);
+
+      numbers.forEach(n=>{
+        const b = document.createElement('button');
+        b.className = 'number-btn';
+        b.textContent = n;
+        b.onclick = ()=>{
+          playClick();
+          checkAnswer(n,b);
+        };
+        gameArea.appendChild(b);
+      });
+
+      document.getElementById('currentQuestion').textContent = currentQuestion;
+      document.getElementById('score').textContent = score;
+    }
+
+    function checkAnswer(number, btn){
+      if(gameCompleted) return;
+      const fb = document.getElementById('feedback');
+      const isEven = number%2===0;
+      const correct = (currentMode==='genap' && isEven) || (currentMode==='ganjil' && !isEven);
+
+      const modeText = currentMode==='genap' ? 'genap':'ganjil';
+      const opposite  = currentMode==='genap' ? 'ganjil':'genap';
+
+      if(correct){
+        btn.classList.add('correct');
+        fb.innerHTML = `<span class="correct">Benar!</span> ${number} adalah angka ${modeText}! <i class="fas fa-check-circle"></i>`;
+        notify(`Selamat! ${number} adalah angka ${modeText}`,'success');
+        playCorrect();
+        score++; document.getElementById('score').textContent = score;
+      }else{
+        btn.classList.add('incorrect');
+        fb.innerHTML = `<span class="incorrect">Salah!</span> ${number} adalah angka ${opposite}, bukan ${modeText}. <i class="fas fa-times-circle"></i>`;
+        notify(`Oops! ${number} bukan angka ${modeText}`,'error');
+        playWrong();
+      }
+
+      setTimeout(()=>{
+        if(currentQuestion<totalQuestions){ currentQuestion++; updateProgress(); generateQuestion(); }
+        else{ completeGame(); }
+      }, 900);
+    }
+
+    // === Progress dimulai 0% dan bertambah setelah soal pertama selesai ===
+    function updateProgress(){
+      const answered = Math.max(0, currentQuestion - 1);      // yang SUDAH terjawab
+      const pct = (answered / totalQuestions) * 100;
+      document.getElementById('progress').style.width = pct + '%';
+    }
+
+    function completeGame(){
+      gameCompleted = true;
+      document.getElementById('progress').style.width = '100%'; // penuh saat selesai
+      document.getElementById('nextLevelBtn').classList.add('active');
+
+      const msg = document.getElementById('completionMessage');
+      msg.style.display = 'block';
+
+      const stars = msg.querySelectorAll('.star-rating i');
+      const pct = score/totalQuestions;
+      stars.forEach(s=>s.style.color='#ccc');
+      if(pct>=.8)      stars.forEach(s=>s.style.color='#FFD700');
+      else if(pct>=.6) for(let i=0;i<4;i++) stars[i].style.color='#FFD700';
+      else if(pct>=.4) for(let i=0;i<3;i++) stars[i].style.color='#FFD700';
+      else             for(let i=0;i<2;i++) stars[i].style.color='#FFD700';
+
+      notify(`Permainan selesai! Skor akhir: ${score}/${totalQuestions}`,'success');
+      playWin();
+    }
+
+    function restartGame(){
+      currentQuestion=1; score=0; gameCompleted=false;
+      document.getElementById('progress').style.width='0%';
+      document.getElementById('nextLevelBtn').classList.remove('active');
+      document.getElementById('completionMessage').style.display='none';
+      const modeText = currentMode==='genap'?'genap':'ganjil';
+      const fb = document.getElementById('feedback');
+      fb.className='feedback';
+      fb.innerHTML=`Ayo klik <span id="feedbackMode">angka ${modeText}</span>!`;
+      updateProgress(); document.getElementById('score').textContent=score;
+      generateQuestion(); notify('Permainan dimulai ulang!','success');
+    }
+
+    function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+
+    function notify(msg,type){
+      const n = document.getElementById('notification');
+      n.textContent = msg;
+      n.className = 'notification ' + (type==='success'?'success':'error');
+      n.style.display = 'block';
+      setTimeout(()=>{n.style.display='none'},1800);
+    }
+  </script>
+</body>
+</html>

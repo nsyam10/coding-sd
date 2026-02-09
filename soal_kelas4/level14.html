@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas 4 - Level 14 (Debugging Lanjutan)</title>
+  <style>
+    body { font-family:'Comic Sans MS',cursive; background:linear-gradient(135deg,#cfd9df,#e2ebf0); margin:0; min-height:100vh; display:flex; flex-direction:column; }
+    .container { flex:1; max-width:800px; margin:30px auto; background:#fff; border-radius:15px; padding:20px; text-align:center; box-shadow:0 6px 15px rgba(0,0,0,0.2); }
+    h2 { color:#264653; }
+    .question-box { background:#f1f1f1; border-radius:10px; padding:15px; margin:15px 0; font-size:18px; text-align:left; }
+    .options label { display:block; margin:8px 0; background:#e0f7fa; padding:10px; border-radius:8px; cursor:pointer; }
+    button { padding:10px 20px; margin:10px; border:none; border-radius:8px; font-size:16px; cursor:pointer; }
+    .btn-check{background:#06d6a0;color:#fff;} .btn-restart{background:#ffd166;} .btn-next{background:#264653;color:#fff;display:none;} .btn-back{background:#aaa;color:#fff;}
+    .notif{font-size:18px;font-weight:bold;margin-top:10px;display:none;padding:10px;border-radius:8px;}
+    .correct{background:#d4edda;color:#155724;display:block;} .incorrect{background:#f8d7da;color:#721c24;display:block;}
+    footer{text-align:center;background:#333;color:#fff;padding:15px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kelas 4 - Level 14 (Debugging Lanjutan)</h2>
+    <div id="progress">Soal 1 dari 10</div>
+    <div id="question" class="question-box"></div>
+    <div id="options"></div>
+    <div id="notif" class="notif"></div>
+    <button class="btn-check" onclick="cekJawaban()">Cek Jawaban</button>
+    <button class="btn-next" id="nextBtn" onclick="soalBerikut()">Soal Berikutnya</button>
+    <button class="btn-restart" onclick="restart()">Mulai Ulang</button><br>
+    <button class="btn-back" onclick="window.location.href='course.html'">⬅ Kembali</button>
+    <button class="btn-next" id="nextLevelBtn" onclick="window.location.href='level15.html'">➡ Lanjut Level 15</button>
+  </div>
+  <footer>Level 14 - Debugging Lanjutan Python</footer>
+  <script>
+    const questions=[
+      {q:"Kode: print('12//5=',12//5) → Hasil?",options:["12//5= 2","12//5= 2.4","Error"],answer:"12//5= 2"},
+      {q:"Kode: if 10<5: print('Ya') → Hasil?",options:["Tidak tampil","Tampil 'Ya'","Error"],answer:"Tidak tampil"},
+      {q:"Kode: teks = 'abc'; print(teks[3]) → Salahnya?",options:["Index di luar batas","Kurang kutip","Tidak ada salah"],answer:"Index di luar batas"},
+      {q:"Kode: print(5**2) → Hasil?",options:["25","10","52"],answer:"25"},
+      {q:"Kode: for i in range(1,4): print(i) → Hasil?",options:["1 2 3","0 1 2","Error"],answer:"1 2 3"},
+      {q:"Kode: if True: print('OK') else: print('NO') → Salahnya?",options:["Kurang indentasi/enter","Kurang tanda kutip","Tidak ada salah"],answer:"Kurang indentasi/enter"},
+      {q:"Kode: print('Hello'+5) → Salahnya?",options:["Tidak bisa tambah teks+angka","Kurang tanda kutip","Tidak ada salah"],answer:"Tidak bisa tambah teks+angka"},
+      {q:"Kode: teks='Python'; print(teks.lower()) → Hasil?",options:["python","PYTHON","Error"],answer:"python"},
+      {q:"Kode: print('8/4=',8/4) → Hasil?",options:["8/4= 2.0","8/4= 2","Error"],answer:"8/4= 2.0"},
+      {q:"Kode: print('Selesai') → Apa salahnya?",options:["Tidak ada salah","Kurang kutip","Kurang kurung"],answer:"Tidak ada salah"}
+    ];
+    let current=0;
+    function loadQuestion(){document.getElementById("progress").textContent=`Soal ${current+1} dari ${questions.length}`;let q=questions[current];document.getElementById("question").textContent=q.q;let optDiv=document.getElementById("options");optDiv.innerHTML="";q.options.forEach(opt=>{let l=document.createElement("label");l.innerHTML=`<input type="radio" name="ans" value="${opt}"> ${opt}`;optDiv.appendChild(l);});document.getElementById("notif").style.display="none";document.getElementById("nextBtn").style.display="none";}
+    function cekJawaban(){let ans=document.querySelector('input[name="ans"]:checked');if(!ans){alert("Pilih jawaban!");return;}let notif=document.getElementById("notif");if(ans.value===questions[current].answer){notif.textContent="✅ Benar!";notif.className="notif correct";document.getElementById("nextBtn").style.display="inline-block";if(current===questions.length-1)document.getElementById("nextLevelBtn").style.display="inline-block";}else{notif.textContent="❌ Salah!";notif.className="notif incorrect";}}
+    function soalBerikut(){current++;if(current<questions.length)loadQuestion();}
+    function restart(){current=0;loadQuestion();document.getElementById("nextLevelBtn").style.display="none";}
+    loadQuestion();
+  </script>
+</body>
+</html>

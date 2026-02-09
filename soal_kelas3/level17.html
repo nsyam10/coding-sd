@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 17 - Pola Makanan Tio</title>
+  <style>
+    body {
+      font-family:"Comic Sans MS", Arial, sans-serif;
+      background:#fff8e1;
+      margin:0; padding:0;
+      display:flex; flex-direction:column;
+      min-height:100vh;
+    }
+    header {
+      background:#f57c00;
+      color:white;
+      padding:20px;
+      text-align:center;
+    }
+    main { flex:1; padding:20px; }
+    .story {
+      background:#fff;
+      padding:15px;
+      border-radius:10px;
+      margin-bottom:20px;
+    }
+    .foods {
+      display:grid;
+      grid-template-columns: repeat(5,1fr);
+      gap:15px;
+      text-align:center;
+      margin:20px 0;
+    }
+    .foods img {
+      width:70px;
+      height:70px;
+    }
+    .foods div {
+      background:#fff;
+      padding:10px;
+      border-radius:10px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.2);
+    }
+    .question {
+      background:#e1f5fe;
+      padding:15px;
+      margin:10px 0;
+      border-radius:10px;
+    }
+    input[type="text"] {
+      padding:5px;
+      border-radius:5px;
+      border:1px solid #ccc;
+      width:220px;
+      margin-top:5px;
+    }
+    button {
+      margin:5px;
+      padding:10px 20px;
+      border:none;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .back { background:#e53935; color:white; }
+    .restart { background:#fbc02d; }
+    .check { background:#039be5; color:white; }
+    .next { background:#43a047; color:white; }
+    footer {
+      background:#f57c00;
+      color:white;
+      text-align:center;
+      padding:15px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Level 17 - Pola Makanan Tio 🍎🍞🍌</h1>
+  </header>
+
+  <main>
+    <div class="story">
+      <p><b>Tio punya lima makanan kesukaan.</b> Setiap hari dari Senin sampai Jumat, ia makan makanan berbeda sesuai pola:</p>
+    </div>
+
+    <div class="foods">
+      <div><img src="https://img.icons8.com/color/96/apple.png" alt="Apel"><br>Senin</div>
+      <div><img src="https://img.icons8.com/color/96/bread.png" alt="Roti"><br>Selasa</div>
+      <div><img src="https://img.icons8.com/color/96/banana.png" alt="Pisang"><br>Rabu</div>
+      <div><img src="https://img.icons8.com/color/96/rice-bowl.png" alt="Nasi"><br>Kamis</div>
+      <div><img src="https://img.icons8.com/color/96/chicken.png" alt="Ayam"><br>Jumat</div>
+    </div>
+
+    <div class="story">
+      <p><b>Pertanyaan:</b><br>
+      Jika pola ini berulang setiap minggu, makanan apa yang Tio makan pada hari-hari berikut?</p>
+    </div>
+
+    <form id="quizForm">
+      <div class="question">1️⃣ Senin minggu ketiga: <input type="text" name="q1" placeholder="contoh: Apel"></div>
+      <div class="question">2️⃣ Rabu minggu keempat: <input type="text" name="q2" placeholder="contoh: Pisang"></div>
+      <div class="question">3️⃣ Jumat minggu kelima: <input type="text" name="q3" placeholder="contoh: Ayam"></div>
+      <div class="question">4️⃣ Kamis minggu ketiga: <input type="text" name="q4" placeholder="contoh: Nasi"></div>
+      <div class="question">5️⃣ Selasa minggu keempat: <input type="text" name="q5" placeholder="contoh: Roti"></div>
+      <div class="question">6️⃣ Senin minggu kelima: <input type="text" name="q6" placeholder="contoh: Apel"></div>
+      <div class="question">7️⃣ Rabu minggu ketiga: <input type="text" name="q7" placeholder="contoh: Pisang"></div>
+      <div class="question">8️⃣ Jumat minggu ketiga: <input type="text" name="q8" placeholder="contoh: Ayam"></div>
+
+      <button type="button" class="check" onclick="checkAnswers()">✅ Cek Jawaban</button>
+    </form>
+
+    <p id="result"></p>
+
+    <div>
+      <button class="back" onclick="window.location.href='course.html'">⬅ Back</button>
+      <button class="restart" onclick="window.location.reload()">🔄 Restart</button>
+      <button class="next" id="nextBtn" disabled>Next ➡</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>📘 Level 17 - Belajar Pola Berulang dengan Makanan Sehari-hari</p>
+  </footer>
+
+  <script>
+    function checkAnswers(){
+      const f=document.getElementById("quizForm"); let score=0;
+      if(f.q1.value.toLowerCase().includes("apel")) score++;
+      if(f.q2.value.toLowerCase().includes("pisang")) score++;
+      if(f.q3.value.toLowerCase().includes("ayam")) score++;
+      if(f.q4.value.toLowerCase().includes("nasi")) score++;
+      if(f.q5.value.toLowerCase().includes("roti")) score++;
+      if(f.q6.value.toLowerCase().includes("apel")) score++;
+      if(f.q7.value.toLowerCase().includes("pisang")) score++;
+      if(f.q8.value.toLowerCase().includes("ayam")) score++;
+
+      document.getElementById("result").innerHTML="Skor kamu: "+score+"/8";
+      if(score===8){
+        alert("🎉 Selamat! Semua jawaban benar.");
+        document.getElementById("nextBtn").disabled=false;
+        document.getElementById("nextBtn").onclick=function(){window.location.href="level18.html";}
+      } else {
+        alert("❌ Masih ada yang salah. Coba lagi ya!");
+      }
+    }
+  </script>
+</body>
+</html>

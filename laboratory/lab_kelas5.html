@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laboratory Coding Anak SD - Versi 2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: "Comic Sans MS", "Chalkboard SE", sans-serif;
+      background: linear-gradient(135deg, #e0f7fa 0%, #bbdefb 100%);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: #2196F3;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      border-bottom: 5px solid #FFEB3B;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 0 #1976D2;
+    }
+    nav {
+      background: #FF5722;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 5px;
+      border-bottom: 5px solid #FFEB3B;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      padding: 12px 18px;
+      display: block;
+      transition: all 0.3s;
+      margin: 5px;
+      border-radius: 30px;
+      background: #E64A19;
+      box-shadow: 0 3px 0 #BF360C;
+    }
+    nav a:hover {
+      background: #FF9800;
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #BF360C;
+    }
+    main {
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      padding: 25px;
+      margin-bottom: 25px;
+      border: 3px solid #BBDEFB;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid #FFC107;
+      border-top: 20px solid #FFC107;
+      border-bottom: 20px solid transparent;
+    }
+    .btn {
+      background: #4CAF50;
+      color: white;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 8px 5px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 0 #388E3C;
+    }
+    .btn:hover {
+      background: #388E3C;
+      transform: translateY(4px);
+      box-shadow: 0 0 0 #388E3C;
+    }
+    .btn:active {
+      transform: scale(0.95);
+    }
+    #poin {
+      font-size: 24px;
+      font-weight: bold;
+      color: #FF5722;
+      text-shadow: 1px 1px 0 #FFCCBC;
+    }
+    #lampu {
+      width: 100px;
+      height: 150px;
+      margin: 15px auto;
+      border: 3px solid #333;
+      border-radius: 15px;
+      padding: 10px;
+      background: #222;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .bulat {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #555;
+      transition: all 0.3s;
+    }
+    #shape {
+      width: 100px;
+      height: 100px;
+      background: red;
+      margin: 15px auto;
+      transition: all 0.5s;
+    }
+    #bola {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #4CAF50;
+      position: relative;
+      top: 0;
+      margin: auto;
+      transition: top 0.2s;
+    }
+    footer {
+      background: #FF5722;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      margin-top: 30px;
+      border-top: 5px solid #FFEB3B;
+    }
+    .emoji {
+      font-size: 24px;
+      margin: 0 5px;
+    }
+    .materi-title {
+      color: #2196F3;
+      border-bottom: 3px dotted #FFC107;
+      padding-bottom: 10px;
+    }
+    #color-mixer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 15px 0;
+    }
+    #color-result {
+      width: 100px;
+      height: 100px;
+      margin: 15px auto;
+      border: 2px solid #333;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .color-slider {
+      width: 80%;
+      margin: 10px 0;
+    }
+    #story-text {
+      font-size: 18px;
+      min-height: 100px;
+      padding: 15px;
+      border: 2px dashed #2196F3;
+      border-radius: 10px;
+      background: #E3F2FD;
+      margin: 15px 0;
+    }
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      h1 { font-size: 1.8rem; }
+      h2 { font-size: 1.4rem; }
+      .btn { font-size: 14px; padding: 10px 15px; }
+      nav a { padding: 10px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Laboratory Coding Anak SD</h1>
+    <p>Versi 2 - Game & Interaktif 🎮</p>
+  </header>
+
+  <!-- Navigasi -->
+  <nav>
+    <a href="#materi1">1. Poin</a>
+    <a href="#materi2">2. Lampu</a>
+    <a href="#materi3">3. Traffic</a>
+    <a href="#materi4">4. Bentuk</a>
+    <a href="#materi5">5. Warna</a>
+    <a href="#materi6">6. Cerita</a>
+    <a href="#materi7">7. Bola</a>
+  </nav>
+
+  <!-- Tombol Kembali ke Menu -->
+  <div style="text-align: center; padding: 10px;">
+    <button onclick="window.location.href='../menu/laboratory.html'" 
+      style="
+        background: #FF5722;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 30px;
+        font-size: 16px;
+        cursor: pointer;
+        margin: 5px;
+        transition: all 0.3s;
+        box-shadow: 0 3px 0 #BF360C;
+        font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+      ">
+      ⬅️ Kembali ke Menu
+    </button>
+  </div>
+
+  <main>
+    <!-- Materi 1 -->
+    <section class="card" id="materi1">
+      <h2 class="materi-title">1. Klik Hitung Poin <span class="emoji">🎯</span></h2>
+      <p>Setiap klik tombol, poin bertambah. Coba kumpulkan sebanyak mungkin!</p>
+      <button class="btn" onclick="tambahPoin()">Klik Aku! <span class="emoji">👆</span></button>
+      <p id="poin">Poin: 0</p>
+    </section>
+
+    <!-- Materi 2 -->
+    <section class="card" id="materi2">
+      <h2 class="materi-title">2. Lampu On/Off <span class="emoji">💡</span></h2>
+      <p>Klik tombol untuk menyalakan atau mematikan lampu.</p>
+      <button class="btn" onclick="nyala()">Lampu On <span class="emoji">🔆</span></button>
+      <button class="btn" onclick="mati()">Lampu Off <span class="emoji">🌙</span></button>
+      <br>
+      <img id="lampu-img" src="https://www.w3schools.com/js/pic_bulboff.gif" alt="Lampu" style="display:block; margin:0 auto;">
+    </section>
+
+    <!-- Materi 3 -->
+    <section class="card" id="materi3">
+      <h2 class="materi-title">3. Traffic Light <span class="emoji">🚦</span></h2>
+      <p>Klik tombol untuk mengubah warna lampu lalu lintas!</p>
+      <div id="lampu">
+        <div id="red" class="bulat"></div>
+        <div id="yellow" class="bulat"></div>
+        <div id="green" class="bulat"></div>
+      </div>
+      <button class="btn" onclick="traffic('red')">Merah <span class="emoji">🔴</span></button>
+      <button class="btn" onclick="traffic('yellow')">Kuning <span class="emoji">🟡</span></button>
+      <button class="btn" onclick="traffic('green')">Hijau <span class="emoji">🟢</span></button>
+    </section>
+
+    <!-- Materi 4 -->
+    <section class="card" id="materi4">
+      <h2 class="materi-title">4. Ubah Bentuk <span class="emoji">🔵🔺</span></h2>
+      <p>Ubah bentuk objek di bawah ini dengan menekan tombol!</p>
+      <div id="shape"></div>
+      <button class="btn" onclick="ubahBentuk('lingkaran')">Lingkaran <span class="emoji">🔵</span></button>
+      <button class="btn" onclick="ubahBentuk('kotak')">Kotak <span class="emoji">◼️</span></button>
+      <button class="btn" onclick="ubahBentuk('segitiga')">Segitiga <span class="emoji">🔺</span></button>
+    </section>
+
+    <!-- Materi 5 Baru: Mixer Warna -->
+    <section class="card" id="materi5">
+      <h2 class="materi-title">5. Mixer Warna <span class="emoji">🎨</span></h2>
+      <p>Campurkan warna merah, hijau, dan biru untuk membuat warna baru!</p>
+      <div id="color-mixer">
+        <div>
+          <label for="red-slider">Merah:</label>
+          <input type="range" id="red-slider" class="color-slider" min="0" max="255" value="0" oninput="ubahWarna()">
+        </div>
+        <div>
+          <label for="green-slider">Hijau:</label>
+          <input type="range" id="green-slider" class="color-slider" min="0" max="255" value="0" oninput="ubahWarna()">
+        </div>
+        <div>
+          <label for="blue-slider">Biru:</label>
+          <input type="range" id="blue-slider" class="color-slider" min="0" max="255" value="0" oninput="ubahWarna()">
+        </div>
+      </div>
+      <div id="color-result"></div>
+      <p id="color-value">RGB: 0, 0, 0</p>
+    </section>
+
+    <!-- Materi 6 Baru: Generator Cerita -->
+    <section class="card" id="materi6">
+      <h2 class="materi-title">6. Generator Cerita <span class="emoji">📖</span></h2>
+      <p>Buat cerita acak dengan menekan tombol di bawah!</p>
+      <div id="story-text">Klik tombol untuk membuat cerita...</div>
+      <button class="btn" onclick="generateStory()">Buat Cerita <span class="emoji">✨</span></button>
+    </section>
+
+    <!-- Materi 7 -->
+    <section class="card" id="materi7">
+      <h2 class="materi-title">7. Animasi Bola Memantul <span class="emoji">⚽</span></h2>
+      <p>Lihat bola yang memantul! Tekan mulai untuk melihat animasinya.</p>
+      <div style="height:200px; border:2px dashed #4CAF50; border-radius:10px; position:relative; background:#E8F5E9;">
+        <div id="bola"></div>
+      </div>
+      <button class="btn" onclick="startBounce()">Mulai <span class="emoji">▶️</span></button>
+      <button class="btn" onclick="stopBounce()">Berhenti <span class="emoji">⏹️</span></button>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - Laboratorium Coding Anak SD</p>
+  </footer>
+
+  <script>
+    // Materi 1
+    let poin = 0;
+    function tambahPoin() {
+      poin++;
+      document.getElementById("poin").innerHTML = "Poin: " + poin + " 🏆";
+      if (poin % 10 === 0) {
+        alert("Selamat! Kamu sudah mengumpulkan " + poin + " poin! 🎉");
+      }
+    }
+
+    // Materi 2
+    function nyala() {
+      document.getElementById("lampu-img").src = "https://www.w3schools.com/js/pic_bulbon.gif";
+    }
+    function mati() {
+      document.getElementById("lampu-img").src = "https://www.w3schools.com/js/pic_bulboff.gif";
+    }
+
+    // Materi 3
+    function traffic(color) {
+      document.getElementById("red").style.background = "#555";
+      document.getElementById("yellow").style.background = "#555";
+      document.getElementById("green").style.background = "#555";
+      document.getElementById(color).style.background = color;
+    }
+
+    // Materi 4
+    function ubahBentuk(bentuk) {
+      let shape = document.getElementById("shape");
+      shape.style.width = "100px";
+      shape.style.height = "100px";
+      shape.style.background = "red";
+      shape.style.borderRadius = "0";
+      shape.style.clipPath = "none";
+      shape.style.border = "none";
+      shape.style.transform = "rotate(0deg)";
+      
+      if (bentuk === "lingkaran") {
+        shape.style.borderRadius = "50%";
+        shape.style.background = "blue";
+      } else if (bentuk === "segitiga") {
+        shape.style.width = "0";
+        shape.style.height = "0";
+        shape.style.borderLeft = "50px solid transparent";
+        shape.style.borderRight = "50px solid transparent";
+        shape.style.borderBottom = "100px solid blue";
+        shape.style.background = "transparent";
+      } else if (bentuk === "kotak") {
+        shape.style.background = "red";
+        shape.style.borderRadius = "0";
+      }
+    }
+
+    // Materi 5: Mixer Warna
+    function ubahWarna() {
+      const red = document.getElementById("red-slider").value;
+      const green = document.getElementById("green-slider").value;
+      const blue = document.getElementById("blue-slider").value;
+      
+      const colorResult = document.getElementById("color-result");
+      colorResult.style.background = `rgb(${red}, ${green}, ${blue})`;
+      
+      document.getElementById("color-value").textContent = `RGB: ${red}, ${green}, ${blue}`;
+    }
+
+    // Materi 6: Generator Cerita
+    function generateStory() {
+      const characters = ["Nina", "Budi", "Ani", "Joko", "Sari"];
+      const places = ["di hutan", "di sekolah", "di pantai", "di luar angkasa", "di taman"];
+      const actions = ["bermain bola", "mencari harta karun", "berpetualang", "berkembang biak", "belajar coding"];
+      const outcomes = ["dan mereka hidup bahagia selamanya.", "lalu pulang dengan senang hati.", "dan menemukan banyak teman baru.", "lalu makan es krim bersama."];
+      
+      const character = characters[Math.floor(Math.random() * characters.length)];
+      const place = places[Math.floor(Math.random() * places.length)];
+      const action = actions[Math.floor(Math.random() * actions.length)];
+      const outcome = outcomes[Math.floor(Math.random() * outcomes.length)];
+      
+      const story = `Pada suatu hari, ${character} pergi ${place}. Di sana, ${character} ${action} ${outcome}`;
+      
+      document.getElementById("story-text").innerHTML = `<strong>Cerita:</strong> ${story}`;
+    }
+
+    // Materi 7: Animasi Bola
+    let bouncing, pos = 0, arah = 1;
+    function startBounce() {
+      stopBounce();
+      bouncing = setInterval(function() {
+        if (pos >= 150) arah = -1;
+        if (pos <= 0) arah = 1;
+        pos += 5 * arah;
+        document.getElementById("bola").style.top = pos + "px";
+      }, 50);
+    }
+    function stopBounce() {
+      clearInterval(bouncing);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas 4 - Level 9</title>
+  <style>
+    body { font-family:'Comic Sans MS',cursive,sans-serif; background:linear-gradient(135deg,#84fab0,#8fd3f4); margin:0; display:flex; flex-direction:column; min-height:100vh; }
+    .container { flex:1; max-width:800px; margin:30px auto; background:#fff; border-radius:15px; padding:20px; box-shadow:0 6px 15px rgba(0,0,0,0.2); text-align:center; }
+    h2 { color:#009688; }
+    .question-box { background:#f1f1f1; border-radius:10px; padding:15px; margin:15px 0; font-size:18px; }
+    .options label { display:block; margin:8px 0; background:#e0f7fa; padding:10px; border-radius:8px; cursor:pointer; text-align:left; }
+    button { padding:10px 20px; border:none; border-radius:8px; margin:10px; font-size:16px; cursor:pointer; }
+    .btn-check{background:#06d6a0;color:white;} .btn-restart{background:#ffd166;color:#333;} .btn-next{background:#009688;color:white;display:none;} .btn-back{background:#aaa;color:white;}
+    .notif{font-size:18px;font-weight:bold;margin-top:10px;display:none;padding:10px;border-radius:8px;}
+    .correct{background:#d4edda;color:#155724;display:block;} .incorrect{background:#f8d7da;color:#721c24;display:block;}
+    footer{text-align:center;padding:15px;background:#333;color:white;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kelas 4 - Level 9</h2>
+    <div id="progress">Soal 1 dari 10</div>
+    <div id="question" class="question-box"></div>
+    <div id="options"></div>
+    <div id="notif" class="notif"></div>
+    <button class="btn-check" onclick="cekJawaban()">Cek Jawaban</button>
+    <button class="btn-next" id="nextBtn" onclick="soalBerikut()">Soal Berikutnya</button>
+    <button class="btn-restart" onclick="restart()">Mulai Ulang</button><br>
+    <button class="btn-back" onclick="window.location.href='course.html'">⬅ Kembali ke Course</button>
+    <button class="btn-next" id="nextLevelBtn" onclick="window.location.href='level10.html'">➡ Lanjut ke Level 10</button>
+  </div>
+  <footer>Level 9 - Koordinat Lanjutan</footer>
+  <script>
+    const questions=[
+      {q:"Robot pola kanan2 atas1 diulang 4x. Posisi?",options:["(8,4)","(4,8)","(2,4)"],answer:"(8,4)"},
+      {q:"Mulai (0,0), kanan7. Posisi?",options:["(7,0)","(0,7)","(3,7)"],answer:"(7,0)"},
+      {q:"Dari (5,5) ke (5,0). Gerakan?",options:["Turun5","Naik5","Kanan5"],answer:"Turun5"},
+      {q:"Robot di (2,2), pola kanan3 bawah2 sekali. Posisi?",options:["(5,0)","(2,4)","(3,2)"],answer:"(5,0)"},
+      {q:"Titik (0,9) ada di?",options:["Sumbu Y","Sumbu X","Tengah"],answer:"Sumbu Y"},
+      {q:"Robot mulai (4,4), kiri4 atas2. Posisi?",options:["(0,6)","(2,4)","(6,0)"],answer:"(0,6)"},
+      {q:"Pola kanan1 atas2 tiga kali. Posisi?",options:["(3,6)","(2,3)","(6,2)"],answer:"(3,6)"},
+      {q:"Mulai (0,0), kanan10 atas10. Posisi?",options:["(10,10)","(0,10)","(10,0)"],answer:"(10,10)"},
+      {q:"Robot di (8,2), turun2. Posisi?",options:["(8,0)","(2,8)","(0,2)"],answer:"(8,0)"},
+      {q:"Mulai (3,3), pola kanan2 atas1 dua kali. Posisi?",options:["(7,5)","(5,7)","(3,5)"],answer:"(7,5)"}
+    ];
+    let current=0;
+    function loadQuestion(){document.getElementById("progress").textContent=`Soal ${current+1} dari ${questions.length}`;const q=questions[current];document.getElementById("question").textContent=q.q;const optionsDiv=document.getElementById("options");optionsDiv.innerHTML="";q.options.forEach(opt=>{const label=document.createElement("label");label.innerHTML=`<input type="radio" name="ans" value="${opt}"> ${opt}`;optionsDiv.appendChild(label);});document.getElementById("notif").style.display="none";document.getElementById("nextBtn").style.display="none";}
+    function cekJawaban(){let ans=document.querySelector('input[name="ans"]:checked');if(!ans){alert("Pilih jawaban!");return;}let notif=document.getElementById("notif");if(ans.value===questions[current].answer){notif.textContent="✅ Benar!";notif.className="notif correct";document.getElementById("nextBtn").style.display="inline-block";if(current===questions.length-1){document.getElementById("nextLevelBtn").style.display="inline-block";}}else{notif.textContent="❌ Salah, coba lagi.";notif.className="notif incorrect";}}
+    function soalBerikut(){current++;if(current<questions.length){loadQuestion();}}
+    function restart(){current=0;loadQuestion();document.getElementById("nextLevelBtn").style.display="none";}
+    loadQuestion();
+  </script>
+</body>
+</html>

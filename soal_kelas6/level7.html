@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 7 - Vocabulary</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .header {
+      text-align: center;
+      padding: 15px;
+      background-color: #f59e0b;
+      color: white;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .level-indicator {
+      font-size: 1.2rem;
+      margin-top: 5px;
+    }
+    
+    .quiz-container {
+      background-color: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+    
+    .question {
+      margin: 15px 0;
+      padding: 15px;
+      background: #f0f9ff;
+      border-radius: 12px;
+      border-left: 5px solid #38bdf8;
+      position: relative;
+    }
+    
+    .question-number {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      background: #38bdf8;
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 28px;
+      margin-right: 10px;
+    }
+    
+    .answer-input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-family: "Comic Sans MS", cursive;
+      font-size: 16px;
+    }
+    
+    .answer-input:focus {
+      border-color: #7dd3fc;
+      outline: none;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 50px;
+      font-family: "Comic Sans MS", cursive;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .btn-restart {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .btn-back {
+      background: #3b82f6;
+      color: white;
+    }
+    
+    .btn-next {
+      background: #16a34a;
+      color: white;
+    }
+    
+    .btn-submit {
+      background: #f59e0b;
+      color: white;
+      width: 100%;
+      margin-top: 15px;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px 25px;
+      border-radius: 10px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    
+    .success {
+      background: #16a34a;
+    }
+    
+    .error {
+      background: #ef4444;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #555;
+      padding: 10px;
+      font-size: 0.9rem;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+      body {
+        padding: 10px;
+      }
+      
+      .header {
+        padding: 12px;
+      }
+      
+      .question {
+        padding: 12px;
+      }
+      
+      button {
+        padding: 10px 15px;
+        font-size: 14px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .buttons {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Level 7 - Vocabulary (English)</h2>
+    <div class="level-indicator">Kosakata Bahasa Inggris</div>
+  </div>
+  
+  <div class="quiz-container">
+    <div class="question">
+      <span class="question-number">1</span>
+      <span>Apa bahasa Inggrisnya "apel"?</span>
+      <input type="text" class="answer-input" data-correct="apple">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">2</span>
+      <span>Apa bahasa Inggrisnya "kucing"?</span>
+      <input type="text" class="answer-input" data-correct="cat">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">3</span>
+      <span>Apa bahasa Inggrisnya "air"?</span>
+      <input type="text" class="answer-input" data-correct="water">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">4</span>
+      <span>Apa arti kata "book"?</span>
+      <input type="text" class="answer-input" data-correct="buku">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">5</span>
+      <span>Apa arti kata "teacher"?</span>
+      <input type="text" class="answer-input" data-correct="guru">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">6</span>
+      <span>Apa bahasa Inggrisnya "matahari"?</span>
+      <input type="text" class="answer-input" data-correct="sun">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">7</span>
+      <span>Apa arti kata "house"?</span>
+      <input type="text" class="answer-input" data-correct="rumah">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">8</span>
+      <span>Apa bahasa Inggrisnya "sekolah"?</span>
+      <input type="text" class="answer-input" data-correct="school">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">9</span>
+      <span>Apa bahasa Inggrisnya "teman"?</span>
+      <input type="text" class="answer-input" data-correct="friend">
+    </div>
+    
+    <div class="question">
+      <span class="question-number">10</span>
+      <span>Apa arti kata "dog"?</span>
+      <input type="text" class="answer-input" data-correct="anjing">
+    </div>
+    
+    <button class="btn-submit" onclick="checkAnswers()">✅ Periksa Jawaban</button>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-restart" onclick="restart()">🔄 Mulai Ulang</button>
+    <button class="btn-back" onclick="back()">⬅️ Kembali ke Course</button>
+    <button class="btn-next" id="nextButton" onclick="next()" disabled>➡️ Level Selanjutnya</button>
+  </div>
+  
+  <footer>
+    Level 7 - Aplikasi Pembelajaran Bahasa Inggris untuk SD<br>
+    Jawab semua pertanyaan dengan benar untuk membuka level selanjutnya!
+  </footer>
+  
+  <div class="notification" id="notification"></div>
+
+  <script>
+    function showNotification(message, isSuccess) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.className = isSuccess ? 'notification success' : 'notification error';
+      notification.style.opacity = '1';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+      }, 3000);
+    }
+    
+    function checkAnswers() {
+      const inputs = document.querySelectorAll('.answer-input');
+      let allCorrect = true;
+      let answeredCount = 0;
+      
+      inputs.forEach(input => {
+        const userAnswer = input.value.trim().toLowerCase();
+        const correctAnswer = input.getAttribute('data-correct').toLowerCase();
+        
+        if (userAnswer === '') {
+          allCorrect = false;
+          input.style.borderColor = '#f59e0b';
+        } else if (userAnswer === correctAnswer) {
+          input.style.borderColor = '#16a34a';
+          input.style.backgroundColor = '#f0fdf4';
+          answeredCount++;
+        } else {
+          input.style.borderColor = '#ef4444';
+          input.style.backgroundColor = '#fef2f2';
+          allCorrect = false;
+        }
+      });
+      
+      if (allCorrect && answeredCount === inputs.length) {
+        showNotification('Selamat! Kamu menjawab semua pertanyaan dengan benar!', true);
+        document.getElementById('nextButton').disabled = false;
+      } else if (answeredCount === inputs.length) {
+        showNotification('Masih ada jawaban yang salah. Coba periksa lagi!', false);
+      } else {
+        showNotification('Isi semua jawaban terlebih dahulu!', false);
+      }
+    }
+    
+    function restart() {
+      const inputs = document.querySelectorAll('.answer-input');
+      inputs.forEach(input => {
+        input.value = '';
+        input.style.borderColor = '#ddd';
+        input.style.backgroundColor = '#fff';
+      });
+      
+      document.getElementById('nextButton').disabled = true;
+      showNotification('Halaman telah dimulai ulang. Silakan coba lagi!', true);
+    }
+    
+    function back() {
+      if (confirm('Kembali ke halaman course? Perubahan yang belum disimpan akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function next() {
+      if (!document.getElementById('nextButton').disabled) {
+        window.location.href = 'level8.html';
+      } else {
+        showNotification('Jawab semua pertanyaan dengan benar terlebih dahulu!', false);
+      }
+    }
+    
+    // Enable Enter key to submit
+    document.addEventListener('DOMContentLoaded', function() {
+      const inputs = document.querySelectorAll('.answer-input');
+      inputs.forEach(input => {
+        input.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') {
+            checkAnswers();
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

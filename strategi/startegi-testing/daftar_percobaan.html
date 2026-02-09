@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Percobaan & Strategi Coding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #25c2a0;
+      --secondary: #ffcc00;
+      --accent: #ff6b6b;
+      --purple: #7c4dff;
+      --blue: #4dabf7;
+      --light-bg: #f7fbff;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Baloo 2', system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--light-bg), #e6f7ff);
+      color: var(--text);
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    h1 {
+      color: var(--primary);
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+    }
+    
+    .subtitle {
+      color: var(--text);
+      font-size: 1.2rem;
+      margin-bottom: 25px;
+    }
+    
+    .back-btn {
+      position: absolute;
+      left: 0;
+      top: 10px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      background: linear-gradient(to right, var(--purple), var(--accent));
+      color: white;
+      font-weight: bold;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .back-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+    }
+    
+    .content-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px;
+      justify-content: center;
+    }
+    
+    .box {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 500px;
+      text-align: left;
+      transition: transform 0.3s ease;
+      border: 3px solid transparent;
+      background-clip: padding-box;
+    }
+    
+    .box:hover {
+      transform: translateY(-5px);
+    }
+    
+    .percobaan-box {
+      border-top: 5px solid var(--blue);
+    }
+    
+    .strategi-box {
+      border-top: 5px solid var(--secondary);
+    }
+    
+    h2 {
+      font-size: 1.6rem;
+      color: var(--text);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    h2::after {
+      content: "";
+      flex-grow: 1;
+      height: 3px;
+      background: linear-gradient(to right, currentColor, transparent);
+      margin-left: 10px;
+      opacity: 0.5;
+    }
+    
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 2px solid #ddd;
+      font-family: inherit;
+      font-size: 1rem;
+      margin-bottom: 15px;
+      transition: border-color 0.3s;
+    }
+    
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    
+    button {
+      background: linear-gradient(to right, var(--primary), var(--blue));
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+    }
+    
+    ul {
+      padding-left: 0;
+      list-style: none;
+      margin-top: 20px;
+    }
+    
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0;
+      padding: 12px 15px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+    
+    li:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+    
+    .item-content {
+      display: flex;
+      align-items: center;
+      flex-grow: 1;
+    }
+    
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-right: 12px;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+    
+    .checkbox-label {
+      flex: 1;
+      font-size: 1rem;
+    }
+    
+    .checked {
+      text-decoration: line-through;
+      color: #888;
+    }
+    
+    .delete-btn {
+      background: var(--accent);
+      padding: 6px 12px;
+      border-radius: 8px;
+      color: white;
+      font-size: 0.9rem;
+      margin-left: 10px;
+    }
+    
+    .delete-btn:hover {
+      background: #e63946;
+      transform: scale(1.05);
+    }
+    
+    #strategiOutput {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 12px;
+      margin-top: 20px;
+      white-space: pre-line;
+      line-height: 1.5;
+      min-height: 100px;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.8rem;
+        padding-top: 10px;
+      }
+      
+      .subtitle {
+        font-size: 1rem;
+      }
+      
+      .back-btn {
+        position: relative;
+        top: 0;
+        margin-bottom: 20px;
+        display: inline-flex;
+      }
+      
+      .box {
+        padding: 20px;
+      }
+      
+      h2 {
+        font-size: 1.4rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 1.6rem;
+      }
+      
+      .box {
+        padding: 15px;
+      }
+      
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      li {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .delete-btn {
+        align-self: flex-end;
+        margin-top: 10px;
+      }
+    }
+    
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .box {
+      animation: fadeIn 0.5s ease forwards;
+    }
+    
+    .strategi-box {
+      animation-delay: 0.2s;
+    }
+    
+    /* Decorative elements */
+    .decoration {
+      position: fixed;
+      z-index: -1;
+      opacity: 0.1;
+      font-size: 8rem;
+    }
+    
+    .dec-1 {
+      top: 10%;
+      left: 5%;
+      transform: rotate(-15deg);
+    }
+    
+    .dec-2 {
+      bottom: 10%;
+      right: 5%;
+      transform: rotate(15deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="decoration dec-1">⚡</div>
+  <div class="decoration dec-2">🚀</div>
+  
+  <div class="container">
+    <header>
+      <a href="startegi_testing.html" class="back-btn">
+        <span>⬅️</span> Back
+      </a>
+      <h1>📝 Daftar Percobaan & Strategi Coding</h1>
+      <p class="subtitle">Catat semua ide percobaanmu dan buat strategi codingmu sendiri! Centang yang sudah dicoba.</p>
+    </header>
+    
+    <div class="content-wrapper">
+      <!-- Daftar Percobaan -->
+      <div class="box percobaan-box">
+        <h2>🔍 Daftar Percobaan</h2>
+        <input type="text" id="percobaanInput" placeholder="Tulis percobaanmu di sini...">
+        <button onclick="tambahPercobaan()">Tambah Percobaan</button>
+        <ul id="daftarPercobaan"></ul>
+      </div>
+      
+      <!-- Strategi Coding -->
+      <div class="box strategi-box">
+        <h2>💡 Strategi Coding</h2>
+        <textarea id="strategiInput" rows="5" placeholder="Tulis strategi codingmu di sini..."></textarea>
+        <button onclick="simpanStrategi()">Simpan Strategi</button>
+        <h3>📖 Strategi Tersimpan:</h3>
+        <div id="strategiOutput">(belum ada strategi)</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === Daftar Percobaan ===
+    function loadPercobaan() {
+      let data = JSON.parse(localStorage.getItem("percobaan")) || [];
+      if(data.length === 0){
+        data = [
+          {text: "Mencoba membuat karakter bergerak → maju, mundur", done: false},
+          {text: "Mencoba menambahkan warna latar berbeda", done: false},
+          {text: "Membuat skor sederhana ketika karakter menang", done: false}
+        ];
+        localStorage.setItem("percobaan", JSON.stringify(data));
+      }
+      const ul = document.getElementById("daftarPercobaan");
+      ul.innerHTML = "";
+      data.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <div class="item-content">
+            <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleDone(${index})">
+            <span class="checkbox-label ${item.done ? "checked" : ""}">${item.text}</span>
+          </div>
+          <button class="delete-btn" onclick="hapusPercobaan(${index})">Hapus</button>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    function tambahPercobaan() {
+      const input = document.getElementById("percobaanInput");
+      if(input.value.trim()==="") return;
+      const data = JSON.parse(localStorage.getItem("percobaan")) || [];
+      data.push({text: input.value.trim(), done: false});
+      localStorage.setItem("percobaan", JSON.stringify(data));
+      input.value = "";
+      loadPercobaan();
+    }
+
+    function hapusPercobaan(index) {
+      const data = JSON.parse(localStorage.getItem("percobaan")) || [];
+      data.splice(index, 1);
+      localStorage.setItem("percobaan", JSON.stringify(data));
+      loadPercobaan();
+    }
+
+    function toggleDone(index){
+      const data = JSON.parse(localStorage.getItem("percobaan")) || [];
+      data[index].done = !data[index].done;
+      localStorage.setItem("percobaan", JSON.stringify(data));
+      loadPercobaan();
+    }
+
+    // === Strategi Coding ===
+    function loadStrategi() {
+      let strategi = localStorage.getItem("strategi");
+      if(!strategi || strategi.trim()===""){
+        strategi = "1. Buat karakter\n2. Tambahkan kontrol gerak\n3. Tambahkan skor\n4. Tambahkan level sederhana";
+        localStorage.setItem("strategi", strategi);
+      }
+      document.getElementById("strategiOutput").innerText = strategi;
+      document.getElementById("strategiInput").value = strategi;
+    }
+
+    function simpanStrategi() {
+      const strategi = document.getElementById("strategiInput").value.trim();
+      localStorage.setItem("strategi", strategi);
+      loadStrategi();
+      
+      // Animasi konfirmasi
+      const button = document.querySelector('.strategi-box button');
+      button.textContent = 'Tersimpan! ✓';
+      button.style.background = 'linear-gradient(to right, #2ecc71, #27ae60)';
+      
+      setTimeout(() => {
+        button.textContent = 'Simpan Strategi';
+        button.style.background = 'linear-gradient(to right, var(--primary), var(--blue))';
+      }, 1500);
+    }
+
+    // Load data saat halaman dibuka
+    document.addEventListener('DOMContentLoaded', function() {
+      loadPercobaan();
+      loadStrategi();
+    });
+  </script>
+</body>
+</html>

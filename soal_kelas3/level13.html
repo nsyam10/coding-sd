@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 13 - Problem Solving 2</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --primary-light: #c8e6c9;
+      --secondary: #fbc02d;
+      --success: #43a047;
+      --danger: #e53935;
+      --info: #039be5;
+      --dark: #1b5e20;
+      --card-bg: #ffffff;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--primary-light), #a5d6a7);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 25px 0;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><circle cx="50" cy="50" r="40" stroke="white" stroke-width="10" fill="none" /><path d="M30,30 L70,70 M70,30 L30,70" stroke="white" stroke-width="8" /></svg>');
+      opacity: 0.1;
+    }
+    
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      position: relative;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    header p {
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    main {
+      flex: 1;
+      padding: 25px 0;
+    }
+    
+    .guide {
+      background: #e8f5e9;
+      border-left: 6px solid var(--primary);
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .guide::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><path d="M30,40 L50,20 L70,40 M30,60 L50,80 L70,60 M50,20 L50,80" stroke="%232e7d32" stroke-width="8" fill="none" /></svg>');
+      opacity: 0.1;
+      pointer-events: none;
+    }
+    
+    .questions-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .question {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 25px 25px 25px 40px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .question:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .question-number {
+      background: var(--primary);
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .question-content {
+      margin-left: 5px;
+    }
+    
+    input[type="number"], input[type="text"] {
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+      margin-top: 10px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+    }
+    
+    input[type="text"]::placeholder {
+      color: #999;
+      font-style: italic;
+    }
+    
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      gap: 8px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .back { background: var(--danger); color: white; }
+    .restart { background: var(--secondary); color: #333; }
+    .check { background: var(--info); color: white; }
+    .next { background: var(--success); color: white; }
+    
+    #submit-btn {
+      background: var(--primary);
+      color: white;
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 20px auto;
+      display: block;
+      width: 100%;
+      max-width: 300px;
+    }
+    
+    #result {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 15px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      header p {
+        font-size: 1rem;
+      }
+      
+      .question {
+        padding: 20px 15px 20px 40px;
+      }
+      
+      .question-number {
+        top: 10px;
+        left: 10px;
+        width: 25px;
+        height: 25px;
+        font-size: 0.9rem;
+      }
+      
+      .btn-container {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+      
+      input[type="number"], input[type="text"] {
+        padding: 10px 12px;
+        font-size: 16px;
+      }
+    }
+    
+    /* Animasi */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .question {
+      animation: fadeIn 0.5s ease;
+      animation-fill-mode: both;
+    }
+    
+    .question:nth-child(1) { animation-delay: 0.1s; }
+    .question:nth-child(2) { animation-delay: 0.2s; }
+    .question:nth-child(3) { animation-delay: 0.3s; }
+    .question:nth-child(4) { animation-delay: 0.4s; }
+    .question:nth-child(5) { animation-delay: 0.5s; }
+    .question:nth-child(6) { animation-delay: 0.6s; }
+    .question:nth-child(7) { animation-delay: 0.7s; }
+    .question:nth-child(8) { animation-delay: 0.8s; }
+    .question:nth-child(9) { animation-delay: 0.9s; }
+    .question:nth-child(10) { animation-delay: 1.0s; }
+    
+    /* Efek konfeti */
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  
+  <header>
+    <div class="container">
+      <h1><i class="fas fa-brain"></i> Level 13 - Problem Solving (Bagian 2)</h1>
+      <p>Jawablah 10 soal berikut dengan benar untuk menyelesaikan tantangan</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="guide">
+      <h3><i class="fas fa-info-circle"></i> Panduan:</h3>
+      <p>Jawab semua pertanyaan dengan benar. Gunakan logika dan pemecahan masalah sehari-hari!</p>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <form id="quizForm">
+      <div class="questions-container">
+        <!-- Soal 1 -->
+        <div class="question">
+          <div class="question-number">1</div>
+          <div class="question-content">
+            <p>Apa yang harus dilakukan sebelum menyalakan TV?</p>
+            <input type="text" name="q1" placeholder="Jawaban singkat">
+          </div>
+        </div>
+
+        <!-- Soal 2 -->
+        <div class="question">
+          <div class="question-number">2</div>
+          <div class="question-content">
+            <p>12 kue dibagi 4 orang, tiap orang dapat?</p>
+            <input type="number" name="q2" placeholder="Masukkan angka">
+          </div>
+        </div>
+
+        <!-- Soal 3 -->
+        <div class="question">
+          <div class="question-number">3</div>
+          <div class="question-content">
+            <p>Jika haus, apa yang sebaiknya dilakukan?</p>
+            <input type="text" name="q3" placeholder="Jawaban singkat">
+          </div>
+        </div>
+
+        <!-- Soal 4 -->
+        <div class="question">
+          <div class="question-number">4</div>
+          <div class="question-content">
+            <p>Pensil tumpul, apa yang dilakukan?</p>
+            <input type="text" name="q4" placeholder="Jawaban singkat">
+          </div>
+        </div>
+
+        <!-- Soal 5 -->
+        <div class="question">
+          <div class="question-number">5</div>
+          <div class="question-content">
+            <p>8 burung di pohon, 3 terbang. Sisa?</p>
+            <input type="number" name="q5" placeholder="Masukkan angka">
+          </div>
+        </div>
+
+        <!-- Soal 6 -->
+        <div class="question">
+          <div class="question-number">6</div>
+          <div class="question-content">
+            <p>Menggosok gigi 2 kali sehari adalah contoh apa?</p>
+            <input type="text" name="q6" placeholder="Jawaban singkat">
+          </div>
+        </div>
+
+        <!-- Soal 7 -->
+        <div class="question">
+          <div class="question-number">7</div>
+          <div class="question-content">
+            <p>20 kelereng dibagi kantong 5-5. Jadi berapa kantong?</p>
+            <input type="number" name="q7" placeholder="Masukkan angka">
+          </div>
+        </div>
+
+        <!-- Soal 8 -->
+        <div class="question">
+          <div class="question-number">8</div>
+          <div class="question-content">
+            <p>Jam alarm dipasang untuk apa?</p>
+            <input type="text" name="q8" placeholder="Jawaban singkat">
+          </div>
+        </div>
+
+        <!-- Soal 9 -->
+        <div class="question">
+          <div class="question-number">9</div>
+          <div class="question-content">
+            <p>Apa yang harus dilakukan sebelum memberi isi cokelat ke roti?</p>
+            <input type="text" name="q9" placeholder="Jawaban singkat">
+          </div>
+        </div>
+
+        <!-- Soal 10 -->
+        <div class="question">
+          <div class="question-number">10</div>
+          <div class="question-content">
+            <p>Jika komputer diperintah ulang 3 kali tepuk tangan, tepuk tangan berapa kali?</p>
+            <input type="number" name="q10" placeholder="Masukkan angka">
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="submit-btn" onclick="checkAnswers()">
+        <i class="fas fa-check-circle"></i> Cek Jawaban
+      </button>
+    </form>
+    
+    <p id="result"></p>
+
+    <div class="btn-container">
+      <button class="back" onclick="window.location.href='course.html'">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button class="restart" onclick="window.location.reload()">
+        <i class="fas fa-redo"></i> Restart
+      </button>
+      <button class="next" id="nextBtn" disabled>
+        Selesai <i class="fas fa-trophy"></i>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-brain"></i> Level 13 - Problem Solving Bagian 2</p>
+  </footer>
+
+  <script>
+    function checkAnswers(){
+      const f = document.getElementById("quizForm");
+      let score = 0;
+
+      // Jawaban yang benar
+      if(f.q1.value.toLowerCase().includes("colok") || f.q1.value.toLowerCase().includes("listrik") || f.q1.value.toLowerCase().includes("stopkontak")) score++;
+      if(f.q2.value == "3") score++;
+      if(f.q3.value.toLowerCase().includes("minum")) score++;
+      if(f.q4.value.toLowerCase().includes("runcing") || f.q4.value.toLowerCase().includes("serut") || f.q4.value.toLowerCase().includes("asah")) score++;
+      if(f.q5.value == "5") score++;
+      if(f.q6.value.toLowerCase().includes("ulang") || f.q6.value.toLowerCase().includes("rutinitas") || f.q6.value.toLowerCase().includes("kebiasaan")) score++;
+      if(f.q7.value == "4") score++;
+      if(f.q8.value.toLowerCase().includes("bangun") || f.q8.value.toLowerCase().includes("sekolah") || f.q8.value.toLowerCase().includes("ingatkan")) score++;
+      if(f.q9.value.toLowerCase().includes("belah") || f.q9.value.toLowerCase().includes("potong") || f.q9.value.toLowerCase().includes("iris")) score++;
+      if(f.q10.value == "3") score++;
+
+      // Update progress bar
+      document.getElementById("progress").style.width = (score * 10) + "%";
+      
+      const result = document.getElementById("result");
+      result.innerHTML = "Skor kamu: " + score + "/10";
+      
+      if(score === 10){
+        result.style.color = "var(--success)";
+        // Tampilkan konfeti
+        document.getElementById("confetti").style.display = "block";
+        alert("🎉 Hebat! Semua jawaban benar. Tantangan selesai.");
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("nextBtn").onclick = function(){
+          window.location.href = "course.html";
+        }
+      } else {
+        result.style.color = "var(--danger)";
+        alert("❌ Masih ada yang salah. Coba lagi ya!");
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener("DOMContentLoaded", function() {
+      // Animate progress bar on load
+      setTimeout(function() {
+        document.getElementById("progress").style.width = "0%";
+      }, 300);
+    });
+  </script>
+</body>
+</html>

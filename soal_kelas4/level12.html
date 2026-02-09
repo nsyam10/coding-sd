@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas 4 - Level 26 (Koordinat Mainan Klik Grid)</title>
+  <style>
+    body { font-family:'Comic Sans MS',cursive; background:linear-gradient(135deg,#f6d365,#fda085); margin:0; min-height:100vh; display:flex; flex-direction:column; }
+    .container { flex:1; max-width:900px; margin:20px auto; background:#fff; border-radius:20px; padding:20px; box-shadow:0 6px 15px rgba(0,0,0,0.3); text-align:center; }
+    h2 { color:#264653; }
+    table { border-collapse: collapse; margin:20px auto; }
+    td, th { border:1px solid #999; width:60px; height:60px; text-align:center; vertical-align:middle; font-size:28px; cursor:pointer; transition:background 0.3s; }
+    th { background:#eee; cursor:default; }
+    td:hover { background:#f1faee; }
+    .correctCell { background:#90ee90 !important; } /* hijau */
+    .wrongCell { background:#f08080 !important; }  /* merah */
+    .btn { padding:10px 20px; border:none; border-radius:10px; margin:10px; font-size:16px; cursor:pointer; }
+    .btn-back { background:#999; color:#fff; }
+    .btn-restart { background:#ffd166; color:#333; }
+    .btn-next { background:#06d6a0; color:#fff; display:none; }
+    #notif { font-size:18px; font-weight:bold; margin-top:10px; }
+    .correct { color:#06d6a0; }
+    .wrong { color:#ef476f; }
+    footer { background:#333; color:#fff; text-align:center; padding:15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kelas 4 - Level 26</h2>
+    <div id="progress">Soal 1 dari 8</div>
+
+    <div id="question"></div>
+    <table id="grid"></table>
+
+    <div id="notif"></div>
+
+    <button class="btn btn-restart" onclick="restart()">🔄 Ulangi</button><br>
+    <button class="btn btn-back" onclick="window.location.href='course.html'">⬅ Kembali ke Course</button>
+    <button id="nextLevelBtn" class="btn btn-next" onclick="window.location.href='level27.html'">➡ Lanjut ke Level 27</button>
+  </div>
+  <footer>Level 26 - Klik kotak grid sesuai koordinat mainan</footer>
+
+  <script>
+    // Letak mainan (emoji) di grid
+    const items = {
+      "3D":"✈️",
+      "4B":"🚤",
+      "3G":"🎵",
+      "5G":"🧸",
+      "5C":"🤖",
+      "2B":"🐴",
+      "6F":"🧸",
+      "6A":"⚽"
+    };
+
+    // Pertanyaan
+    const questions = [
+      {coord:"3D", toy:"✈️"},
+      {coord:"4B", toy:"🚤"},
+      {coord:"3G", toy:"🎵"},
+      {coord:"5G", toy:"🧸"},
+      {coord:"5C", toy:"🤖"},
+      {coord:"2B", toy:"🐴"},
+      {coord:"6F", toy:"🧸"},
+      {coord:"6A", toy:"⚽"}
+    ];
+
+    let current=0;
+    let score=0;
+
+    function drawGrid(){
+      const grid=document.getElementById("grid");
+      grid.innerHTML="";
+      // Header A–G
+      let headerRow="<tr><th></th>";
+      ["A","B","C","D","E","F","G"].forEach(c=>headerRow+=`<th>${c}</th>`);
+      headerRow+="</tr>";
+      grid.innerHTML+=headerRow;
+
+      // Rows 1–7
+      for(let r=1;r<=7;r++){
+        let row=`<tr><th>${r}</th>`;
+        for(let c=0;c<7;c++){
+          const col=String.fromCharCode(65+c); // A=65
+          const key=r+col;
+          let icon=items[key]||"";
+          row+=`<td data-coord="${key}">${icon}</td>`;
+        }
+        row+="</tr>";
+        grid.innerHTML+=row;
+      }
+
+      // Tambahkan event click
+      document.querySelectorAll("#grid td").forEach(td=>{
+        td.addEventListener("click",()=>handleClick(td));
+      });
+    }
+
+    function loadQuestion(){
+      document.getElementById("progress").textContent=`Soal ${current+1} dari ${questions.length}`;
+      document.getElementById("notif").textContent="";
+      const q=questions[current];
+      document.getElementById("question").textContent=`Klik koordinat ${q.coord} yang berisi mainan ${q.toy}`;
+    }
+
+    function handleClick(cell){
+      const q=questions[current];
+      const coord=cell.dataset.coord;
+      let notif=document.getElementById("notif");
+
+      if(coord===q.coord){
+        notif.textContent="✅ Benar!";
+        notif.className="correct";
+        score++;
+        cell.classList.add("correctCell");
+      } else {
+        notif.textContent="❌ Salah! Koordinat yang benar adalah "+q.coord;
+        notif.className="wrong";
+        cell.classList.add("wrongCell");
+      }
+
+      // Lanjut ke soal berikutnya
+      setTimeout(()=>{
+        current++;
+        if(current<questions.length){
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      },1000);
+    }
+
+    function showResult(){
+      document.getElementById("question").textContent="Kuis selesai!";
+      document.getElementById("notif").textContent=`Skor kamu: ${score}/${questions.length}`;
+      document.getElementById("progress").textContent="";
+      document.getElementById("nextLevelBtn").style.display="inline-block";
+    }
+
+    function restart(){
+      current=0; score=0;
+      drawGrid();
+      loadQuestion();
+      document.getElementById("nextLevelBtn").style.display="none";
+    }
+
+    drawGrid();
+    loadQuestion();
+  </script>
+</body>
+</html>

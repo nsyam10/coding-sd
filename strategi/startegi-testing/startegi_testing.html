@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Testing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Comic Neue', cursive;
+      background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+      color: #333;
+      line-height: 1.6;
+      padding: 10px;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* Efek gelembung latar belakang */
+    .bubbles {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      overflow: hidden;
+    }
+    
+    .bubble {
+      position: absolute;
+      bottom: -100px;
+      width: 40px;
+      height: 40px;
+      background-color: rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+      animation: rise 15s infinite ease-in;
+    }
+    
+    @keyframes rise {
+      0% {
+        bottom: -100px;
+        transform: translateX(0) scale(0.5);
+        opacity: 0;
+      }
+      50% {
+        transform: translateX(100px) scale(1.2);
+        opacity: 0.6;
+      }
+      100% {
+        bottom: 1080px;
+        transform: translateX(-200px) scale(1.5);
+        opacity: 0;
+      }
+    }
+    
+    header {
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+      color: #fff;
+      padding: 25px;
+      text-align: center;
+      border-radius: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+      border: 3px solid #ff6b6b;
+      position: relative;
+      overflow: hidden;
+      animation: headerEntry 1s ease-out;
+    }
+    
+    @keyframes headerEntry {
+      0% {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: -10px;
+      right: -10px;
+      height: 30px;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ff9a9e 100%);
+      transform: rotate(-2deg);
+      z-index: -1;
+    }
+    
+    header h1 {
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 0px #ff6b6b;
+      margin-bottom: 10px;
+      animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+    
+    .subtitle {
+      font-size: 1.2rem;
+      color: #5e17eb;
+      font-weight: bold;
+      text-shadow: 1px 1px 0px #fff;
+    }
+    
+    .container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-top: 20px;
+    }
+    
+    .card {
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      padding: 25px;
+      transition: 0.3s;
+      border: 3px solid #ff9a76;
+      position: relative;
+      overflow: hidden;
+      animation: cardEntry 0.8s ease-out;
+      animation-fill-mode: both;
+    }
+    
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+    .card:nth-child(5) { animation-delay: 0.5s; }
+    
+    @keyframes cardEntry {
+      0% {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, #ff6b6b, #5e17eb, #ff6b6b);
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite linear;
+    }
+    
+    @keyframes shimmer {
+      0% {
+        background-position: 200% 0;
+      }
+      100% {
+        background-position: -200% 0;
+      }
+    }
+    
+    .card:hover {
+      transform: translateY(-10px) scale(1.03);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 15px;
+      color: #5e17eb;
+      text-shadow: 1px 1px 0px #fff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .card p {
+      margin-bottom: 20px;
+      font-size: 1.05rem;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #5e17eb 0%, #8a2be2 100%);
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-decoration: none;
+      transition: all 0.3s;
+      border: 2px solid #4a00e0;
+      box-shadow: 0 5px 0 #4a00e0;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: 0.5s;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:hover {
+      background: linear-gradient(135deg, #8a2be2 0%, #5e17eb 100%);
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #4a00e0;
+    }
+    
+    footer {
+      text-align: center;
+      font-size: 1rem;
+      margin-top: 40px;
+      color: #5e17eb;
+      font-weight: bold;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 15px;
+      border: 2px dashed #5e17eb;
+      animation: fadeIn 1.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      0% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+    
+    /* Responsivitas untuk perangkat mobile */
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 2rem;
+      }
+      
+      .subtitle {
+        font-size: 1rem;
+      }
+      
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Efek gelembung latar belakang -->
+  <div class="bubbles">
+    <div class="bubble" style="left: 10%; animation-delay: 0.5s;"></div>
+    <div class="bubble" style="left: 20%; animation-delay: 1s;"></div>
+    <div class="bubble" style="left: 30%; animation-delay: 2s;"></div>
+    <div class="bubble" style="left: 40%; animation-delay: 1.5s;"></div>
+    <div class="bubble" style="left: 50%; animation-delay: 2.5s;"></div>
+    <div class="bubble" style="left: 60%; animation-delay: 0.8s;"></div>
+    <div class="bubble" style="left: 70%; animation-delay: 3s;"></div>
+    <div class="bubble" style="left: 80%; animation-delay: 1.2s;"></div>
+    <div class="bubble" style="left: 90%; animation-delay: 2.2s;"></div>
+  </div>
+
+  <header>
+    <h1>🐞 Petualangan Testing 🧪</h1>
+    <p class="subtitle">Temukan bug dan jadilah pahlawan kode!</p>
+  </header>
+
+  <!-- Back button -->
+  <div style="text-align: center; margin: 20px auto;">
+    <button onclick="window.location.href='../../menu/strategi.html'" class="btn" style="
+      background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+      border: 2px solid #ff4757;
+      box-shadow: 0 5px 0 #ff4757;
+      font-family: 'Comic Neue', cursive;
+      margin-bottom: 20px;
+    ">
+      <i class="fas fa-arrow-left"></i> Kembali ke Strategi
+    </button>
+  </div>
+
+  <div class="container">
+    <div class="card-grid">
+      <div class="card">
+        <h2><i class="fas fa-clipboard-list"></i> Rencana Petualangan</h2>
+        <p>Buat rencana seru untuk menemukan bug dan masalah dalam petualangan koding!</p>
+        <a href="rencana_pengujian.html" class="btn"><i class="fas fa-target"></i> Mulai Petualangan</a>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-balance-scale"></i> Uji Dua Ide</h2>
+        <p>Coba dua ide berbeda dan lihat mana yang lebih seru dan bekerja lebih baik!</p>
+        <a href="halaman_pengujian.html" class="btn"><i class="fas fa-search"></i> Bandingkan Ide</a>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-tasks"></i> Daftar Percobaan</h2>
+        <p>Buat daftar semua hal yang ingin kamu coba sebelum menyelesaikan petualangan!</p>
+        <a href="daftar_percobaan.html" class="btn"><i class="fas fa-pencil-alt"></i> Buat Daftar</a>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-bug"></i> Pemburu Bug</h2>
+        <p>Lacak semua bug yang kamu temukan dan lihat betapa hebatnya kamu menemukan mereka!</p>
+        <a href="pemburu_bug.html" class="btn"><i class="fas fa-search-plus"></i> Cari Bug</a>
+      </div>
+
+      <div class="card">
+        <h2><i class="fas fa-play-circle"></i> Jalankan Percobaan</h2>
+        <p>Jalankan petualangan testing dan lihat bagaimana kode kamu bekerja!</p>
+        <a href="jalankan_percobaan.html" class="btn"><i class="fas fa-rocket"></i> Mulai Percobaan</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 Petualangan Testing - Dibuat untuk petualangan koding yang menyenangkan! 🎉</p>
+  </footer>
+
+  <script>
+    // Tambahkan efek suara atau interaksi jika diinginkan
+    document.addEventListener('DOMContentLoaded', function() {
+      const cards = document.querySelectorAll('.card');
+      
+      cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+          this.style.zIndex = '10';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+          this.style.zIndex = '1';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

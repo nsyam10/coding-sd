@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun Seru</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+    
+    * {
+      box-sizing: border-box;
+      font-family: 'Fredoka One', cursive;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(120deg, #6ecbf5, #ff9de9);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      animation: float 8s infinite ease-in-out;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(10deg); }
+    }
+    
+    .register-container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      border: 5px solid #ffbd03;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+    
+    .character {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 15px;
+      background: #ffbd03;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 4px solid #ff8a00;
+    }
+    
+    .face {
+      width: 80px;
+      height: 80px;
+      background: #ffebaf;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .eye {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: #333;
+      border-radius: 50%;
+      top: 25px;
+    }
+    
+    .eye-left { left: 20px; }
+    .eye-right { right: 20px; }
+    
+    .smile {
+      position: absolute;
+      width: 40px;
+      height: 20px;
+      border-bottom: 4px solid #333;
+      border-radius: 0 0 50% 50%;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    
+    .register-container h2 {
+      margin-bottom: 20px;
+      color: #ff5eaa;
+      font-size: 28px;
+      text-shadow: 2px 2px 0px #ffd5e8;
+    }
+    
+    .input-container {
+      position: relative;
+      margin: 15px 0;
+    }
+    
+    .register-container input {
+      width: 100%;
+      padding: 15px 15px 15px 45px;
+      border-radius: 15px;
+      border: 3px solid #6ecbf5;
+      outline: none;
+      font-size: 16px;
+      background: #f0f9ff;
+      color: #2c87c1;
+    }
+    
+    .input-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6ecbf5;
+      font-size: 20px;
+    }
+    
+    .register-container input:focus {
+      border-color: #ff5eaa;
+      box-shadow: 0 0 10px rgba(255, 94, 170, 0.5);
+    }
+    
+    .register-container input:focus + .input-icon {
+      color: #ff5eaa;
+    }
+    
+    .register-container button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(to right, #ff5eaa, #6ecbf5);
+      color: #fff;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: all 0.3s;
+      box-shadow: 0 5px 0 #d04c8c;
+    }
+    
+    .register-container button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 #d04c8c;
+    }
+    
+    .register-container button:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #d04c8c;
+    }
+    
+    .register-container a {
+      display: block;
+      margin-top: 20px;
+      color: #6ecbf5;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    
+    .register-container a:hover {
+      text-decoration: underline;
+      color: #ff5eaa;
+    }
+    
+    .error-message {
+      color: #ff3366;
+      margin-top: 5px;
+      font-weight: bold;
+      display: none;
+      text-align: left;
+      font-size: 14px;
+      padding-left: 10px;
+    }
+    
+    .success-message {
+      color: #2ecc71;
+      margin-top: 10px;
+      font-weight: bold;
+      display: none;
+    }
+    
+    .password-strength {
+      height: 10px;
+      border-radius: 5px;
+      margin-top: 5px;
+      background: #eee;
+      overflow: hidden;
+    }
+    
+    .strength-meter {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Bubble elements for background -->
+  <div class="bubble" style="width: 80px; height: 80px; top: 10%; left: 10%; animation-delay: 0s;"></div>
+  <div class="bubble" style="width: 60px; height: 60px; top: 70%; left: 15%; animation-delay: 1s;"></div>
+  <div class="bubble" style="width: 100px; height: 100px; top: 20%; right: 10%; animation-delay: 2s;"></div>
+  <div class="bubble" style="width: 70px; height: 70px; bottom: 10%; right: 20%; animation-delay: 3s;"></div>
+  
+  <div class="register-container">
+    <div class="character">
+      <div class="face">
+        <div class="eye eye-left"></div>
+        <div class="eye eye-right"></div>
+        <div class="smile"></div>
+      </div>
+    </div>
+    
+    <h2>Daftar Akun Baru</h2>
+    <form onsubmit="return register(event)">
+      <div class="input-container">
+        <input type="text" id="fullname" placeholder="Nama Lengkap" required>
+        <div class="input-icon">👦</div>
+      </div>
+      
+      <div class="input-container">
+        <input type="email" id="email" placeholder="Email" required>
+        <div class="input-icon">📧</div>
+      </div>
+      
+      <div class="input-container">
+        <input type="text" id="username" placeholder="Username" required>
+        <div class="input-icon">🌟</div>
+      </div>
+      
+      <div class="input-container">
+        <input type="password" id="password" placeholder="Password" required oninput="checkPasswordStrength()">
+        <div class="input-icon">🔒</div>
+        <div class="password-strength">
+          <div id="strengthMeter" class="strength-meter"></div>
+        </div>
+      </div>
+      
+      <div class="input-container">
+        <input type="password" id="confirmPassword" placeholder="Konfirmasi Password" required oninput="checkPasswordMatch()">
+        <div class="input-icon">✅</div>
+        <div id="passwordMatchError" class="error-message">
+          Password tidak sama!
+        </div>
+      </div>
+      
+      <button type="submit">Daftar Sekarang</button>
+    </form>
+    
+    <div id="successMessage" class="success-message">
+      Pendaftaran berhasil! Mengalihkan...
+    </div>
+    
+    <a href="login.html">Sudah punya akun? Login</a>
+  </div>
+
+  <script>
+    function register(event) {
+      event.preventDefault();
+      const fullname = document.getElementById("fullname").value;
+      const email = document.getElementById("email").value;
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const errorMessage = document.getElementById("passwordMatchError");
+      const successMessage = document.getElementById("successMessage");
+
+      // Sembunyikan pesan sebelumnya
+      errorMessage.style.display = 'none';
+      successMessage.style.display = 'none';
+      
+      if(password !== confirmPassword) {
+        errorMessage.style.display = 'block';
+        
+        // Animasi karakter sedih
+        document.querySelector('.character').style.transform = 'scale(0.95)';
+        document.querySelector('.smile').style.height = '15px';
+        document.querySelector('.smile').style.borderBottom = '4px solid #ff3366';
+        document.querySelector('.smile').style.borderRadius = '50% 50% 0 0';
+        
+        // Kocok input field
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(input => {
+          input.style.borderColor = '#ff3366';
+          input.style.animation = 'shake 0.5s';
+          setTimeout(() => {
+            input.style.animation = '';
+          }, 500);
+        });
+        
+        return false;
+      }
+
+      // Animasi karakter senang
+      document.querySelector('.character').style.transform = 'scale(1.1)';
+      document.querySelector('.smile').style.height = '25px';
+      document.querySelector('.smile').style.borderBottom = '4px solid #333';
+      
+      successMessage.style.display = 'block';
+      
+      // Simulasi sukses daftar
+      setTimeout(function() {
+        alert("Registrasi berhasil! Selamat bergabung " + fullname + " (" + username + ")");
+        window.location.href = "login.html";
+      }, 1500);
+    }
+    
+    function checkPasswordMatch() {
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+      const errorMessage = document.getElementById("passwordMatchError");
+      
+      if (confirmPassword.length > 0 && password !== confirmPassword) {
+        errorMessage.style.display = 'block';
+      } else {
+        errorMessage.style.display = 'none';
+      }
+    }
+    
+    function checkPasswordStrength() {
+      const password = document.getElementById("password").value;
+      const strengthMeter = document.getElementById("strengthMeter");
+      
+      // Hitung kekuatan password
+      let strength = 0;
+      if (password.length > 5) strength += 25;
+      if (password.length > 7) strength += 25;
+      if (/[A-Z]/.test(password)) strength += 25;
+      if (/[0-9]/.test(password)) strength += 25;
+      
+      // Update meter
+      strengthMeter.style.width = strength + '%';
+      
+      // Update warna
+      if (strength < 50) {
+        strengthMeter.style.background = '#ff3366';
+      } else if (strength < 75) {
+        strengthMeter.style.background = '#ffbd03';
+      } else {
+        strengthMeter.style.background = '#2ecc71';
+      }
+    }
+    
+    // Tambahkan keyframe untuk animasi shake
+    const style = document.createElement('style');
+    style.innerHTML = `
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html> 

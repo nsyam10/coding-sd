@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laboratory - Belajar Coding SD</title>
+  <!-- Font ramah anak -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --text: #1e293b;
+      --primary: #25c2a0;
+      --secondary: #ffcc00;
+      --accent: #ff6b6b;
+      --purple: #7c4dff;
+      --blue: #4dabf7;
+      --card: #ffffff;
+      --muted: #e6f2ff;
+      --shadow: 0 10px 20px rgba(0, 0, 0, .07);
+      --radius-xl: 20px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Baloo 2', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg), #eaf6ff 40%, #e7fff6);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(90deg, var(--primary), var(--blue));
+      color: #fff;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #ffe082);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #7a4;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .15);
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      letter-spacing: .5px;
+      margin: 0
+    }
+
+    nav {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      flex: 1 1 100px;
+      text-align: center;
+      border: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      transition: transform .08s ease, box-shadow .2s;
+    }
+
+    .nav-btn.active {
+      /* outline: 4px solid rgba(255, 255, 255, .55) */
+      background-color: #e6f7ff;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 16px auto;
+      padding: 0 16px 80px
+    }
+
+    /* Kartu/section umum */
+    .section {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: none;
+      animation: pop .25s ease;
+    }
+
+    .section.active {
+      display: block
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(.98);
+        opacity: .4
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    /* LAB HEADER */
+    .lab-header {
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 50%, #c084fc 100%);
+      color: #fff;
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lab-header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="1" fill="rgba(255,255,255,0.2)"/><circle cx="40" cy="70" r="1.5" fill="rgba(255,255,255,0.15)"/><circle cx="90" cy="80" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="10" cy="60" r="1" fill="rgba(255,255,255,0.2)"/></svg>');
+      animation: float 20s infinite linear;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateX(-50%) translateY(-50%) rotate(0deg);
+      }
+
+      100% {
+        transform: translateX(-50%) translateY(-50%) rotate(360deg);
+      }
+    }
+
+    .lab-header h1 {
+      font-size: 2.5rem;
+      margin: 0 0 12px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, .3);
+      position: relative;
+      z-index: 1;
+    }
+
+    .lab-header p {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* QUICK ACCESS */
+    .quick-access {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .access-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .access-tile {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      border: 2px solid #e0f2fe;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .access-tile:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+      border-color: var(--primary);
+    }
+
+    .access-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 8px;
+      display: block
+    }
+
+    .access-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0 0 4px
+    }
+
+    .access-desc {
+      font-size: 0.85rem;
+      opacity: 0.7;
+      margin: 0
+    }
+
+    /* LAB EXPERIMENTS */
+    .lab-section {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .experiment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .experiment-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      border-left: 6px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .experiment-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, .15);
+    }
+
+    .exp-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px
+    }
+
+    .exp-emoji {
+      font-size: 2rem;
+      line-height: 1
+    }
+
+    .exp-info h4 {
+      margin: 0 0 4px;
+      color: var(--text);
+      font-size: 1.1rem
+    }
+
+    .exp-level {
+      background: var(--muted);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 600
+    }
+
+    .exp-desc {
+      margin: 0 0 16px;
+      line-height: 1.5;
+      opacity: 0.8
+    }
+
+    .exp-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 16px
+    }
+
+    .exp-features li {
+      padding: 4px 0;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .exp-features li::before {
+      content: '⚡';
+      color: var(--secondary)
+    }
+
+    .exp-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    .lab-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+
+    .lab-btn.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .lab-btn.secondary {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .lab-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.9
+    }
+
+    .exp-difficulty {
+      margin-left: auto;
+      display: flex;
+      gap: 2px;
+    }
+
+    .star {
+      color: var(--secondary);
+      font-size: 0.9rem
+    }
+
+    .star.empty {
+      opacity: 0.3
+    }
+
+    /* SANDBOX SECTION */
+    .sandbox-tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .sandbox-card {
+      background: linear-gradient(135deg, #fef3c7, #fcd34d);
+      border-radius: 18px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 3px solid transparent;
+    }
+
+    .sandbox-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, .2);
+      border-color: var(--secondary);
+    }
+
+    .sandbox-card.scratch {
+      background: linear-gradient(135deg, #fed7e2, #fbb6ce)
+    }
+
+    .sandbox-card.html {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0)
+    }
+
+    .sandbox-card.js {
+      background: linear-gradient(135deg, #fce7f3, #f9a8d4)
+    }
+
+    /* RECENT WORK */
+    .work-item {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .work-info h5 {
+      margin: 0 0 4px;
+      color: var(--text)
+    }
+
+    .work-info p {
+      margin: 0;
+      font-size: 0.8rem;
+      opacity: 0.6
+    }
+
+    .work-actions {
+      display: flex;
+      gap: 8px
+    }
+
+    .work-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: opacity 0.3s ease;
+    }
+
+    .work-btn:hover {
+      opacity: 0.8
+    }
+
+    /* STATS */
+    .lab-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #fff;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary)
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-top: 4px
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--primary);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      opacity: 0;
+      transform: translateY(100px);
+      transition: all 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media(max-width:768px) {
+      .lab-header h1 {
+        font-size: 2rem
+      }
+
+      .experiment-grid {
+        grid-template-columns: 1fr
+      }
+
+      .access-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .sandbox-tools {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* UTILITY */
+    .text-center {
+      text-align: center
+    }
+
+    .mb-16 {
+      margin-bottom: 16px
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">{ }</div>
+      <h1>Belajar Coding SD</h1>
+    </div>
+    <nav>
+      <button class="nav-btn" data-target="dashboard">🏠 Dashboard</button>
+      <button class="nav-btn" data-target="course">📚 Course</button>
+      <button class="nav-btn active" data-target="laboratory">🧪 Laboratory</button>
+      <button class="nav-btn" data-target="game">🎮 Game</button>
+      <button class="nav-btn" data-target="strategi">🧠 Strategi</button>
+      <button class="nav-btn" data-target="informasi">📖 Informasi</button>
+      <button class="nav-btn" data-target="profil">👦 Profil</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- LAB HEADER -->
+    <div class="lab-header">
+      <h1>🔬 Selamat Datang di Laboratory!</h1>
+      <p>Tempat eksperimen coding yang seru! Di sini kamu bisa bereksperimen dengan kode, membuat project keren, dan
+        menjelajahi dunia programming tanpa batas.</p>
+    </div>
+
+    <!-- QUICK ACCESS -->
+    <div class="quick-access">
+      <h2>⚡ Akses Cepat</h2>
+      <div class="access-grid">
+        <div class="access-tile" onclick="openSandbox('scratch')">
+          <span class="access-emoji">🎯</span>
+          <div class="access-title">Scratch Lab</div>
+          <div class="access-desc">Coding visual drag & drop</div>
+        </div>
+        <div class="access-tile" onclick="openSandbox('html')">
+          <span class="access-emoji">🌐</span>
+          <div class="access-title">HTML Playground</div>
+          <div class="access-desc">Buat halaman web</div>
+        </div>
+        <div class="access-tile" onclick="openSandbox('javascript')">
+          <span class="access-emoji">⚡</span>
+          <div class="access-title">Pengenalan</div>
+          <div class="access-desc">Coding interaktif</div>
+        </div>
+        <div class="access-tile" onclick="openExperiment('robot')">
+          <span class="access-emoji">🤖</span>
+          <div class="access-title">Robot Simulator</div>
+          <div class="access-desc">Program robot virtual</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAB STATISTICS -->
+    <div class="lab-section">
+      <h2>📊 Statistik Laboratory</h2>
+      <div class="lab-stats">
+        <div class="stat-card">
+          <div class="stat-number" id="totalExperiments">0</div>
+          <div class="stat-label">Eksperimen</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="totalProjects">0</div>
+          <div class="stat-label">Project Selesai</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="labTime">0</div>
+          <div class="stat-label">Menit di Lab</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="badgesEarned">1</div>
+          <div class="stat-label">Badge Lab</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIMENTS BY CLASS -->
+    <div class="lab-section">
+      <h2>🧬 Eksperimen Berdasarkan Level</h2>
+      <div class="experiment-grid">
+
+        <!-- KELAS 1 -->
+        <div class="experiment-card" style="border-left-color: #fcd34d">
+          <div class="exp-header">
+            <span class="exp-emoji">🌟</span>
+            <div class="exp-info">
+              <h4>Lab Level 1 - Algoritma Dasar</h4>
+              <span class="exp-level">PEMULA</span>
+            </div>
+          </div>
+          <p class="exp-desc">Eksperimen dengan urutan langkah, arah gerakan, dan pola sederhana menggunakan robot
+            virtual yang lucu.</p>
+          <ul class="exp-features">
+            <li>Robot Navigator - Gerakan dasar</li>
+            <li>Pattern Maker - Buat pola warna</li>
+            <li>Step Counter - Hitung langkah</li>
+            <li>Direction Game - Kiri, kanan, atas, bawah</li>
+          </ul>
+          <div class="exp-actions">
+            <button class="lab-btn primary" onclick="openLab('kelas1')">Buka Lab ▶</button>
+            <button class="lab-btn secondary" onclick="showInfo('kelas1')">Info</button>
+            <div class="exp-difficulty">
+              <span class="star">★</span>
+              <span class="star empty">★</span>
+              <span class="star empty">★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KELAS 2 -->
+        <div class="experiment-card" style="border-left-color: #c4b5fd">
+          <div class="exp-header">
+            <span class="exp-emoji">🚀</span>
+            <div class="exp-info">
+              <h4>Lab Level 2 - Loop & Kondisi</h4>
+              <span class="exp-level">DASAR</span>
+            </div>
+          </div>
+          <p class="exp-desc">Coba perulangan sederhana dan membuat keputusan dengan IF statement dalam lingkungan yang
+            interaktif.</p>
+          <ul class="exp-features">
+            <li>Loop Lab - Perulangan visual</li>
+            <li>Choice Maker - Pilihan IF-THEN</li>
+            <li>Shape Drawer - Gambar dengan kode</li>
+            <li>Sound Lab - Eksperimen suara</li>
+          </ul>
+          <div class="exp-actions">
+            <button class="lab-btn primary" onclick="openLab('kelas2')">Buka Lab ▶</button>
+            <button class="lab-btn secondary" onclick="showInfo('kelas2')">Info</button>
+            <div class="exp-difficulty">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star empty">★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KELAS 3 -->
+        <div class="experiment-card" style="border-left-color: #fbb6ce">
+          <div class="exp-header">
+            <span class="exp-emoji">🎮</span>
+            <div class="exp-info">
+              <h4>Lab Level 3 - Logic & Events</h4>
+              <span class="exp-level">MENENGAH</span>
+            </div>
+          </div>
+          <p class="exp-desc">Belajar logika kompleks, variabel, dan event handling untuk membuat interaksi yang
+            menarik.</p>
+          <ul class="exp-features">
+            <li>Logic Puzzle - Teka-teki logika</li>
+            <li>Variable Box - Kotak penyimpan data</li>
+            <li>Event Handler - Respon terhadap aksi</li>
+            <li>Mini Game Maker - Buat game sederhana</li>
+          </ul>
+          <div class="exp-actions">
+            <button class="lab-btn primary" onclick="openLab('kelas3')">Buka Lab ▶</button>
+            <button class="lab-btn secondary" onclick="showInfo('kelas3')">Info</button>
+            <div class="exp-difficulty">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KELAS 4 -->
+        <div class="experiment-card" style="border-left-color: #a7f3d0">
+          <div class="exp-header">
+            <span class="exp-emoji">🧩</span>
+            <div class="exp-info">
+              <h4>Lab Level 4 - Functions & Arrays</h4>
+              <span class="exp-level">MENENGAH</span>
+            </div>
+          </div>
+          <p class="exp-desc">Eksperimen dengan fungsi custom, array/list, dan membuat animasi sederhana yang keren.</p>
+          <ul class="exp-features">
+            <li>Function Builder - Buat fungsi sendiri</li>
+            <li>Array Explorer - Jelajahi struktur data</li>
+            <li>Animation Studio - Animasi objek</li>
+            <li>Game Engine - Framework game sederhana</li>
+          </ul>
+          <div class="exp-actions">
+            <button class="lab-btn primary" onclick="openLab('kelas4')">Buka Lab ▶</button>
+            <button class="lab-btn secondary" onclick="showInfo('kelas4')">Info</button>
+            <div class="exp-difficulty">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KELAS 5 -->
+        <div class="experiment-card" style="border-left-color: #f9a8d4">
+          <div class="exp-header">
+            <span class="exp-emoji">⚡</span>
+            <div class="exp-info">
+              <h4>Lab Level 5 - Advanced Algorithms</h4>
+              <span class="exp-level">LANJUT</span>
+            </div>
+          </div>
+          <p class="exp-desc">Kuasai algoritma pencarian, sorting, dan database sederhana dengan eksperimen yang
+            menantang.</p>
+          <ul class="exp-features">
+            <li>Search Algorithm - Algoritma pencarian</li>
+            <li>Sort Visualizer - Visualisasi sorting</li>
+            <li>Data Manager - Database sederhana</li>
+            <li>Performance Lab - Optimasi kode</li>
+          </ul>
+          <div class="exp-actions">
+            <button class="lab-btn primary" onclick="openLab('kelas5')">Buka Lab ▶</button>
+            <button class="lab-btn secondary" onclick="showInfo('kelas5')">Info</button>
+            <div class="exp-difficulty">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KELAS 6 -->
+        <div class="experiment-card" style="border-left-color: #7dd3fc">
+          <div class="exp-header">
+            <span class="exp-emoji">🏆</span>
+            <div class="exp-info">
+              <h4>Lab Level 6 - Web & AI</h4>
+              <span class="exp-level">EXPERT</span>
+            </div>
+          </div>
+          <p class="exp-desc">Jelajahi pemrograman web, kenalan dengan AI, dan kembangkan project besar yang menawan.
+          </p>
+          <ul class="exp-features">
+            <li>Web Studio - HTML, CSS, JavaScript</li>
+            <li>AI Playground - Machine Learning dasar</li>
+            <li>Project Manager - Kelola project besar</li>
+            <li>Portfolio Builder - Showcase karya</li>
+          </ul>
+          <div class="exp-actions">
+            <button class="lab-btn primary" onclick="openLab('kelas6')">Buka Lab ▶</button>
+            <button class="lab-btn secondary" onclick="showInfo('kelas6')">Info</button>
+            <div class="exp-difficulty">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CODING SANDBOX -->
+    <div class="lab-section">
+      <h2>🎨 Coding Sandbox</h2>
+      <p>Area bebas untuk bereksperimen! Tidak ada batasan, tidak ada target - hanya kamu, komputer, dan imajinasi tanpa
+        batas.</p>
+      <div class="sandbox-tools">
+
+        <div class="sandbox-card scratch" onclick="openSandbox('scratch')">
+          <div style="text-align:center">
+            <div style="font-size:3rem; margin-bottom:12px">🎯</div>
+            <h3 style="margin:0 0 8px; font-size:1.3rem">Scratch Mode</h3>
+            <p style="margin:0; opacity:0.8">Coding visual dengan drag & drop. Cocok untuk pemula yang ingin eksperimen
+              tanpa mengetik kode.</p>
+            <div style="margin-top:12px; font-size:0.9rem; color:#7c2d12">
+              <strong>✨ Fitur:</strong> Blok visual, Animasi, Suara, Sprite
+            </div>
+          </div>
+        </div>
+
+        <div class="sandbox-card html" onclick="openSandbox('html')">
+          <div style="text-align:center">
+            <div style="font-size:3rem; margin-bottom:12px">🌐</div>
+            <h3 style="margin:0 0 8px; font-size:1.3rem">HTML Playground</h3>
+            <p style="margin:0; opacity:0.8">Buat halaman web dengan HTML dan CSS. Live preview langsung terlihat
+              hasilnya!</p>
+            <div style="margin-top:12px; font-size:0.9rem; color:#065f46">
+              <strong>✨ Fitur:</strong> HTML Editor, CSS Styling, Live Preview
+            </div>
+          </div>
+        </div>
+
+        <div class="sandbox-card js" onclick="openSandbox('javascript')">
+          <div style="text-align:center">
+            <div style="font-size:3rem; margin-bottom:12px">⚡</div>
+            <h3 style="margin:0 0 8px; font-size:1.3rem">JavaScript Lab</h3>
+            <p style="margin:0; opacity:0.8">Coding interaktif dengan JavaScript. Buat game, animasi, dan aplikasi web
+              yang dinamis.</p>
+            <div style="margin-top:12px; font-size:0.9rem; color:#86198f">
+              <strong>✨ Fitur:</strong> JS Console, Canvas Drawing, Interactive UI
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT EXPERIMENTS -->
+    <div class="lab-section">
+      <h2>📝 Eksperimen Terakhir</h2>
+      <div id="recentWork">
+        <div class="work-item">
+          <div class="work-info">
+            <h5>🤖 Robot Navigator</h5>
+            <p>Terakhir diakses: 2 jam yang lalu • Level 1</p>
+          </div>
+          <div class="work-actions">
+            <button class="work-btn" onclick="continueWork('robot-nav')">Lanjut</button>
+            <button class="work-btn" style="background:#6b7280" onclick="shareWork('robot-nav')">Bagikan</button>
+          </div>
+        </div>
+
+        <div class="work-item">
+          <div class="work-info">
+            <h5>🎨 Pattern Maker</h5>
+            <p>Terakhir diakses: 1 hari yang lalu • Level 1</p>
+          </div>
+          <div class="work-actions">
+            <button class="work-btn" onclick="continueWork('pattern')">Lanjut</button>
+            <button class="work-btn" style="background:#6b7280" onclick="shareWork('pattern')">Bagikan</button>
+          </div>
+        </div>
+
+        <div class="work-item">
+          <div class="work-info">
+            <h5>🎮 Mini Game Project</h5>
+            <p>Terakhir diakses: 3 hari yang lalu • Level 3</p>
+          </div>
+          <div class="work-actions">
+            <button class="work-btn" onclick="continueWork('minigame')">Lanjut</button>
+            <button class="work-btn" style="background:#6b7280" onclick="shareWork('minigame')">Bagikan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Navigation handler
+    const navButtons = document.querySelectorAll('.nav-btn');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        const pageMap = {
+          dashboard: 'dashboard.html',
+          course: 'course.html',
+          laboratory: 'laboratory.html',
+          game: 'game.html',
+          strategi: 'strategi.html',
+          informasi: 'informasi.html',
+          profil: 'profil.html'
+        };
+        if (pageMap[target]) window.location.href = pageMap[target];
+      });
+    });
+
+    // ====== Data Management ======
+    const store = {
+      get() {
+        try {
+          return JSON.parse(localStorage.getItem('coding-sd') || '{}')
+        } catch (e) {
+          return {}
+        }
+      },
+      set(data) {
+        localStorage.setItem('coding-sd', JSON.stringify(data))
+      }
+    }
+
+    const state = Object.assign({
+      experiments: 0,
+      projects: 0,
+      labTime: 0,
+      labBadges: 1,
+      recentExperiments: []
+    }, store.get())
+
+    // ====== Toast Notification ======
+    function toast(message, duration = 3000) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, duration);
+    }
+
+    // ====== Navigasi ke Halaman ======
+    function openLab(kelas) {
+      // Mapping kelas ke file HTML sesuai struktur
+      const labUrls = {
+        kelas1: '../laboratory/lab_kelas1.html',
+        kelas2: '../laboratory/lab_kelas2.html',
+        kelas3: '../laboratory/lab_kelas3.html',
+        kelas4: '../laboratory/lab_kelas4.html',
+        kelas5: '../laboratory/lab_kelas5.html',
+        kelas6: '../laboratory/lab_kelas6.html'
+      };
+
+      if (labUrls[kelas]) {
+        toast(`Membuka Laboratory ${kelas.toUpperCase()}...`);
+        // Redirect langsung ke halaman
+        window.location.href = labUrls[kelas];
+      } else {
+        toast('Laboratory untuk kelas ini sedang dalam pengembangan!');
+      }
+
+      // Update statistik
+      state.experiments++;
+      state.labTime += Math.floor(Math.random() * 30) + 15;
+      updateStats();
+      persist();
+    }
+
+    function openSandbox(type) {
+      const sandboxUrls = {
+        scratch: '../laboratory/Scratch Lab.html',
+        html: '../laboratory/html_playground.html',
+        javascript: '../laboratory/pengenalan.html', // Mengarah ke HTML playground juga
+      };
+
+      if (sandboxUrls[type]) {
+        toast(`Membuka ${type.toUpperCase()} Sandbox...`);
+        // Redirect langsung ke halaman
+        window.location.href = sandboxUrls[type];
+      } else {
+        toast('Sandbox ini sedang dalam pengembangan!');
+      }
+
+      // Update statistik
+      state.experiments++;
+      state.labTime += Math.floor(Math.random() * 45) + 20;
+      updateStats();
+      persist();
+    }
+
+    function openExperiment(type) {
+      const experimentUrls = {
+        robot: '../laboratory/robotsimulator.html',
+        pengenalan: '../laboratory/pengenalan.html'
+      };
+
+      if (experimentUrls[type]) {
+        toast(`Membuka ${type} experiment...`);
+        // Redirect langsung ke halaman
+        window.location.href = experimentUrls[type];
+      } else {
+        toast('Eksperimen ini sedang dalam pengembangan!');
+      }
+
+      // Update statistik
+      state.experiments++;
+      updateStats();
+      persist();
+    }
+
+    function showInfo(kelas) {
+      const info = {
+        kelas1: 'Laboratory Level 1: Pengenalan algoritma dasar dengan visual yang menarik',
+        kelas2: 'Laboratory Level 2: Loop dan kondisi dengan contoh interaktif',
+        kelas3: 'Laboratory Level 3: Logika dan event handling untuk game sederhana',
+        kelas4: 'Laboratory Level 4: Fungsi dan array untuk program yang lebih kompleks',
+        kelas5: 'Laboratory Level 5: Algoritma lanjutan dan struktur data',
+        kelas6: 'Laboratory Level 6: Pemrograman web dan pengenalan AI'
+      };
+
+      toast(info[kelas] || 'Informasi tentang laboratory ini');
+    }
+
+    function continueWork(workId) {
+      toast(`Memuat pekerjaan ${workId}...`);
+      // Simulasi memuat pekerjaan yang sedang berjalan
+      setTimeout(() => {
+        // Redirect ke halaman yang sesuai berdasarkan workId
+        if (workId === 'robot-nav') window.location.href = 'robotsimulator.html';
+        else if (workId === 'pattern') window.location.href = 'lab_kelas1.html';
+        else if (workId === 'minigame') window.location.href = 'lab_kelas3.html';
+      }, 1000);
+    }
+
+    function shareWork(workId) {
+      toast(`Membagikan pekerjaan ${workId}...`);
+      // Simulasi berbagi pekerjaan
+    }
+
+    function updateStats() {
+      document.getElementById('totalExperiments').textContent = state.experiments;
+      document.getElementById('totalProjects').textContent = state.projects;
+      document.getElementById('labTime').textContent = state.labTime;
+      document.getElementById('badgesEarned').textContent = state.labBadges;
+    }
+
+    function persist() {
+      store.set(state);
+    }
+
+    // Initialize
+    updateStats();
+  </script>
+</body>
+
+</html>

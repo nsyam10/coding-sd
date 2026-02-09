@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>Level 18: Angka Terbesar & Terkecil</title>
+<style>
+  :root{
+    --pink:#ff6b6b; --pink-dark:#e03131;
+    --blue1:#4dc0ff; --blue2:#1c7ed6;
+    --orange1:#ff922b; --orange2:#e8590c;
+    --green1:#51cf66; --green2:#2f9e44;
+    --card:#ffffff; --bg1:#dff9fb; --bg2:#c7ecee;
+    --shadow:0 10px 24px rgba(0,0,0,.12);
+    --btnSize:84px; --btnFont:1.65rem;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Comic Sans MS','Poppins',cursive,sans-serif}
+  html,body{height:100%}
+  body{
+    min-height:100vh; display:flex; flex-direction:column;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:#243b55; -webkit-tap-highlight-color:transparent;
+  }
+
+  /* Tombol suara melayang */
+  .sound-fab{
+    position:fixed; top:12px; right:12px; z-index:1000;
+    border:none; border-radius:999px; padding:10px 14px; font-weight:900; cursor:pointer;
+    color:#fff; box-shadow:0 8px 16px rgba(0,0,0,.15);
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+  }
+  .sound-fab.off{ background:linear-gradient(135deg,#94a3b8,#64748b) }
+
+  /* ===== Header ===== */
+  .top{
+    width:100%; max-width:980px; margin:18px auto 0;
+    text-align:center; padding:8px 14px;
+  }
+  h1{
+    color:var(--pink); font-size:clamp(1.4rem,1.1rem + 1.4vw,2rem);
+    text-shadow:2px 2px 0 #ffe066; margin-bottom:6px;
+  }
+  .subtitle{
+    color:#1971c2; font-weight:700; font-size:1rem;
+    background:#fff3bf; display:inline-block; padding:6px 12px; border-radius:999px;
+    border:2px dashed #ffd43b;
+  }
+
+  /* ===== Kartu utama ===== */
+  .container{
+    width:100%; max-width:980px; margin:10px auto 16px;
+    background:var(--card); border-radius:16px; padding:16px;
+    box-shadow:var(--shadow);
+  }
+
+  .instructions{
+    background:#ffe066; border-radius:14px; padding:12px; text-align:center;
+    color:#333; font-size:1.05rem; box-shadow:0 4px #ffd000; margin-bottom:12px;
+  }
+
+  /* Mode switch */
+  .mode-selector{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:8px 0 12px}
+  .mode-btn{
+    border:none; border-radius:999px; padding:10px 16px; font-weight:900; cursor:pointer; color:#fff;
+    box-shadow:0 6px 14px rgba(0,0,0,.12); position:relative; overflow:hidden;
+  }
+  .mode-btn::after{content:''; position:absolute; inset:0; background:rgba(255,255,255,.24); opacity:0; transition:.25s}
+  .mode-btn:hover::after{opacity:1}
+  .mode-besar{background:linear-gradient(135deg,var(--blue1),var(--blue2))}
+  .mode-kecil{background:linear-gradient(135deg,var(--orange1),var(--orange2))}
+  .mode-btn.active{outline:3px solid #fff; box-shadow:0 0 0 4px rgba(76,155,255,.35)}
+
+  /* Progress */
+  .progress-wrap{
+    background:#f1f3f5; border-radius:12px; padding:10px;
+    display:grid; gap:8px; margin-bottom:12px;
+  }
+  .progress-top{display:flex; justify-content:space-between; font-weight:900; color:#334155}
+  .progress-bar-wrap{height:18px; border-radius:10px; background:#e9ecef; overflow:hidden}
+  .progress-bar{height:100%; width:0%; background:linear-gradient(90deg,var(--blue1),#339af0); transition:.5s}
+
+  /* Soal */
+  .question-container{display:grid; gap:12px}
+  @media(min-width:760px){ .question-container{grid-template-columns:1fr 1fr} }
+
+  .question-box{
+    background:#f8f9fa; border-radius:14px; padding:14px;
+    box-shadow:0 6px 16px rgba(0,0,0,.08); border:2px solid #dee2e6;
+  }
+  .question-title{
+    color:#1f6feb; font-size:1.05rem; font-weight:900;
+    display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;
+  }
+  .tiny-hint{color:#6b7280; font-size:.9rem}
+
+  .options-grid{
+    display:grid; grid-template-columns:repeat(3, minmax(72px,1fr));
+    gap:10px; justify-items:center; align-items:center;
+  }
+
+  .number-btn{
+    width:var(--btnSize); height:var(--btnSize); border-radius:50%;
+    border:none; cursor:pointer; font-weight:900; font-size:var(--btnFont); color:#fff;
+    background:linear-gradient(145deg,var(--orange1),#f76707);
+    box-shadow:0 6px 0 #c92a2a, 0 8px 18px rgba(0,0,0,.12);
+    transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    display:grid; place-items:center;
+  }
+  .number-btn:active{transform:translateY(2px); box-shadow:0 3px 0 #a61e1e}
+  .number-btn:hover{filter:brightness(1.05)}
+
+  .number-btn.completed{background:linear-gradient(145deg,var(--green1),var(--green2)) !important; box-shadow:0 6px 0 #1b7c33 !important}
+  .number-btn.incorrect{background:linear-gradient(145deg,var(--pink),#d6336c) !important; box-shadow:0 6px 0 #a61e4d !important}
+
+  .feedback{display:none; margin-top:12px; padding:12px; border-radius:12px; font-weight:900; text-align:center}
+  .feedback.success{background:#d3f9d8; color:#2b8a3e; border:2px solid #8ce99a}
+  .feedback.error{background:#ffe3e3; color:#c92a2a; border:2px solid #ffa8a8}
+
+  .restart-button{
+    background:linear-gradient(135deg,#ffd43b,#fab005); color:#333; font-weight:900;
+    border:none; padding:12px 18px; border-radius:999px; cursor:pointer; display:block; margin:12px auto 0;
+    box-shadow:0 6px 0 #d9480f; transition:transform .15s ease;
+  }
+  .restart-button:active{transform:translateY(2px)}
+
+  .nav-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; margin-top:14px}
+  .nav-button{
+    background:linear-gradient(135deg,var(--blue1),var(--blue2)); color:#fff; font-weight:900;
+    border:none; padding:12px 18px; border-radius:12px; text-decoration:none; display:inline-block;
+    box-shadow:0 6px 0 #1864ab; transition:transform .15s ease;
+  }
+  .nav-button:active{transform:translateY(2px)}
+
+  .next-level-btn{
+    display:none; width:100%; max-width:340px; margin:10px auto 0; text-align:center;
+    background:linear-gradient(135deg,var(--pink),var(--pink-dark)); color:#fff;
+    border:none; border-radius:50px; padding:14px 22px; font-size:1.1rem; font-weight:900; cursor:pointer;
+    box-shadow:0 8px 0 #a61e1e, 0 10px 22px rgba(0,0,0,.2); animation:bounce 1.1s infinite;
+  }
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  .notification{
+    position:fixed; top:60px; left:50%; transform:translateX(-50%);
+    padding:12px 16px; border-radius:999px; font-weight:900; color:#fff; z-index:999;
+    opacity:0; transition:.35s; box-shadow:0 8px 20px rgba(0,0,0,.18);
+  }
+  .notification.show{opacity:1}
+  .notification.success{background:linear-gradient(135deg,var(--green1),var(--green2))}
+  .notification.error{background:linear-gradient(135deg,var(--pink),#d6336c)}
+
+  @media (max-width:520px){
+    :root{ --btnSize:76px; --btnFont:1.48rem }
+    .question-title{font-size:1rem}
+  }
+  @media (max-width:380px){
+    :root{ --btnSize:70px; --btnFont:1.35rem }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Toggle Suara -->
+  <button id="soundBtn" class="sound-fab">🔊 Suara: ON</button>
+
+  <div class="top">
+    <h1>Level 18: Angka Terbesar & Terkecil</h1>
+    <div class="subtitle">Belajar membandingkan angka</div>
+  </div>
+
+  <div id="notification" class="notification"></div>
+
+  <div class="container">
+    <div class="instructions">
+      Pilih mode permainan, lalu ketuk angka <b><span id="mode-text">terbesar</span></b> pada setiap soal.
+    </div>
+
+    <div class="mode-selector">
+      <button class="mode-btn mode-besar active" id="modeBig">Cari Angka Terbesar</button>
+      <button class="mode-btn mode-kecil" id="modeSmall">Cari Angka Terkecil</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="progressLabel">Soal: 0 / 10</span>
+        <span id="scoreLabel">Skor: 0</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <div id="questionContainer" class="question-container"></div>
+
+    <button class="restart-button" id="restartBtn">↺ Restart Level</button>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="nav-row">
+      <a href="course.html" class="nav-button">← Back</a>
+      <button class="next-level-btn" id="nextLevelBtn">Next level →</button>
+    </div>
+  </div>
+
+  <footer style="text-align:center; color:#4d9de0; padding:10px 12px; font-size:.95rem; margin-bottom:10px">
+    © Game Edukasi – Level 18
+  </footer>
+
+<script>
+  /* ====== AUDIO (Web Audio API) ====== */
+  let audioCtx = null, soundOn = true;
+  function ensureAudio(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } }
+  function playTone(freq=440, dur=0.12, type='sine', vol=0.22, glideTo=null){
+    if(!soundOn) return;
+    ensureAudio();
+    const t0 = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if(glideTo) osc.frequency.linearRampToValueAtTime(glideTo, t0 + dur);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  }
+  const sClick = ()=> playTone(560, .08, 'square', .16);
+  const sRight = ()=> { playTone(700, .10, 'triangle', .22); setTimeout(()=>playTone(900, .12, 'triangle', .22), 110); };
+  const sWrong = ()=> playTone(230, .18, 'sawtooth', .24, 160);
+  const sWin   = ()=> { playTone(523, .12, 'sine', .24); setTimeout(()=>playTone(659,.14,'sine',.24),130); setTimeout(()=>playTone(784,.18,'sine',.26),280); };
+
+  // Toggle suara
+  const soundBtn = document.getElementById('soundBtn');
+  soundBtn.addEventListener('click', ()=>{
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+    soundBtn.classList.toggle('off', !soundOn);
+    if(soundOn) sClick();
+    if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+  });
+  // Aktifkan audio di tap pertama (kebijakan mobile)
+  window.addEventListener('pointerdown', ()=>{ ensureAudio(); if(audioCtx.state==='suspended') audioCtx.resume(); }, {once:true});
+
+  /* ===== STATE ===== */
+  let currentMode = 'besar';
+  let questions = [];
+  let score = 0;
+  let completed = 0;
+  let finished = false;
+
+  /* ===== UTIL ===== */
+  const $ = (s)=>document.querySelector(s);
+  function notify(msg, ok=true){
+    const n = $('#notification');
+    n.textContent = msg;
+    n.className = 'notification ' + (ok ? 'success' : 'error') + ' show';
+    setTimeout(()=>{ n.classList.remove('show'); }, 2000);
+  }
+  const rand = (min,max)=>Math.floor(Math.random()*(max-min+1))+min;
+
+  function makeQuestions(){
+    questions = [];
+    for(let i=0;i<10;i++){
+      const minR = 1 + i*3;
+      const maxR = 40 + i*6;
+      const arr = [rand(minR,maxR), rand(minR,maxR), rand(minR,maxR)];
+      const correct = currentMode==='besar' ? Math.max(...arr) : Math.min(...arr);
+      questions.push({numbers:arr, correct});
+    }
+  }
+
+  /* ===== RENDER ===== */
+  function render(){
+    const wrap = $('#questionContainer');
+    wrap.innerHTML = '';
+
+    questions.forEach((q,idx)=>{
+      const box = document.createElement('div');
+      box.className = 'question-box';
+      const hint = currentMode==='besar' ? 'Pilih angka TERBESAR' : 'Pilih angka TERKECIL';
+      const options = q.numbers.map(n=>(
+        `<button class="number-btn" aria-label="angka ${n}" onclick="checkAnswer(${n},${q.correct},${idx}, this)">${n}</button>`
+      )).join('');
+
+      box.innerHTML = `
+        <div class="question-title">
+          <span>Soal ${idx+1}</span>
+          <span class="tiny-hint">${hint}</span>
+        </div>
+        <div class="options-grid">${options}</div>
+      `;
+      wrap.appendChild(box);
+    });
+
+    updateProgress();
+  }
+
+  /* ===== LOGIC ===== */
+  function setMode(mode){
+    sClick();
+    currentMode = mode;
+    $('#mode-text').textContent = mode==='besar' ? 'terbesar' : 'terkecil';
+    $('#modeBig').classList.toggle('active', mode==='besar');
+    $('#modeSmall').classList.toggle('active', mode==='kecil');
+    resetGame(true);
+  }
+
+  function resetGame(silent=false){
+    score = 0; completed = 0; finished = false;
+    makeQuestions(); render();
+    $('#feedback').style.display='none';
+    $('#nextLevelBtn').style.display='none';
+    if(!silent) notify('Permainan dimulai ulang. Semangat!', true);
+  }
+
+  function checkAnswer(selected, correct, idx, el){
+    if(finished) return;
+    sClick();
+
+    // disable semua tombol di soal ini
+    const card = document.querySelectorAll('.question-box')[idx];
+    card.querySelectorAll('.number-btn').forEach(b=>b.disabled=true);
+
+    if(selected === correct){
+      el.classList.add('completed');
+      score++;
+      notify('Benar! 🎉', true);
+      sRight();
+    }else{
+      el.classList.add('incorrect');
+      // tandai jawaban benar
+      card.querySelectorAll('.number-btn').forEach(b=>{
+        if(parseInt(b.textContent,10)===correct){ b.classList.add('completed'); }
+      });
+      notify('Kurang tepat 😅', false);
+      sWrong();
+    }
+
+    completed++;
+    updateProgress();
+
+    if(completed === questions.length){
+      finished = true;
+      const fb = $('#feedback');
+      if(score === questions.length){
+        fb.className = 'feedback success';
+        fb.textContent = 'Sempurna! Semua benar! 🎉';
+        sWin();
+      }else{
+        fb.className = 'feedback error';
+        fb.textContent = `Selesai! Skor kamu: ${score}/${questions.length}`;
+      }
+      fb.style.display = 'block';
+      $('#nextLevelBtn').style.display = 'block';
+      const ul = parseInt(localStorage.getItem('unlockedLevel')) || 18;
+      if(ul < 19) localStorage.setItem('unlockedLevel','19');
+    }
+  }
+  window.checkAnswer = checkAnswer; // dipakai oleh onclick
+
+  function updateProgress(){
+    $('#progressBar').style.width = (completed/questions.length*100) + '%';
+    $('#progressLabel').textContent = `Soal: ${completed} / ${questions.length}`;
+    $('#scoreLabel').textContent = `Skor: ${score}`;
+  }
+
+  /* ===== EVENTS ===== */
+  $('#modeBig').addEventListener('click', ()=>setMode('besar'));
+  $('#modeSmall').addEventListener('click', ()=>setMode('kecil'));
+  $('#restartBtn').addEventListener('click', ()=>{ sClick(); resetGame(); });
+  $('#nextLevelBtn').addEventListener('click', ()=>{
+    sClick();
+    if(finished) location.href='level19.html'; else notify('Selesaikan semua soal dulu ya!', false);
+  });
+
+  /* BOOT */
+  window.addEventListener('load', ()=>{
+    makeQuestions(); render();
+    const ul = parseInt(localStorage.getItem('unlockedLevel')) || 18;
+    if(ul > 18) $('#nextLevelBtn').style.display='block';
+  });
+</script>
+</body>
+</html>

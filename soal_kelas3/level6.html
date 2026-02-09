@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 6 - Penjumlahan Titik</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", Arial, sans-serif;
+      background: linear-gradient(135deg, #fff59d, #ffe082);
+      margin: 0; padding: 0;
+      display: flex; flex-direction: column;
+      min-height: 100vh;
+    }
+    header { background:#f57f17; color:white; padding:20px; text-align:center; }
+    main { flex:1; padding:20px; }
+    .question {
+      background:#fffde7;
+      border-radius:15px;
+      padding:15px;
+      margin:10px 0;
+      box-shadow:0 4px 6px rgba(0,0,0,0.2);
+    }
+    input[type="number"] {
+      width:60px;
+      padding:5px;
+      margin:5px;
+      border-radius:5px;
+      border:1px solid #ccc;
+      text-align:center;
+    }
+    button {
+      margin: 5px; padding: 10px 20px;
+      border:none; border-radius:8px;
+      cursor:pointer; font-size:14px;
+    }
+    .back { background:#e53935; color:white; }
+    .restart { background:#fbc02d; }
+    .next { background:#43a047; color:white; }
+    footer { background:#f57f17; color:white; text-align:center; padding:15px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Level 6 - Penjumlahan Titik</h1>
+    <p>Isi kotak kosong dengan angka sehingga hasil penjumlahannya sesuai dengan angka di atas 🔢</p>
+  </header>
+
+  <main>
+    <form id="quizForm">
+      <div class="question">Target = 8 <br>
+        <input type="number" name="q1a"> + <input type="number" name="q1b">
+      </div>
+
+      <div class="question">Target = 6 <br>
+        <input type="number" name="q2a"> + <input type="number" name="q2b">
+      </div>
+
+      <div class="question">Target = 9 <br>
+        <input type="number" name="q3a"> + <input type="number" name="q3b">
+      </div>
+
+      <div class="question">Target = 10 <br>
+        <input type="number" name="q4a"> + <input type="number" name="q4b">
+      </div>
+
+      <div class="question">Target = 7 <br>
+        <input type="number" name="q5a"> + <input type="number" name="q5b">
+      </div>
+
+      <div class="question">Target = 5 <br>
+        <input type="number" name="q6a"> + <input type="number" name="q6b">
+      </div>
+
+      <div class="question">Target = 8 <br>
+        <input type="number" name="q7a"> + <input type="number" name="q7b">
+      </div>
+
+      <div class="question">Target = 10 <br>
+        <input type="number" name="q8a"> + <input type="number" name="q8b">
+      </div>
+
+      <div class="question">Target = 9 <br>
+        <input type="number" name="q9a"> + <input type="number" name="q9b">
+      </div>
+
+      <button type="button" onclick="checkAnswers()">Cek Jawaban</button>
+    </form>
+    <p id="result"></p>
+
+    <div>
+      <button class="back" onclick="window.location.href='course.html'">⬅ Back</button>
+      <button class="restart" onclick="window.location.reload()">🔄 Restart</button>
+      <button class="next" id="nextBtn" disabled>Next ➡</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>🎲 Level 6 - Belajar Penjumlahan dengan Titik</p>
+  </footer>
+
+  <script>
+    function checkAnswers() {
+      const f = document.getElementById("quizForm");
+      let score = 0;
+
+      // Cek semua target
+      if(Number(f.q1a.value) + Number(f.q1b.value) === 8) score++;
+      if(Number(f.q2a.value) + Number(f.q2b.value) === 6) score++;
+      if(Number(f.q3a.value) + Number(f.q3b.value) === 9) score++;
+      if(Number(f.q4a.value) + Number(f.q4b.value) === 10) score++;
+      if(Number(f.q5a.value) + Number(f.q5b.value) === 7) score++;
+      if(Number(f.q6a.value) + Number(f.q6b.value) === 5) score++;
+      if(Number(f.q7a.value) + Number(f.q7b.value) === 8) score++;
+      if(Number(f.q8a.value) + Number(f.q8b.value) === 10) score++;
+      if(Number(f.q9a.value) + Number(f.q9b.value) === 9) score++;
+
+      const result = document.getElementById("result");
+      result.innerHTML = "Skor kamu: " + score + "/9";
+
+      if(score === 9) {
+        alert("🎉 Selamat! Semua jawaban benar. Level 6 selesai.");
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("nextBtn").onclick = function() {
+          window.location.href = "level7.html";
+        };
+      } else {
+        alert("❌ Masih ada yang salah. Coba lagi ya!");
+      }
+    }
+  </script>
+</body>
+</html>

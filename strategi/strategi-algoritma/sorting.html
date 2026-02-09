@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sorting Game - Fix Bug</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #FF6B6B; 
+  --secondary: #4ECDC4; 
+  --accent: #FFE66D; 
+  --dark: #292F36; 
+  --light: #F7FFF7;
+  --success: #06d6a0;
+  --blue: #3a86ff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Fredoka', sans-serif;
+  background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+h1 {
+  color: var(--primary);
+  margin: 10px 0;
+  text-shadow: 2px 2px 0 rgba(0,0,0,.1);
+  font-size: 2.2rem;
+  text-align: center;
+}
+
+.container {
+  max-width: 800px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 25px;
+  margin: 20px 0;
+  box-shadow: 0 10px 25px rgba(0,0,0,.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+}
+
+.instructions {
+  background: #fff;
+  border-radius: 15px;
+  padding: 15px;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 8px rgba(0,0,0,.1);
+  border-left: 4px solid var(--secondary);
+}
+
+.level-info {
+  background: var(--secondary);
+  color: #fff;
+  padding: 10px 25px;
+  border-radius: 25px;
+  display: inline-block;
+  margin: 10px 0;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(0,0,0,.15);
+}
+
+.progress-container {
+  width: 100%;
+  height: 15px;
+  background: #eee;
+  border-radius: 10px;
+  margin: 15px 0;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.1);
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(to right, var(--secondary), var(--blue));
+  border-radius: 10px;
+  width: 0%;
+  transition: width .5s ease;
+}
+
+.items-container, .slots-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.7);
+  min-height: 120px;
+  margin: 15px 0;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.05);
+}
+
+.item, .slot {
+  width: 80px;
+  height: 80px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  transition: all .3s;
+  user-select: none;
+}
+
+.item {
+  background: var(--light);
+  border: 3px solid var(--primary);
+  cursor: grab;
+  box-shadow: 0 4px 8px rgba(0,0,0,.1);
+}
+
+.item:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 6px 12px rgba(0,0,0,.15);
+}
+
+.item.dragging {
+  opacity: .6;
+  transform: scale(1.1) rotate(5deg);
+}
+
+.slot {
+  border: 3px dashed var(--secondary);
+  background: rgba(78, 205, 196, 0.1);
+}
+
+.slot.filled {
+  border-style: solid;
+  background: #e8fcf9;
+}
+
+.slot.correct {
+  background: #9AECDB !important; 
+  border-color: var(--success);
+  box-shadow: 0 0 10px rgba(6, 214, 160, 0.4);
+}
+
+.feedback {
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-align: center;
+  min-height: 50px;
+  margin-top: 15px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.score-box {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: var(--dark);
+  margin-bottom: 15px;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 10px 20px;
+  border-radius: 25px;
+  box-shadow: 0 4px 8px rgba(0,0,0,.1);
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 25px;
+  font-family: 'Fredoka', sans-serif;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1rem;
+  transition: all .3s;
+  box-shadow: 0 4px 8px rgba(0,0,0,.15);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#reset {
+  background: var(--primary);
+  color: #fff;
+}
+
+#reset:hover {
+  background: #ff5252;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0,0,0,.2);
+}
+
+#nextLevel {
+  background: var(--accent);
+  color: var(--dark);
+  display: none;
+}
+
+#nextLevel:hover {
+  background: #ffdc4a;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0,0,0,.2);
+}
+
+/* Footer Styles */
+footer {
+  text-align: center;
+  padding: 20px;
+  margin-top: 30px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 800px;
+}
+
+.footer-content {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.footer-back-btn {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 12px 24px;
+  border-radius: 16px;
+  background: linear-gradient(to right, var(--primary), var(--secondary));
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.footer-back-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(to right, var(--secondary), var(--primary));
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .item, .slot {
+    width: 65px;
+    height: 65px;
+    font-size: 20px;
+  }
+  
+  h1 {
+    font-size: 1.8rem;
+  }
+  
+  .container {
+    padding: 15px;
+  }
+  
+  .controls {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Animations */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.bounce {
+  animation: bounce 0.5s;
+}
+
+.pulse {
+  animation: pulse 0.5s;
+}
+
+/* Celebration effect */
+.celebration {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--primary);
+  opacity: 0.8;
+}
+
+/* Hint button */
+.hint-button {
+  background: var(--blue);
+  color: white;
+  margin-left: 10px;
+}
+
+.hint-button:hover {
+  background: #2a75ff;
+}
+
+.hint-container {
+  margin-top: 10px;
+  padding: 10px;
+  background: #e3f2fd;
+  border-radius: 10px;
+  display: none;
+}
+</style>
+</head>
+<body>
+<h1>🎮 Sorting Game - 10 Soal Acak 🎉</h1>
+
+<div class="score-box">Skor: <span id="score">0</span></div>
+
+<div class="instructions">
+  <p id="instruksi">Seret item ke kotak sesuai urutan!</p>
+</div>
+
+<div class="hint-container" id="hintContainer">
+  <p id="hintText"></p>
+</div>
+
+<div class="container">
+  <div class="level-info" id="levelTitle">Soal 1</div>
+  <div class="progress-container"><div id="progressBar" class="progress-bar"></div></div>
+
+  <div class="items-container" id="items"></div>
+  <div class="slots-container" id="slots"></div>
+
+  <div class="feedback" id="message"></div>
+
+  <div class="controls">
+    <button id="reset"><i class="fas fa-redo"></i> Ulangi</button>
+    <button id="hintButton" class="hint-button"><i class="fas fa-lightbulb"></i> Petunjuk</button>
+    <button id="nextLevel"><i class="fas fa-arrow-right"></i> Soal Selanjutnya</button>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-content">
+    <p><strong>Belajar Coding SD</strong> - Tempat seru untuk belajar pemrograman!</p>
+  
+    <!-- Tombol Back di Footer -->
+    <a href="strategi-algoritma.html" class="footer-back-btn">
+      <i class="fas fa-arrow-left"></i> Back
+    </a>
+  </div>
+</footer>
+
+<audio id="successSound" src="https://www.soundjay.com/misc/success-bell-01.mp3"></audio>
+<audio id="completeSound" src="https://www.soundjay.com/human/applause-01.mp3"></audio>
+
+<script>
+// BANK SOAL
+const bankSoal = [
+  {data:[1,2,3,4], instruksi:"Urutkan angka kecil ke besar 🔢", hint:"Angka 1 adalah yang terkecil, diikuti 2, 3, dan 4"},
+  {data:[5,2,8,1], instruksi:"Urutkan angka kecil ke besar 🔢", hint:"Urutkan dari angka terkecil (1) ke terbesar (8)"},
+  {data:[3,1,4,2], instruksi:"Urutkan angka kecil ke besar 🔢", hint:"Urutan yang benar: 1, 2, 3, 4"},
+  {data:["Merah","Hijau","Biru","Kuning"], instruksi:"Urutkan sesuai urutan pelangi 🌈", hint:"Urutan warna pelangi: Merah, Kuning, Hijau, Biru"},
+  {data:["●","■","▲","★"], instruksi:"Urutkan dari bentuk sederhana ke kompleks 🔺", hint:"Lingkaran paling sederhana, lalu kotak, segitiga, dan bintang paling kompleks"},
+  {data:[9,7,5,3], instruksi:"Urutkan angka kecil ke besar 🔢", hint:"Urutkan dari angka terkecil (3) ke terbesar (9)"},
+  {data:["Senin","Selasa","Rabu","Kamis"], instruksi:"Urutkan hari sesuai urutan 📅", hint:"Urutan hari: Senin, Selasa, Rabu, Kamis"},
+  {data:["A","B","C","D"], instruksi:"Urutkan huruf dari abjad awal 🔤", hint:"Urutan abjad: A, B, C, D"},
+  {data:[10,20,30,40], instruksi:"Urutkan angka dari kecil ke besar 🔢", hint:"Angka sudah berurutan dari kecil ke besar"},
+  {data:["Jan","Feb","Mar","Apr"], instruksi:"Urutkan bulan pertama sampai April 📆", hint:"Urutan bulan: Januari, Februari, Maret, April"},
+  {data:[8,6,4,2], instruksi:"Urutkan angka kecil ke besar 🔢", hint:"Urutkan dari angka terkecil (2) ke terbesar (8)"},
+  {data:["🐶","🐱","🐭","🐹"], instruksi:"Urutkan hewan sesuai urutan abjad nama Indonesia 🐾", hint:"Urutan: Kucing (🐱), Marmut (🐹), Mencit (🐭), Anjing (🐶)"}
+];
+
+// Ambil 10 random soal
+function getRandomSoal(arr, n) {
+  const copy = [...arr];
+  const result = [];
+  for (let i = 0; i < n; i++) {
+    const idx = Math.floor(Math.random() * copy.length);
+    result.push(copy[idx]);
+    copy.splice(idx, 1);
+  }
+  return result;
+}
+
+let soalList = getRandomSoal(bankSoal, 10);
+let current = 0;
+let score = 0;
+
+function shuffle(arr) {
+  const newArr = [...arr];
+  for (let i = newArr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+  }
+  return newArr;
+}
+
+function loadSoal() {
+  if (current >= soalList.length) {
+    document.getElementById("levelTitle").textContent = "🏆 Semua soal selesai!";
+    document.getElementById("items").innerHTML = "";
+    document.getElementById("slots").innerHTML = "";
+    document.getElementById("message").textContent = "🎉 Hebat! Skor Akhir kamu: " + score;
+    document.getElementById("completeSound").play();
+    document.getElementById("nextLevel").style.display = "none";
+    document.getElementById("hintButton").style.display = "none";
+    createCelebration();
+    return;
+  }
+
+  const soal = soalList[current];
+  document.getElementById("levelTitle").textContent = "Soal " + (current + 1) + " dari 10";
+  document.getElementById("instruksi").textContent = soal.instruksi;
+  document.getElementById("message").textContent = "";
+  document.getElementById("nextLevel").style.display = "none";
+  document.getElementById("hintContainer").style.display = "none";
+  document.getElementById("progressBar").style.width = ((current) / soalList.length * 100) + "%";
+
+  const itemsDiv = document.getElementById("items");
+  const slotsDiv = document.getElementById("slots");
+  itemsDiv.innerHTML = "";
+  slotsDiv.innerHTML = "";
+
+  // buat items acak
+  shuffle([...soal.data]).forEach(val => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.draggable = true;
+    div.textContent = val;
+    div.dataset.value = val; // simpan nilai asli
+    
+    div.addEventListener("dragstart", (e) => {
+      div.classList.add("dragging");
+      e.dataTransfer.setData("text/plain", val);
+    });
+    
+    div.addEventListener("dragend", () => {
+      div.classList.remove("dragging");
+    });
+    
+    itemsDiv.appendChild(div);
+  });
+
+  // buat slot sesuai jawaban benar
+  soal.data.forEach(val => {
+    const div = document.createElement("div");
+    div.className = "slot";
+    div.dataset.expected = val;
+    
+    div.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      div.style.background = "rgba(78, 205, 196, 0.3)";
+    });
+    
+    div.addEventListener("dragleave", () => {
+      div.style.background = "";
+    });
+    
+    div.addEventListener("drop", (e) => {
+      e.preventDefault();
+      div.style.background = "";
+      const draggedValue = e.dataTransfer.getData("text/plain");
+      const draggedElement = document.querySelector('.item.dragging');
+      
+      if (draggedElement && !div.hasChildNodes()) {
+        div.appendChild(draggedElement);
+        div.classList.add("filled");
+        checkWin();
+      }
+    });
+    
+    slotsDiv.appendChild(div);
+  });
+}
+
+function checkWin() {
+  const slots = document.querySelectorAll(".slot");
+  let allCorrect = true;
+  
+  for (let slot of slots) {
+    if (!slot.hasChildNodes()) {
+      allCorrect = false;
+      break;
+    }
+    
+    const slotValue = slot.children[0].dataset.value;
+    const expectedValue = slot.dataset.expected;
+    
+    if (slotValue !== expectedValue) {
+      allCorrect = false;
+      break;
+    }
+  }
+  
+  if (allCorrect) {
+    document.getElementById("message").textContent = "✅ Betul!";
+    document.getElementById("message").classList.add("pulse");
+    document.getElementById("successSound").play();
+    score += 10;
+    document.getElementById("score").textContent = score;
+    document.getElementById("nextLevel").style.display = "inline-flex";
+    document.getElementById("progressBar").style.width = ((current + 1) / soalList.length * 100) + "%";
+    
+    slots.forEach(s => s.classList.add("correct"));
+  }
+}
+
+function createCelebration() {
+  const celebration = document.createElement("div");
+  celebration.className = "celebration";
+  
+  for (let i = 0; i < 50; i++) {
+    const confetti = document.createElement("div");
+    confetti.className = "confetti";
+    confetti.style.left = Math.random() * 100 + "vw";
+    confetti.style.animationDelay = Math.random() * 2 + "s";
+    confetti.style.background = [
+      "#FF6B6B", "#4ECDC4", "#FFE66D", "#3a86ff", "#06d6a0"
+    ][Math.floor(Math.random() * 5)];
+    
+    celebration.appendChild(confetti);
+  }
+  
+  document.body.appendChild(celebration);
+  
+  setTimeout(() => {
+    document.body.removeChild(celebration);
+  }, 3000);
+}
+
+document.getElementById("reset").addEventListener("click", () => {
+  document.getElementById("message").classList.remove("pulse");
+  loadSoal();
+});
+
+document.getElementById("nextLevel").addEventListener("click", () => {
+  current++;
+  document.getElementById("message").classList.remove("pulse");
+  loadSoal();
+});
+
+document.getElementById("hintButton").addEventListener("click", () => {
+  const hintContainer = document.getElementById("hintContainer");
+  const hintText = document.getElementById("hintText");
+  
+  hintText.textContent = soalList[current].hint || "Tidak ada petunjuk tersedia untuk soal ini.";
+  hintContainer.style.display = "block";
+});
+
+// Initialize
+window.onload = loadSoal;
+</script>
+</body>
+</html>

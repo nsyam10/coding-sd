@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Game & Panduan Interaktif Anak SD</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #4361ee;
+  --secondary: #3a86ff;
+  --accent: #ff9e00;
+  --success: #06d6a0;
+  --danger: #ef476f;
+  --light: #f8f9fa;
+  --dark: #2d3748;
+  --sky: #caf0f8;
+  --grass: #90be6d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body { 
+  font-family: 'Fredoka', sans-serif; 
+  background: linear-gradient(135deg, #c2e9fb 0%, #a1c4fd 100%);
+  margin: 0; 
+  padding: 20px; 
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1 {
+  text-align: center; 
+  color: var(--primary); 
+  font-size: 2.2rem;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+}
+
+h2 {
+  color: var(--primary);
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wrap { 
+  max-width: 800px; 
+  margin: auto;
+  flex: 1;
+}
+
+.card { 
+  background: #fff; 
+  padding: 20px; 
+  margin-bottom: 25px; 
+  border-radius: 20px; 
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--success));
+}
+
+textarea { 
+  width: 100%; 
+  padding: 14px; 
+  border-radius: 12px; 
+  border: 2px solid #ddd; 
+  font-size: 16px; 
+  resize: none; 
+  font-family: inherit;
+  transition: border-color 0.3s;
+  margin: 8px 0;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+}
+
+button { 
+  padding: 14px 20px; 
+  border: none; 
+  border-radius: 12px; 
+  cursor: pointer; 
+  font-weight: bold; 
+  font-size: 16px; 
+  background: var(--primary);
+  color: #fff; 
+  margin-top: 8px; 
+  transition: all 0.3s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+  background: var(--secondary);
+}
+
+.output { 
+  background: linear-gradient(to bottom, var(--sky) 70%, var(--grass) 30%); 
+  min-height: 250px; 
+  border-radius: 15px; 
+  padding: 10px; 
+  margin-top: 10px; 
+  position: relative; 
+  overflow: hidden;
+  border: 3px solid var(--accent);
+  box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+}
+
+.character { 
+  width: 50px; 
+  height: 50px; 
+  background: var(--accent);
+  border-radius: 50%; 
+  position: absolute; 
+  bottom: 10px; 
+  left: 10px; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  color: #fff; 
+  font-weight: bold; 
+  font-size: 24px; 
+  transition: left 0.3s, bottom 0.3s;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  z-index: 10;
+}
+
+.star { 
+  width: 40px; 
+  height: 40px; 
+  background: #ffd166;
+  border-radius: 50%; 
+  position: absolute; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  font-weight: bold; 
+  color: #fff; 
+  font-size: 20px;
+  box-shadow: 0 0 15px rgba(255, 209, 102, 0.8);
+  z-index: 5;
+  animation: float 3s infinite ease-in-out;
+}
+
+ul { 
+  padding-left: 20px; 
+  list-style: none;
+}
+
+li { 
+  margin-bottom: 12px; 
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.example { 
+  background: #dbeafe; 
+  padding: 12px; 
+  border-radius: 12px; 
+  font-size: 14px; 
+  margin-bottom: 12px; 
+  display: block; 
+  line-height: 1.5;
+}
+
+.level-info, .score-info { 
+  font-weight: bold; 
+  margin-top: 10px; 
+  font-size: 18px; 
+  text-align: center;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 10px 15px;
+  border-radius: 20px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  display: inline-block;
+  margin: 10px auto;
+}
+
+/* Footer Styles */
+footer {
+  text-align: center;
+  padding: 20px;
+  margin-top: 30px;
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 20px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.footer-content {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.footer-back-btn {
+  display: inline-block;
+  margin-top: 15px;
+  padding: 12px 24px;
+  border-radius: 16px;
+  background: linear-gradient(to right, var(--primary), var(--secondary));
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+}
+
+.footer-back-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(to right, var(--secondary), var(--primary));
+}
+
+/* Animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.bounce {
+  animation: bounce 0.5s;
+}
+
+/* Checkbox styling */
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--success);
+  cursor: pointer;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 1.8rem;
+  }
+  
+  .card {
+    padding: 15px;
+  }
+  
+  .level-info, .score-info {
+    font-size: 16px;
+  }
+}
+
+/* Collect effect */
+.collect-effect {
+  position: absolute;
+  font-size: 24px;
+  color: gold;
+  font-weight: bold;
+  animation: collect 1s forwards;
+  pointer-events: none;
+  z-index: 100;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes collect {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(0, -50px) scale(2); opacity: 0; }
+}
+
+/* Cloud decorations */
+.cloud {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 15px white;
+  opacity: 0.8;
+}
+
+/* Game info container */
+.game-info {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+</style>
+</head>
+<body>
+<h1>🎮 Game & Panduan Interaktif Anak SD</h1>
+<div class="wrap">
+
+<!-- Bagian Game -->
+<div class="card">
+  <h2><i class="fas fa-gamepad"></i> Area Game</h2>
+  <div class="game-info">
+    <div class="level-info" id="levelInfo">Level 1</div>
+    <div class="score-info" id="scoreInfo">Skor: 0</div>
+  </div>
+  <textarea id="codeInput" rows="6" placeholder="Tulis kode percobaanmu di sini...">tambahKarakter("🙂");</textarea>
+  <button onclick="jalankanPercobaan()"><i class="fas fa-play"></i> Jalankan Percobaan</button>
+  <div class="output" id="output"></div>
+  <p><strong>Contoh kode:</strong></p>
+  <span class="example">
+    tambahKarakter("🙂");<br>
+    gerakKanan(50);<br>
+    lompat();<br>
+    ubahWarna("#90ee90");<br>
+    tulisPesan("Halo Dunia!");<br>
+    ambilBintang();
+  </span>
+</div>
+
+<!-- Bagian Panduan & Catatan -->
+<div class="card">
+  <h2><i class="fas fa-book"></i> Panduan & Pembukuan</h2>
+  <div>
+    <h3><i class="fas fa-tasks"></i> Checklist Misi</h3>
+    <ul>
+      <li><input type="checkbox" id="check1"> <label for="check1">Selesai Level 1</label></li>
+      <li><input type="checkbox" id="check2"> <label for="check2">Selesai Level 2</label></li>
+      <li><input type="checkbox" id="check3"> <label for="check3">Selesai Level 3</label></li>
+      <li><input type="checkbox" id="check4"> <label for="check4">Selesai Level 4</label></li>
+      <li><input type="checkbox" id="check5"> <label for="check5">Selesai Level 5</label></li>
+    </ul>
+  </div>
+  <div class="note-section">
+    <h3><i class="fas fa-sticky-note"></i> Catatan Pribadi</h3>
+    <textarea id="notes" rows="6" placeholder="Tulis catatanmu di sini..."></textarea>
+    <button onclick="simpanCatatan()"><i class="fas fa-save"></i> Simpan Catatan</button>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <div class="footer-content">
+    <p><strong>Belajar Coding SD</strong> - Tempat seru untuk belajar pemrograman!</p>
+  
+    <!-- Tombol Back di Footer -->
+    <a href="startegi_testing.html" class="footer-back-btn">
+      <i class="fas fa-arrow-left"></i> Kembali ke Halaman Sebelumnya
+    </a>
+  </div>
+</footer>
+
+<script>
+// Catatan Pribadi
+const notesArea = document.getElementById("notes");
+notesArea.value = localStorage.getItem("myNotes") || "";
+function simpanCatatan(){
+  localStorage.setItem("myNotes", notesArea.value);
+  alert("✅ Catatan tersimpan otomatis!");
+}
+
+// Checklist Panduan
+const checklist = [];
+for(let i=1;i<=5;i++){
+  const check = document.getElementById("check"+i);
+  check.checked = localStorage.getItem("check"+i) === "true";
+  check.addEventListener("change", ()=>{ localStorage.setItem("check"+i, check.checked); });
+  checklist.push(check);
+}
+
+// --- Game Interaktif ---
+let characterElem = null;
+let starElem = null;
+let currentLevel = 1;
+const totalLevel = 5;
+let starCollected = false;
+let score = parseInt(localStorage.getItem("score")) || 0;
+document.getElementById("scoreInfo").textContent = "Skor: "+score;
+document.getElementById("levelInfo").textContent = "Level "+currentLevel;
+
+const outputDiv = document.getElementById("output");
+
+function tambahKarakter(emoji){
+  if(characterElem) characterElem.remove();
+  characterElem = document.createElement("div");
+  characterElem.className = "character";
+  characterElem.textContent = emoji || "🙂";
+  outputDiv.appendChild(characterElem);
+}
+
+function gerakKanan(pixels){
+  if(!characterElem) return;
+  let left = parseInt(characterElem.style.left) || 10;
+  characterElem.style.left = (left + pixels) + "px";
+}
+
+function lompat(){
+  if(!characterElem) return;
+  characterElem.style.bottom = "80px";
+  setTimeout(()=>{ characterElem.style.bottom = "10px"; },400);
+}
+
+function ubahWarna(warna){ 
+  outputDiv.style.background = warna; 
+}
+
+function tulisPesan(text){
+  const p = document.createElement("div");
+  p.style.background = "rgba(255, 255, 255, 0.8)";
+  p.style.padding = "10px";
+  p.style.borderRadius = "10px";
+  p.style.margin = "5px 0";
+  p.style.boxShadow = "0 2px 5px rgba(0,0,0,0.1)";
+  p.textContent = text;
+  outputDiv.appendChild(p);
+}
+
+function spawnBintang(){
+  if(starElem) starElem.remove();
+  starElem = document.createElement("div");
+  starElem.className = "star";
+  starElem.innerHTML = "<i class='fas fa-star'></i>";
+  let x = Math.floor(Math.random()*(outputDiv.offsetWidth-40));
+  let y = Math.floor(Math.random()*(outputDiv.offsetHeight-100)) + 50;
+  starElem.style.left = x+"px";
+  starElem.style.bottom = y+"px";
+  outputDiv.appendChild(starElem);
+  starCollected = false;
+}
+
+function ambilBintang(){
+  if(!characterElem || !starElem) return;
+  let charRect = characterElem.getBoundingClientRect();
+  let starRect = starElem.getBoundingClientRect();
+  if(!(charRect.right<starRect.left||charRect.left>starRect.right||charRect.bottom<starRect.top||charRect.top>starRect.bottom)){
+    starElem.remove();
+    starCollected = true;
+    score += 10;
+    localStorage.setItem("score",score);
+    document.getElementById("scoreInfo").textContent = "Skor: "+score;
+    
+    // Create collect effect
+    let effect = document.createElement("div");
+    effect.className = "collect-effect";
+    effect.textContent = "+10";
+    effect.style.left = (starRect.left + starRect.width/2 - 20) + "px";
+    effect.style.top = (starRect.top + starRect.height/2 - 20) + "px";
+    document.body.appendChild(effect);
+    setTimeout(() => { effect.remove(); }, 1000);
+    
+    tulisPesan("⭐ Bintang dikumpulkan!");
+  }
+}
+
+// Jalankan kode dari textarea
+function jalankanPercobaan(){
+  outputDiv.innerHTML="";
+  characterElem=null; starElem=null; starCollected=false; 
+  outputDiv.style.background = "linear-gradient(to bottom, var(--sky) 70%, var(--grass) 30%)";
+  
+  try {
+    eval(document.getElementById("codeInput").value);
+    checkLevelCompletion();
+  } catch(e){ 
+    tulisPesan("❌ Terjadi kesalahan: "+e); 
+  }
+}
+
+// Cek level selesai
+function checkLevelCompletion(){
+  if(currentLevel===1 && characterElem){ naikLevel(); }
+  else if(currentLevel===2 && outputDiv.style.background.indexOf("linear-gradient") === -1){ naikLevel(); }
+  else if(currentLevel===3 && starCollected){ naikLevel(); }
+  else if(currentLevel===4 && characterElem && outputDiv.innerHTML.length>0){ naikLevel(); }
+  else if(currentLevel===5 && starCollected){ naikLevel(); }
+  else{ 
+    tulisPesan("Coba lagi untuk menyelesaikan level ini!"); 
+    if(currentLevel>=3) spawnBintang(); 
+  }
+}
+
+function naikLevel(){
+  tulisPesan(`🎉 Level ${currentLevel} selesai!`);
+  tandaiLevel(currentLevel); // update checklist otomatis
+  if(currentLevel<totalLevel){
+    currentLevel++;
+    document.getElementById("levelInfo").textContent="Level "+currentLevel;
+    document.getElementById("codeInput").value="";
+    if(currentLevel>=3) spawnBintang();
+  } else { 
+    tulisPesan("🏆 Selamat! Semua level selesai!"); 
+  }
+}
+
+// Fungsi menandai checklist
+function tandaiLevel(level){
+  if(level>=1 && level<=5){
+    checklist[level-1].checked=true;
+    localStorage.setItem("check"+level,true);
+  }
+}
+
+// Add some clouds to the game area
+function addClouds() {
+  for (let i = 0; i < 3; i++) {
+    let cloud = document.createElement('div');
+    cloud.className = 'cloud';
+    cloud.style.width = (40 + Math.random() * 40) + 'px';
+    cloud.style.height = (20 + Math.random() * 20) + 'px';
+    cloud.style.top = (20 + Math.random() * 100) + 'px';
+    cloud.style.left = (Math.random() * outputDiv.offsetWidth) + 'px';
+    cloud.style.opacity = 0.7 + Math.random() * 0.3;
+    outputDiv.appendChild(cloud);
+  }
+}
+
+// Initialize with some clouds
+setTimeout(addClouds, 100);
+</script>
+</body>
+</html>

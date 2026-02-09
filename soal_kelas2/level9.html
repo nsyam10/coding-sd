@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 9 — Hubungkan Titik</title>
+<style>
+:root{
+  --brand1:#7c3aed;
+  --brand2:#22d3ee;
+  --bg1:#0f172a;
+  --bg2:#1e1b4b;
+  --ink:#fff;
+}
+body{
+  height:100vh;
+  margin:0;
+  font-family:'Comic Sans MS','Comic Neue',sans-serif;
+  color:var(--ink);
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:10px;
+}
+.container{
+  background:#1e1b4b;
+  border-radius:20px;
+  padding:25px;
+  text-align:center;
+  width:min(90%,340px);
+  box-shadow:0 0 15px rgba(0,0,0,0.4);
+}
+h1{
+  font-size:18px;
+  margin:0 0 15px 0;
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  padding:10px;
+  border-radius:10px;
+}
+#petunjuk{
+  background:rgba(0,0,0,0.3);
+  padding:8px;
+  border-radius:10px;
+  margin-bottom:10px;
+  font-size:14px;
+  color:#a5f3fc;
+  line-height:1.4;
+}
+#orderDisplay{
+  background:rgba(0,0,0,0.3);
+  padding:8px;
+  border-radius:10px;
+  margin-bottom:10px;
+  font-size:14px;
+}
+#canvasWrapper{
+  position:relative;
+  width:250px;
+  height:250px;
+  margin:0 auto;
+}
+canvas{
+  position:absolute;
+  top:0;
+  left:0;
+}
+.dot{
+  position:absolute;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+  transition:transform 0.2s;
+}
+.dot:hover{ transform:scale(1.1); }
+button{
+  margin-top:12px;
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  border:none;
+  color:#fff;
+  padding:10px 20px;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:disabled{
+  opacity:0.4;
+  cursor:not-allowed;
+}
+button:hover{
+  opacity:0.85;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Level 9 — Hubungkan Titik</h1>
+  <div id="petunjuk">
+    🧩 <b>Petunjuk:</b> Hubungkan titik sesuai urutan angka berikut.<br>
+    <b>Urutan:</b> 1 → 3 → 5 → 7 → 8 → 2
+  </div>
+
+  <div id="orderDisplay">Urutan diklik: (Belum ada)</div>
+
+  <div id="canvasWrapper">
+    <canvas id="lineCanvas" width="250" height="250"></canvas>
+  </div>
+
+  <div>
+    <button id="backBtn">⬅️ Back</button>
+    <button id="resetBtn">🔄 Ulang</button>
+    <button id="nextBtn" disabled>➡️ Next Level</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("lineCanvas");
+const ctx = canvas.getContext("2d");
+const orderDisplay = document.getElementById("orderDisplay");
+const resetBtn = document.getElementById("resetBtn");
+const backBtn = document.getElementById("backBtn");
+const nextBtn = document.getElementById("nextBtn");
+const wrapper = document.getElementById("canvasWrapper");
+
+const colors = ["#f87171","#facc15","#34d399","#38bdf8","#60a5fa","#93c5fd","#c084fc","#f472b6"];
+const correctOrder = [1,3,5,7,8,2];
+const radius = 100;
+const centerX = 125;
+const centerY = 125;
+let dots = [];
+
+// Membuat titik-titik
+for(let i=0;i<8;i++){
+  const angle = (i/8)*2*Math.PI - Math.PI/2;
+  const x = centerX + radius*Math.cos(angle);
+  const y = centerY + radius*Math.sin(angle);
+  const dot = document.createElement("div");
+  dot.classList.add("dot");
+  dot.style.background=colors[i];
+  dot.style.left=(x-20)+"px";
+  dot.style.top=(y-20)+"px";
+  dot.textContent=i+1;
+  wrapper.appendChild(dot);
+  dots.push({x,y,el:dot,num:i+1});
+}
+
+let order=[];
+let currentIndex=0;
+
+// Fungsi animasi garis
+function drawLineAnimated(x1,y1,x2,y2){
+  let progress=0;
+  const interval=setInterval(()=>{
+    progress+=0.05;
+    if(progress>=1){progress=1;clearInterval(interval);}
+    ctx.strokeStyle="#22d3ee";
+    ctx.lineWidth=4;
+    ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x1+(x2-x1)*progress, y1+(y2-y1)*progress);
+    ctx.stroke();
+  },15);
+}
+
+// Logika klik titik
+dots.forEach(dot=>{
+  dot.el.addEventListener("click",()=>{
+    const expected=correctOrder[currentIndex];
+    if(dot.num===expected){
+      order.push(dot.num);
+      orderDisplay.textContent="Urutan diklik: "+order.join(" → ");
+      if(order.length>1){
+        const prev=dots.find(d=>d.num===order[order.length-2]);
+        drawLineAnimated(prev.x,prev.y,dot.x,dot.y);
+      }
+      currentIndex++;
+      if(currentIndex===correctOrder.length){
+        orderDisplay.textContent="Urutan diklik: "+order.join(" → ")+" ✅ Selesai!";
+        nextBtn.disabled=false;
+      }
+    }else{
+      alert("❌ Urutan salah! Coba lagi dari awal.");
+      resetGame();
+    }
+  });
+});
+
+// Fungsi reset
+function resetGame(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  order=[];
+  currentIndex=0;
+  orderDisplay.textContent="Urutan diklik: (Belum ada)";
+  nextBtn.disabled=true;
+}
+
+// Tombol-tombol
+resetBtn.addEventListener("click", resetGame);
+
+backBtn.addEventListener("click", ()=>{
+  window.location.href = "course.html"; // 🔙 arah ke course.html
+});
+
+nextBtn.addEventListener("click", ()=>{
+  if(!nextBtn.disabled){
+    window.location.href = "level10.html"; // 🚀 arah ke level 10
+  }
+});
+</script>
+</body>
+</html>

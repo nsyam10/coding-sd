@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 Level 8 — Koordinat Bunga & Daun</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 25px 10px 60px;
+    margin: 0;
+  }
+
+  #back-btn {
+    align-self: flex-start;
+    background-color: #38bdf8;
+    border: none;
+    color: #0f172a;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 15px;
+  }
+
+  h1 {
+    color: #f472b6;
+    font-size: 22px;
+    margin: 5px 0 25px;
+    text-align: center;
+  }
+
+  /* BOARD UTAMA */
+  #board {
+    display: grid;
+    grid-template-columns: 30px repeat(7, 1fr);
+    grid-template-rows: 30px repeat(7, 1fr);
+    width: 90vw;
+    max-width: 400px;
+    aspect-ratio: 1 / 1;
+    background-color: #1e293b;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+
+  .cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #334155;
+    font-size: clamp(18px, 4vw, 24px);
+  }
+
+  .header {
+    background-color: #0f172a;
+    font-weight: bold;
+    color: #38bdf8;
+    font-size: clamp(14px, 3.5vw, 18px);
+  }
+
+  /* QUIZ AREA */
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 25px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .quiz-item {
+    background-color: #1e293b;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .quiz-item span {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .quiz-item input {
+    width: 70px;
+    height: 42px;
+    text-align: center;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    background-color: #334155;
+    color: #e2e8f0;
+    transition: 0.2s;
+  }
+
+  .quiz-item input:focus {
+    outline: 2px solid #38bdf8;
+    background-color: #475569;
+  }
+
+  button {
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+
+  #cek-btn {
+    margin-top: 25px;
+    background-color: #38bdf8;
+    color: #0f172a;
+    padding: 10px 25px;
+    font-size: 15px;
+  }
+
+  #cek-btn:hover {
+    background-color: #7dd3fc;
+  }
+
+  /* Tombol tambahan */
+  #extra-buttons {
+    margin-top: 15px;
+    display: none;
+    gap: 12px;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #restart-btn {
+    background-color: #fbbf24;
+    color: #0f172a;
+    padding: 8px 18px;
+    font-size: 14px;
+  }
+
+  #next-btn {
+    background-color: #4ade80;
+    color: #0f172a;
+    padding: 8px 18px;
+    font-size: 14px;
+  }
+
+  #notif {
+    margin-top: 18px;
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    h1 {
+      font-size: 20px;
+    }
+    #board {
+      width: 95vw;
+    }
+    #back-btn {
+      font-size: 14px;
+      padding: 5px 12px;
+    }
+    .quiz-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 300px;
+    }
+    .quiz-item {
+      padding: 10px;
+    }
+    .quiz-item input {
+      width: 65px;
+      height: 38px;
+      font-size: 13px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<button id="back-btn" onclick="history.back()">⬅ Back</button>
+
+<h1>🌸 Level 8 — Koordinat Bunga & Daun</h1>
+
+<div id="board"></div>
+
+<div class="quiz-grid" id="quiz">
+  <div class="quiz-item"><span>🌸</span><input id="q1" placeholder="Koordinat.."></div>
+  <div class="quiz-item"><span>🌻</span><input id="q2" placeholder="Koordinat.."></div>
+  <div class="quiz-item"><span>🍁</span><input id="q3" placeholder="Koordinat.."></div>
+  <div class="quiz-item"><span>🌺</span><input id="q4" placeholder="Koordinat.."></div>
+  <div class="quiz-item"><span>🍂</span><input id="q5" placeholder="Koordinat.."></div>
+  <div class="quiz-item"><span>🍃</span><input id="q6" placeholder="Koordinat.."></div>
+</div>
+
+<button id="cek-btn" onclick="cekJawaban()">Cek Jawaban</button>
+
+<div id="notif"></div>
+
+<div id="extra-buttons">
+  <button id="restart-btn" onclick="restartLevel()">🔁 Restart Level</button>
+  <button id="next-btn" onclick="nextLevel()">⏭️ Next Level</button>
+</div>
+
+<script>
+  const kolom = ["", "A", "B", "C", "D", "E", "F", "G"];
+  const baris = [1,2,3,4,5,6,7];
+  const board = document.getElementById("board");
+
+  // Header kolom
+  for (let i = 0; i < kolom.length; i++) {
+    const cell = document.createElement("div");
+    cell.textContent = kolom[i];
+    cell.classList.add("cell", "header");
+    board.appendChild(cell);
+  }
+
+  // Baris & isi tabel
+  for (let y of baris) {
+    const header = document.createElement("div");
+    header.textContent = y;
+    header.classList.add("cell", "header");
+    board.appendChild(header);
+
+    for (let x = 1; x < kolom.length; x++) {
+      const cell = document.createElement("div");
+      cell.classList.add("cell");
+
+      if (kolom[x] === "B" && y === 2) cell.textContent = "🌸";
+      if (kolom[x] === "C" && y === 5) cell.textContent = "🌻";
+      if (kolom[x] === "E" && y === 3) cell.textContent = "🍁";
+      if (kolom[x] === "D" && y === 6) cell.textContent = "🌺";
+      if (kolom[x] === "F" && y === 4) cell.textContent = "🍂";
+      if (kolom[x] === "G" && y === 7) cell.textContent = "🍃";
+
+      board.appendChild(cell);
+    }
+  }
+
+  function cekJawaban() {
+    const kunci = ["B2", "C5", "E3", "D6", "F4", "G7"];
+    let benar = 0;
+    for (let i = 0; i < 6; i++) {
+      const input = document.getElementById("q" + (i+1)).value.toUpperCase().trim();
+      if (input === kunci[i]) benar++;
+    }
+    const notif = document.getElementById("notif");
+    const extraButtons = document.getElementById("extra-buttons");
+
+    if (benar === 6) {
+      notif.textContent = "🎉 Semua jawaban benar! Hebat!";
+      notif.style.color = "#4ade80";
+      extraButtons.style.display = "flex"; // tampilkan tombol tambahan
+    } else {
+      notif.textContent = `❌ Masih ada yang salah. Benar ${benar} dari 6.`;
+      notif.style.color = "#f87171";
+      extraButtons.style.display = "none";
+    }
+  }
+
+  function restartLevel() {
+    for (let i = 1; i <= 6; i++) {
+      document.getElementById("q" + i).value = "";
+    }
+    document.getElementById("notif").textContent = "";
+    document.getElementById("extra-buttons").style.display = "none";
+  }
+
+  function nextLevel() {
+    window.location.href = "level19.html"; // arahkan ke level 19
+  }
+</script>
+
+</body>
+</html>

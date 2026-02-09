@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Game - Belajar Coding SD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --text: #1e293b;
+      --primary: #25c2a0;
+      --secondary: #ffcc00;
+      --accent: #ff6b6b;
+      --purple: #7c4dff;
+      --blue: #4dabf7;
+      --card: #ffffff;
+      --muted: #e6f2ff;
+      --shadow: 0 10px 20px rgba(0, 0, 0, .07);
+      --radius-xl: 20px;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Baloo 2', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg), #eaf6ff 40%, #e7fff6);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: linear-gradient(90deg, var(--primary), var(--blue));
+      color: #fff;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #ffe082);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #7a4;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, .15);
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      letter-spacing: .5px;
+      margin: 0
+    }
+
+    nav {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      flex: 1 1 100px;
+      text-align: center;
+      border: none;
+      cursor: pointer;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      transition: transform .08s ease, box-shadow .2s;
+    }
+
+    .nav-btn.active {
+      /* outline: 4px solid rgba(255, 255, 255, .55) */
+      background-color: #e6f7ff;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 16px auto;
+      padding: 0 16px 80px
+    }
+
+    .section {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: none;
+      animation: pop .25s ease;
+    }
+
+    .section.active {
+      display: block
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(.98);
+        opacity: .4
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    .grid-games {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      padding: 20px 0;
+    }
+
+    .game-card {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease;
+      cursor: pointer;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .game-thumb {
+      width: 100%;
+      height: 150px;
+      background: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+    }
+
+    .game-info {
+      padding: 12px;
+    }
+
+    .game-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .game-desc {
+      font-size: 0.85rem;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    .game-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #888;
+    }
+
+    .stats-container {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .stats-container h2 {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 12px;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">{ }</div>
+      <h1>Belajar Coding SD</h1>
+    </div>
+    <nav>
+      <button class="nav-btn" data-target="dashboard">🏠 Dashboard</button>
+      <button class="nav-btn" data-target="course">📚 Course</button>
+      <button class="nav-btn" data-target="laboratory">🧪 Laboratory</button>
+      <button class="nav-btn active" data-target="game">🎮 Game</button>
+      <button class="nav-btn" data-target="strategi">🧠 Strategi</button>
+      <button class="nav-btn" data-target="informasi">📖 Informasi</button>
+      <button class="nav-btn" data-target="profil">👦 Profil</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="games" class="section active">
+      <h2>🎮 Area Permainan</h2>
+      <p>Pilih game yang ingin kamu mainkan!</p>
+
+      <div class="grid-games">
+        <div class="game-card" data-link="../game/flappy_bird.html">
+          <div class="game-thumb">🐦</div>
+          <div class="game-info">
+            <h3 class="game-title">Flappy Bird</h3>
+            <p class="game-desc">Terbangkan burung kecil dan hindari pipa-pipa!</p>
+            <div class="game-meta"><span>⭐ 4.3</span><span>🎮 1.5k</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/game-Brick Breaker.html">
+          <div class="game-thumb">🧱</div>
+          <div class="game-info">
+            <h3 class="game-title">Gerakkan robot </h3>
+            <p class="game-desc">Menggerakkan robot sampai finish</p>
+            <div class="game-meta"><span>⭐ 4.6</span><span>🎮 1.1k</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/game-builder.html">
+          <div class="game-thumb">🛠️</div>
+          <div class="game-info">
+            <h3 class="game-title">Game Builder</h3>
+            <p class="game-desc">Buat game sederhana dengan menyusun kode.</p>
+            <div class="game-meta"><span>⭐ 4.7</span><span>🎮 900</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/game-debug.html">
+          <div class="game-thumb">🐞</div>
+          <div class="game-info">
+            <h3 class="game-title">Debug Game</h3>
+            <p class="game-desc">Cari dan perbaiki bug agar game berjalan lancar!</p>
+            <div class="game-meta"><span>⭐ 4.4</span><span>🎮 870</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/game-memory.html">
+          <div class="game-thumb">🃏</div>
+          <div class="game-info">
+            <h3 class="game-title">Memory Game</h3>
+            <p class="game-desc">Cocokkan kartu yang sama untuk melatih ingatan.</p>
+            <div class="game-meta"><span>⭐ 4.8</span><span>🎮 1.3k</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/game-puzzle.html">
+          <div class="game-thumb">🧩</div>
+          <div class="game-info">
+            <h3 class="game-title">Puzzle Coding</h3>
+            <p class="game-desc">Susun blok kode agar robot mencapai tujuan.</p>
+            <div class="game-meta"><span>⭐ 4.9</span><span>🎮 1.0k</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/game-Snake.html">
+          <div class="game-thumb">🐍</div>
+          <div class="game-info">
+            <h3 class="game-title">Snake Game</h3>
+            <p class="game-desc">Kontrol ular untuk memakan makanan dan tumbuh!</p>
+            <div class="game-meta"><span>⭐ 4.5</span><span>🎮 1.2k</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/matematika.html">
+          <div class="game-thumb">➗</div>
+          <div class="game-info">
+            <h3 class="game-title">Matematika</h3>
+            <p class="game-desc">Latih kecepatan berhitung dengan soal-soal asyik.</p>
+            <div class="game-meta"><span>⭐ 4.7</span><span>🎮 800</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/Tic-Tac-Toe.html">
+          <div class="game-thumb">⭕❌</div>
+          <div class="game-info">
+            <h3 class="game-title">Tic Tac Toe</h3>
+            <p class="game-desc">Bermain silang-bulat melawan teman atau komputer.</p>
+            <div class="game-meta"><span>⭐ 4.6</span><span>🎮 1.4k</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/turbo_race.html">
+          <div class="game-thumb">🏎️</div>
+          <div class="game-info">
+            <h3 class="game-title">Turbo Race</h3>
+            <p class="game-desc">Balapan mobil turbo, capai garis finish tercepat!</p>
+            <div class="game-meta"><span>⭐ 4.4</span><span>🎮 970</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/word_search.html">
+          <div class="game-thumb">🔤</div>
+          <div class="game-info">
+            <h3 class="game-title">Word Search</h3>
+            <p class="game-desc">Temukan kata-kata tersembunyi di papan huruf.</p>
+            <div class="game-meta"><span>⭐ 4.5</span><span>🎮 1.1k</span></div>
+          </div>
+        </div>
+        <div class="game-card" data-link="../game/zombie_shooter.html">
+          <div class="game-thumb">🧟</div>
+          <div class="game-info">
+            <h3 class="game-title">Zombie Shooter</h3>
+            <p class="game-desc">Selamatkan dunia dengan menembak zombie jahat!</p>
+            <div class="game-meta"><span>⭐ 4.6</span><span>🎮 1.6k</span></div>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Navigasi utama
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.target;
+        const pageMap = {
+          dashboard: 'dashboard.html',
+          course: 'course.html',
+          laboratory: 'laboratory.html',
+          game: 'game.html',
+          strategi: 'strategi.html',
+          informasi: 'informasi.html',
+          profil: 'profil.html'
+        };
+        if (pageMap[target]) window.location.href = pageMap[target];
+      });
+    });
+
+    // Klik game-card langsung buka halaman game
+    document.querySelectorAll('.game-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const link = card.dataset.link;
+        if (link) window.location.href = link;
+      });
+    });
+
+    // Add this to game.html
+    function updateGameStats(score, timeSpent) {
+      const gameStats = JSON.parse(localStorage.getItem('gameStats')) || {
+        totalGames: 0,
+        totalScore: 0,
+        totalTime: 0,
+        highScore: 0,
+        achievements: []
+      };
+
+      // Update stats
+      gameStats.totalGames++;
+      gameStats.totalScore += score;
+      gameStats.totalTime += timeSpent;
+      gameStats.highScore = Math.max(gameStats.highScore, score);
+
+      // Check for achievements
+      if (gameStats.totalGames === 5) {
+        gameStats.achievements.push({
+          icon: '🎮',
+          title: 'Game Master',
+          description: 'Mainkan 5 game pertamamu!'
+        });
+      }
+      if (score > 1000) {
+        gameStats.achievements.push({
+          icon: '🏆',
+          title: 'High Scorer',
+          description: 'Raih score di atas 1000!'
+        });
+      }
+
+      // Save to localStorage
+      localStorage.setItem('gameStats', JSON.stringify(gameStats));
+      updateDisplayStats();
+    }
+
+    function updateDisplayStats() {
+      const gameStats = JSON.parse(localStorage.getItem('gameStats')) || {
+        totalGames: 0,
+        totalScore: 0,
+        totalTime: 0,
+        highScore: 0
+      };
+
+      // Update UI elements
+      document.getElementById('totalGames').textContent = gameStats.totalGames;
+      document.getElementById('totalScore').textContent = gameStats.totalScore;
+      document.getElementById('totalTime').textContent = Math.floor(gameStats.totalTime / 60); // Convert to minutes
+      document.getElementById('highScore').textContent = gameStats.highScore;
+    }
+
+    // Call this when game ends
+    function endGame(score, timeSpent) {
+      updateGameStats(score, timeSpent);
+      updateCourseProgress(score);
+    }
+  </script>
+</body>
+
+</html>

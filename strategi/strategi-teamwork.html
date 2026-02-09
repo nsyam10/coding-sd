@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teamwork Seru - Kolaborasi & Kreativitas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Dashboard teamwork seru untuk anak SD: profil teman, pembagian tugas, papan kegiatan, agenda kelompok, dan evaluasi." />
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Comic Neue', cursive;
+    }
+    .dragging {
+      opacity: 0.6;
+    }
+    .card {
+      cursor: grab;
+      transition: all 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+    .bounce {
+      animation: bounce 1s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+  </style>
+</head>
+<body class="bg-blue-50 text-slate-800">
+  <!-- NAV -->
+  <header class="sticky top-0 bg-yellow-100/90 backdrop-blur z-40 border-b-4 border-blue-300">
+    <div class="max-w-6xl mx-auto p-4 flex items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 to-green-500 flex items-center justify-center">
+          <span class="text-white text-xl">👫</span>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold">Teamwork Seru</h1>
+          <p class="text-xs text-slate-500 -mt-1">Bermain dan belajar bersama teman</p>
+        </div>
+      </div>
+      <nav class="ml-auto hidden md:flex gap-4 text-sm items-center">
+        <a href="#team" class="hover:text-blue-600 flex items-center gap-1">👫 Teman</a>
+        <a href="#tugas" class="hover:text-blue-600 flex items-center gap-1">📋 Tugas</a>
+        <a href="#kegiatan" class="hover:text-blue-600 flex items-center gap-1">📌 Kegiatan</a>
+        <a href="#rapat" class="hover:text-blue-600 flex items-center gap-1">🗓 Rapat</a>
+        <a href="#evaluasi" class="hover:text-blue-600 flex items-center gap-1">⭐ Evaluasi</a>
+      </nav>
+      <div class="ml-auto flex items-center gap-2">
+        <!-- Add back button -->
+        <button onclick="window.location.href='../menu/strategi.html'"
+          class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 
+          text-white font-semibold shadow-lg hover:-translate-y-1 transition-all duration-200
+          flex items-center gap-2">
+          <span>⬅️</span> Kembali ke Strategi
+        </button>
+        
+        <!-- Existing export/import buttons -->
+        <button id="btnExport" class="px-3 py-2 rounded-lg bg-blue-500 text-white text-sm flex items-center gap-1">
+          <span>💾</span> Simpan
+        </button>
+        <button id="btnImport" class="px-3 py-2 rounded-lg border border-blue-300 text-sm flex items-center gap-1">
+          <span>📂</span> Buka
+        </button>
+        <input id="fileImport" type="file" accept="application/json" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="bg-gradient-to-br from-blue-100 to-green-100 border-b-4 border-blue-300">
+    <div class="max-w-6xl mx-auto p-6 md:p-10 grid md:grid-cols-3 gap-6 items-center">
+      <div class="md:col-span-2">
+        <h2 class="text-2xl md:text-3xl font-extrabold text-blue-700">Bermain dan Belajar Bersama Teman!</h2>
+        <p class="mt-2 text-slate-600">Atur kegiatan kelompok, bagi tugas, dan catat ide-ide seru bersama teman sekelas.</p>
+        <div class="mt-4 flex gap-3">
+          <button id="addMemberBtn" class="px-4 py-2 rounded-xl bg-blue-600 text-white flex items-center gap-1 bounce">
+            <span>👫</span> Tambah Teman
+          </button>
+          <button id="openQuickMeeting" class="px-4 py-2 rounded-xl border border-blue-300 bg-white flex items-center gap-1">
+            <span>🗣</span> Rapat Cepat
+          </button>
+        </div>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow border border-blue-200">
+        <div class="text-sm text-blue-600 font-bold">Statistik Kelompok</div>
+        <div class="mt-3 grid grid-cols-3 gap-3 text-center">
+          <div class="bg-blue-100 p-2 rounded-lg">
+            <div class="text-2xl font-bold text-blue-700" id="statMembers">0</div>
+            <div class="text-xs text-blue-500">Teman</div>
+          </div>
+          <div class="bg-yellow-100 p-2 rounded-lg">
+            <div class="text-2xl font-bold text-yellow-700" id="statOpenTasks">0</div>
+            <div class="text-xs text-yellow-500">Tugas</div>
+          </div>
+          <div class="bg-green-100 p-2 rounded-lg">
+            <div class="text-2xl font-bold text-green-700" id="statDoneToday">0</div>
+            <div class="text-xs text-green-500">Selesai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM MEMBERS -->
+  <section id="team" class="max-w-6xl mx-auto p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-2xl font-bold text-blue-700 flex items-center gap-2">
+          <span>👫</span> Teman Sekelompok
+        </h3>
+        <p class="text-slate-600 text-sm">Tambah teman sekelompok dan ketahui keahlian mereka.</p>
+      </div>
+      <div class="text-sm">
+        <input id="filterMember" placeholder="Cari teman..." class="px-3 py-2 border border-blue-200 rounded-lg bg-white" />
+      </div>
+    </div>
+    <div id="membersWrap" class="mt-4 grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+  </section>
+
+  <!-- RACI - Simplified for kids -->
+  <section id="tugas" class="max-w-6xl mx-auto p-6">
+    <h3 class="text-2xl font-bold text-blue-700 flex items-center gap-2">
+      <span>📋</span> Pembagian Tugas
+    </h3>
+    <p class="text-slate-600 text-sm">Tentukan siapa yang mengerjakan apa dalam kelompok.</p>
+    <div class="mt-4 overflow-x-auto bg-white border-2 border-blue-200 rounded-2xl p-4">
+      <table class="min-w-full text-sm" id="raciTable">
+        <thead class="bg-blue-100 text-blue-700">
+          <tr>
+            <th class="p-2 text-left">Kegiatan</th>
+            <th class="p-2">Mengerjakan</th>
+            <th class="p-2">Bertanggung Jawab</th>
+            <th class="p-2">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="raciBody"></tbody>
+      </table>
+      <div class="mt-3 text-right">
+        <button id="addRaciRow" class="px-3 py-2 rounded bg-blue-500 text-white text-sm flex items-center gap-1 ml-auto">
+          <span>➕</span> Tambah Tugas
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KANBAN -->
+  <section id="kegiatan" class="max-w-6xl mx-auto p-6">
+    <h3 class="text-2xl font-bold text-blue-700 flex items-center gap-2">
+      <span>📌</span> Papan Kegiatan
+    </h3>
+    <p class="text-slate-600 text-sm">Seret kartu untuk memindahkan antara rencana, sedang dikerjakan, dan selesai.</p>
+    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-blue-100 border-2 border-blue-300 rounded-2xl p-4 min-h-[260px]" data-col="todo">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-blue-700 flex items-center gap-1">
+            <span>📝</span> Rencana
+          </h4>
+          <button id="addTodo" class="text-xs px-2 py-1 bg-blue-500 text-white rounded flex items-center gap-1">
+            <span>➕</span> Tugas
+          </button>
+        </div>
+        <div class="mt-3 space-y-3" id="col-todo"></div>
+      </div>
+      <div class="bg-yellow-100 border-2 border-yellow-300 rounded-2xl p-4 min-h-[260px]" data-col="doing">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-yellow-700 flex items-center gap-1">
+            <span>🔧</span> Sedang Dikerjakan
+          </h4>
+          <div class="text-xs text-yellow-600">Teman sedang bekerja</div>
+        </div>
+        <div class="mt-3 space-y-3" id="col-doing"></div>
+      </div>
+      <div class="bg-green-100 border-2 border-green-300 rounded-2xl p-4 min-h-[260px]" data-col="done">
+        <div class="flex items-center justify-between">
+          <h4 class="font-semibold text-green-700 flex items-center gap-1">
+            <span>✅</span> Selesai
+          </h4>
+          <div class="text-xs text-green-600">Yeay! Sudah selesai</div>
+        </div>
+        <div class="mt-3 space-y-3" id="col-done"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AGENDA / MEETING -->
+  <section id="rapat" class="max-w-6xl mx-auto p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-2xl font-bold text-blue-700 flex items-center gap-2">
+          <span>🗓</span> Agenda Kelompok
+        </h3>
+        <p class="text-slate-600 text-sm">Catat rencana rapat kelompok dan hasil diskusi.</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="addMeeting" class="px-3 py-2 rounded border border-blue-300 bg-white flex items-center gap-1">
+          <span>➕</span> Jadwalkan
+        </button>
+        <button id="startNow" class="px-3 py-2 rounded bg-blue-600 text-white flex items-center gap-1">
+          <span>🗣</span> Mulai Rapat
+        </button>
+      </div>
+    </div>
+    <div class="mt-4 bg-white border-2 border-blue-200 rounded-2xl p-4">
+      <div id="meetList" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- RETRO -->
+  <section id="evaluasi" class="max-w-6xl mx-auto p-6">
+    <h3 class="text-2xl font-bold text-blue-700 flex items-center gap-2">
+      <span>⭐</span> Evaluasi Kelompok
+    </h3>
+    <p class="text-slate-600 text-sm">Apa yang perlu dimulai, dihentikan, atau dilanjutkan?</p>
+    <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-blue-100 border-2 border-blue-300 rounded-2xl p-4 min-h-[160px]">
+        <h4 class="font-semibold text-blue-700 flex items-center gap-1">
+          <span>🚀</span> Mulai
+        </h4>
+        <div id="startList" class="mt-3 space-y-2"></div>
+        <button id="addStart" class="mt-3 px-2 py-1 rounded bg-blue-500 text-white text-sm flex items-center gap-1">
+          <span>➕</span> Ide Baru
+        </button>
+      </div>
+      <div class="bg-red-100 border-2 border-red-300 rounded-2xl p-4 min-h-[160px]">
+        <h4 class="font-semibold text-red-700 flex items-center gap-1">
+          <span>🛑</span> Hentikan
+        </h4>
+        <div id="stopList" class="mt-3 space-y-2"></div>
+        <button id="addStop" class="mt-3 px-2 py-1 rounded bg-red-500 text-white text-sm flex items-center gap-1">
+          <span>➕</span> Ide Baru
+        </button>
+      </div>
+      <div class="bg-green-100 border-2 border-green-300 rounded-2xl p-4 min-h-[160px]">
+        <h4 class="font-semibold text-green-700 flex items-center gap-1">
+          <span>👍</span> Lanjutkan
+        </h4>
+        <div id="contList" class="mt-3 space-y-2"></div>
+        <button id="addCont" class="mt-3 px-2 py-1 rounded bg-green-500 text-white text-sm flex items-center gap-1">
+          <span>➕</span> Ide Baru
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILL MATRIX & METRICS - Simplified for kids -->
+  <section id="metrics" class="max-w-6xl mx-auto p-6">
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="bg-white border-2 border-blue-200 rounded-2xl p-4">
+        <h3 class="text-lg font-bold text-blue-700 flex items-center gap-1">
+          <span>🌟</span> Keahlian Teman
+        </h3>
+        <p class="text-sm text-slate-600">Berapa bintang untuk keahlian masing-masing teman? (1-5 bintang)</p>
+        <div class="mt-3 overflow-x-auto">
+          <table id="skillTable" class="min-w-full text-sm">
+            <thead class="bg-blue-100 text-blue-700">
+              <tr>
+                <th class="p-2">Nama</th>
+                <th class="p-2">🎨 Kreatif</th>
+                <th class="p-2">📊 Presentasi</th>
+                <th class="p-2">🔍 Riset</th>
+              </tr>
+            </thead>
+            <tbody id="skillBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bg-white border-2 border-green-200 rounded-2xl p-4">
+        <h3 class="text-lg font-bold text-green-700 flex items-center gap-1">
+          <span>📈</span> Kemajuan Kelompok
+        </h3>
+        <div class="mt-3 space-y-3 text-sm text-slate-700">
+          <div class="flex items-center gap-2">
+            <span class="bg-blue-100 p-2 rounded-lg">📅</span>
+            <div>Rata-rata waktu menyelesaikan: <b id="metricLead" class="text-blue-700">-</b></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="bg-yellow-100 p-2 rounded-lg">✅</span>
+            <div>Tugas selesai minggu ini: <b id="metricThrough" class="text-yellow-700">-</b></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="bg-green-100 p-2 rounded-lg">👫</span>
+            <div>Kerja sama tim: <b id="metricTeam" class="text-green-700">Sangat Baik</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="max-w-6xl mx-auto p-6 text-center text-sm text-slate-500 border-t-2 border-blue-200 mt-6">
+    Dibuat dengan ❤️ untuk membantu kelompok belajar lebih seru dan efektif.
+  </footer>
+
+  <!-- TEMPLATES -->
+  <template id="memberTpl">
+    <div class="bg-white border-2 border-blue-200 rounded-2xl p-4 shadow-sm">
+      <div class="flex items-start gap-3">
+        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center initials text-lg font-semibold text-blue-700"></div>
+        <div class="flex-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="name font-semibold text-blue-800"></div>
+              <div class="text-xs role text-blue-500"></div>
+            </div>
+            <div class="text-xs flex gap-1">
+              <button class="editMember px-2 py-1 border border-blue-300 rounded text-xs text-blue-700">✏️</button>
+              <button class="delMember px-2 py-1 border border-red-300 rounded text-xs text-red-700">🗑️</button>
+            </div>
+          </div>
+          <div class="mt-2 text-xs text-slate-600 contact flex items-center gap-1"></div>
+          <div class="mt-2 text-xs text-slate-500 skills flex flex-wrap gap-1"></div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="taskTpl">
+    <div class="card bg-white border-2 border-blue-200 rounded-xl p-3 shadow-sm" draggable="true">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="title font-semibold text-blue-800"></div>
+          <div class="text-xs text-slate-500 mt-1 desc"></div>
+        </div>
+        <div class="text-xs">
+          <div class="owner text-slate-600 flex items-center gap-1"></div>
+          <div class="mt-1 flex gap-1">
+            <button class="editTask px-2 py-1 border border-blue-300 rounded text-xs text-blue-700">✏️</button>
+            <button class="delTask px-2 py-1 border border-red-300 rounded text-xs text-red-700">🗑️</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="raciRowTpl">
+    <tr>
+      <td class="p-2"><input class="w-full px-2 py-1 border border-blue-200 rounded" placeholder="Nama kegiatan"/></td>
+      <td class="p-2"><input class="w-full px-2 py-1 border border-blue-200 rounded" placeholder="Siapa mengerjakan"/></td>
+      <td class="p-2"><input class="w-full px-2 py-1 border border-blue-200 rounded" placeholder="Siapa penanggung jawab"/></td>
+      <td class="p-2"><button class="delRow px-2 py-1 border border-red-300 rounded text-xs text-red-700">🗑️</button></td>
+    </tr>
+  </template>
+
+  <script>
+    // ---------- Helpers: persist ----------
+    function save(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+    function load(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def; }catch{ return def; } }
+
+    // ---------- MEMBERS ----------
+    const membersWrap = document.getElementById('membersWrap');
+    const memberTpl = document.getElementById('memberTpl');
+
+    function renderMembers(){
+      const arr = load('teamMembers', []);
+      membersWrap.innerHTML='';
+      arr.forEach((m, idx)=>{
+        const node = memberTpl.content.cloneNode(true);
+        node.querySelector('.initials').textContent = (m.name||'').split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
+        node.querySelector('.name').textContent = m.name || '—';
+        node.querySelector('.role').textContent = m.role || '-';
+        node.querySelector('.contact').innerHTML = m.contact ? `📞 ${m.contact}` : '';
+        
+        // Render skills with emojis
+        const skillsContainer = node.querySelector('.skills');
+        skillsContainer.innerHTML = '';
+        (m.skills||[]).forEach(skill => {
+          const skillSpan = document.createElement('span');
+          skillSpan.className = 'bg-blue-100 text-blue-700 px-2 py-1 rounded-full';
+          
+          // Add emoji based on skill
+          let emoji = '🌟';
+          if (skill.toLowerCase().includes('gambar')) emoji = '🎨';
+          if (skill.toLowerCase().includes('tulis')) emoji = '📝';
+          if (skill.toLowerCase().includes('baca')) emoji = '📖';
+          if (skill.toLowerCase().includes('presentasi')) emoji = '📊';
+          
+          skillSpan.textContent = `${emoji} ${skill}`;
+          skillsContainer.appendChild(skillSpan);
+        });
+        
+        node.querySelector('.editMember').addEventListener('click', ()=> editMember(idx));
+        node.querySelector('.delMember').addEventListener('click', ()=>{ if(confirm('Hapus teman dari kelompok?')){ arr.splice(idx,1); save('teamMembers', arr); renderMembers(); updateStats(); } });
+        membersWrap.appendChild(node);
+      });
+      document.getElementById('statMembers').textContent = arr.length;
+      renderSkillMatrix();
+    }
+
+    function addMember(){
+      const name = prompt('Nama teman'); if(!name) return;
+      const role = prompt('Peran dalam kelompok (mis. Ketua, Penulis, Peneliti)')||'';
+      const contact = prompt('Kontak (opsional)')||'';
+      const skills = (prompt('Keahlian (pisah koma, mis: menggambar, menulis, presentasi)')||'').split(',').map(s=>s.trim()).filter(Boolean);
+      const arr = load('teamMembers', []);
+      arr.push({ name, role, contact, skills }); save('teamMembers', arr); renderMembers(); updateStats();
+    }
+
+    function editMember(i){
+      const arr = load('teamMembers', []); const m = arr[i];
+      const name = prompt('Nama', m.name) || m.name; 
+      const role = prompt('Peran', m.role) || m.role; 
+      const contact = prompt('Kontak', m.contact) || m.contact; 
+      const skills = (prompt('Keahlian (pisah koma)', (m.skills||[]).join(','))||'').split(',').map(s=>s.trim()).filter(Boolean);
+      arr[i] = { name, role, contact, skills }; save('teamMembers', arr); renderMembers(); updateStats();
+    }
+
+    document.getElementById('addMemberBtn').addEventListener('click', addMember);
+    document.getElementById('filterMember').addEventListener('input', ()=>{
+      const q = document.getElementById('filterMember').value.toLowerCase(); 
+      [...membersWrap.children].forEach(c=>{ 
+        const name = c.querySelector('.name')?.textContent?.toLowerCase()||''; 
+        c.style.display = name.includes(q)?'block':'none'; 
+      });
+    });
+
+    // ---------- RACI (Simplified) ----------
+    const raciBody = document.getElementById('raciBody');
+    const raciRowTpl = document.getElementById('raciRowTpl');
+    document.getElementById('addRaciRow').addEventListener('click', ()=> addRaciRow());
+    
+    function addRaciRow(pref){ 
+      const node = raciRowTpl.content.cloneNode(true); 
+      raciBody.appendChild(node); 
+      saveAll(); 
+    }
+    
+    raciBody.addEventListener('click', (e)=>{ 
+      if(e.target.classList.contains('delRow')){ 
+        if(confirm('Hapus tugas ini?')) {
+          e.target.closest('tr').remove(); 
+          saveAll(); 
+        }
+      } 
+    });
+
+    // ---------- KANBAN ----------
+    const colTodo = document.getElementById('col-todo');
+    const colDoing = document.getElementById('col-doing');
+    const colDone = document.getElementById('col-done');
+    const taskTpl = document.getElementById('taskTpl');
+
+    function renderKanban(){ 
+      const tasks = load('kanbanTasks', []); 
+      [colTodo, colDoing, colDone].forEach(c=>c.innerHTML=''); 
+      tasks.forEach(t=> addTaskCard(t, false)); 
+      updateStats(); 
+    }
+
+    function addTaskCard(task, saveAfter=true){
+      const node = taskTpl.content.cloneNode(true);
+      const el = node.querySelector('.card'); 
+      el.dataset.id = task.id;
+      node.querySelector('.title').textContent = task.title;
+      node.querySelector('.desc').textContent = task.desc||'';
+      node.querySelector('.owner').innerHTML = task.owner ? `👤 ${task.owner}` : '';
+      node.querySelector('.editTask').addEventListener('click', ()=> editTask(task.id));
+      node.querySelector('.delTask').addEventListener('click', ()=>{ if(confirm('Hapus tugas ini?')){ removeTask(task.id); } });
+      
+      el.draggable = true; 
+      el.addEventListener('dragstart', e=>{ 
+        e.dataTransfer.setData('text/plain', task.id); 
+        el.classList.add('dragging'); 
+      }); 
+      
+      el.addEventListener('dragend', ()=> el.classList.remove('dragging'));
+      
+      const col = task.col || 'todo'; 
+      if(col==='todo') colTodo.appendChild(node); 
+      else if(col==='doing') colDoing.appendChild(node); 
+      else colDone.appendChild(node);
+      
+      if(saveAfter) saveAll(); 
+      updateStats();
+    }
+
+    function newTask(){ 
+      const title = prompt('Nama tugas'); 
+      if(!title) return; 
+      const desc = prompt('Deskripsi singkat')||''; 
+      const owner = prompt('Siapa yang mengerjakan?')||''; 
+      const id = 't'+Date.now(); 
+      const task = { id, title, desc, owner, col:'todo', createdAt: new Date().toISOString() }; 
+      const tasks = load('kanbanTasks', []); 
+      tasks.push(task); 
+      save('kanbanTasks', tasks); 
+      addTaskCard(task); 
+    }
+    
+    document.getElementById('addTodo').addEventListener('click', newTask);
+
+    function editTask(id){ 
+      const tasks = load('kanbanTasks', []); 
+      const i = tasks.findIndex(t=>t.id===id); 
+      if(i<0) return; 
+      const t = tasks[i]; 
+      const title = prompt('Nama tugas', t.title)||t.title; 
+      const desc = prompt('Deskripsi', t.desc)||t.desc; 
+      const owner = prompt('Siapa yang mengerjakan?', t.owner)||t.owner; 
+      tasks[i] = { ...t, title, desc, owner }; 
+      save('kanbanTasks', tasks); 
+      renderKanban(); 
+    }
+    
+    function removeTask(id){ 
+      let tasks = load('kanbanTasks', []); 
+      tasks = tasks.filter(t=>t.id!==id); 
+      save('kanbanTasks', tasks); 
+      renderKanban(); 
+    }
+
+    // drag to columns
+    [colTodo, colDoing, colDone].forEach(col=>{
+      col.addEventListener('dragover', e=>{ 
+        e.preventDefault(); 
+        col.classList.add('ring-2','ring-blue-300'); 
+      });
+      
+      col.addEventListener('dragleave', ()=> col.classList.remove('ring-2','ring-blue-300'));
+      
+      col.addEventListener('drop', e=>{
+        e.preventDefault(); 
+        col.classList.remove('ring-2','ring-blue-300'); 
+        const id = e.dataTransfer.getData('text/plain'); 
+        moveTaskToCol(id, col.id.replace('col-','')); 
+        saveAll(); 
+        renderKanban();
+      });
+    });
+
+    function moveTaskToCol(id, toCol){ 
+      const tasks = load('kanbanTasks', []); 
+      const t = tasks.find(x=>x.id===id); 
+      if(!t) return; 
+      t.col = toCol; 
+      t.movedAt = new Date().toISOString(); 
+      save('kanbanTasks', tasks); 
+    }
+
+    // ---------- MEETINGS / AGENDA ----------
+    const meetList = document.getElementById('meetList');
+    
+    document.getElementById('addMeeting').addEventListener('click', ()=>{ 
+      const title = prompt('Nama rapat'); 
+      if(!title) return; 
+      const date = prompt('Tanggal (YYYY-MM-DD)')||''; 
+      const owner = prompt('Pemimpin rapat')||''; 
+      const agenda = prompt('Agenda (pisah dengan ; )')||''; 
+      const m = { 
+        id: 'm'+Date.now(), 
+        title, 
+        date, 
+        owner, 
+        agenda: agenda.split(';').map(s=>s.trim()).filter(Boolean), 
+        minutes: '' 
+      }; 
+      
+      const arr = load('meetings', []); 
+      arr.push(m); 
+      save('meetings', arr); 
+      renderMeetings(); 
+    });
+    
+    document.getElementById('startNow').addEventListener('click', ()=>{ 
+      const title = prompt('Nama rapat')||'Rapat Kelompok'; 
+      const m = { 
+        id: 'm'+Date.now(), 
+        title, 
+        date: new Date().toISOString(), 
+        owner: 'Kita semua', 
+        agenda: [], 
+        minutes: '' 
+      }; 
+      
+      const arr = load('meetings', []); 
+      arr.unshift(m); 
+      save('meetings', arr); 
+      renderMeetings(); 
+      alert('Rapat dimulai! Jangan lupa catat hasil diskusi.'); 
+    });
+
+    function renderMeetings(){ 
+      const arr = load('meetings', []); 
+      meetList.innerHTML=''; 
+      
+      arr.forEach((m, idx)=>{
+        const div = document.createElement('div'); 
+        div.className='border-2 border-blue-200 rounded-lg p-3 bg-white'; 
+        
+        div.innerHTML = `
+          <div class="flex items-start justify-between">
+            <div>
+              <b>${m.title}</b>
+              <div class="text-xs text-slate-500">📅 ${m.date} • 👤 ${m.owner}</div>
+            </div>
+            <div class="text-xs flex gap-1">
+              <button class='editM px-2 py-1 border border-blue-300 rounded text-xs text-blue-700'>✏️</button> 
+              <button class='delM px-2 py-1 border border-red-300 rounded text-xs text-red-700'>🗑️</button>
+            </div>
+          </div>
+          <div class='mt-2 text-sm'>
+            <span class="font-semibold">Agenda:</span>
+            <ol class='ml-5 text-slate-700 mt-1'>
+              ${(m.agenda||[]).map(a=>`<li>• ${a}</li>`).join('')}
+            </ol>
+          </div>
+          <div class='mt-2'>
+            <span class="font-semibold">Hasil Diskusi:</span>
+            <textarea class='w-full p-2 border border-blue-200 rounded minutes mt-1' placeholder='Catat hasil diskusi di sini...'>${m.minutes||''}</textarea>
+          </div>
+        `;
+        
+        div.querySelector('.editM').addEventListener('click', ()=>{ 
+          const title = prompt('Nama rapat', m.title)||m.title; 
+          const date = prompt('Tanggal (YYYY-MM-DD)', m.date)||m.date; 
+          const owner = prompt('Pemimpin rapat', m.owner)||m.owner; 
+          const agenda = prompt('Agenda (pisah dengan ; )', (m.agenda||[]).join(';'))||''; 
+          const arr = load('meetings', []); 
+          arr[idx] = { 
+            ...m, 
+            title, 
+            date, 
+            owner, 
+            agenda: agenda.split(';').map(s=>s.trim()).filter(Boolean) 
+          }; 
+          
+          save('meetings', arr); 
+          renderMeetings(); 
+        });
+        
+        div.querySelector('.delM').addEventListener('click', ()=>{ 
+          if(confirm('Hapus rapat ini?')){ 
+            const arr = load('meetings', []); 
+            arr.splice(idx,1); 
+            save('meetings', arr); 
+            renderMeetings(); 
+          } 
+        });
+        
+        div.querySelector('.minutes').addEventListener('input', (e)=>{ 
+          const arr = load('meetings', []); 
+          arr[idx].minutes = e.target.value; 
+          save('meetings', arr); 
+        });
+        
+        meetList.appendChild(div);
+      }); 
+    }
+
+    // ---------- RETRO ----------
+    function addRetroItem(listId){ 
+      const text = prompt('Tulis masukan singkat'); 
+      if(!text) return; 
+      const arr = load('retro', { start:[], stop:[], cont:[] }); 
+      arr[listId].push({ id: Date.now(), text }); 
+      save('retro', arr); 
+      renderRetro(); 
+    }
+    
+    document.getElementById('addStart').addEventListener('click', ()=> addRetroItem('start'));
+    document.getElementById('addStop').addEventListener('click', ()=> addRetroItem('stop'));
+    document.getElementById('addCont').addEventListener('click', ()=> addRetroItem('cont'));
+    
+    function renderRetro(){ 
+      const r = load('retro', { start:[], stop:[], cont:[] }); 
+      
+      ['start','stop','cont'].forEach(k=>{ 
+        const el = document.getElementById(k+'List'); 
+        el.innerHTML=''; 
+        
+        (r[k]||[]).forEach((it, idx)=>{ 
+          const d = document.createElement('div'); 
+          d.className='p-2 border border-blue-200 rounded bg-white'; 
+          
+          let emoji = '💡';
+          if (k === 'stop') emoji = '🛑';
+          if (k === 'cont') emoji = '👍';
+          
+          d.innerHTML = `
+            <div class='flex items-center justify-between'>
+              <div>${emoji} ${it.text}</div>
+              <div><button class='del text-xs text-red-700'>🗑️</button></div>
+            </div>
+          `;
+          
+          d.querySelector('.del').addEventListener('click', ()=>{ 
+            r[k].splice(idx,1); 
+            save('retro', r); 
+            renderRetro(); 
+          }); 
+          
+          el.appendChild(d); 
+        }); 
+      }); 
+    }
+
+    // ---------- SKILL MATRIX ----------
+    function renderSkillMatrix(){ 
+      const members = load('teamMembers', []); 
+      const skillBody = document.getElementById('skillBody'); 
+      skillBody.innerHTML=''; 
+      
+      members.forEach((m, idx)=>{ 
+        const tr = document.createElement('tr'); 
+        
+        tr.innerHTML = `
+          <td class='p-2 font-semibold'>${m.name}</td>
+          <td class='p-2'>
+            <select class='w-16 px-2 py-1 border border-blue-200 rounded skillInp' data-member='${idx}' data-skill='design'>
+              ${[1,2,3,4,5].map(i => `<option value="${i}" ${m._scores?.design == i ? 'selected' : ''}>${'⭐'.repeat(i)}</option>`).join('')}
+            </select>
+          </td>
+          <td class='p-2'>
+            <select class='w-16 px-2 py-1 border border-blue-200 rounded skillInp' data-member='${idx}' data-skill='presentation'>
+              ${[1,2,3,4,5].map(i => `<option value="${i}" ${m._scores?.presentation == i ? 'selected' : ''}>${'⭐'.repeat(i)}</option>`).join('')}
+            </select>
+          </td>
+          <td class='p-2'>
+            <select class='w-16 px-2 py-1 border border-blue-200 rounded skillInp' data-member='${idx}' data-skill='research'>
+              ${[1,2,3,4,5].map(i => `<option value="${i}" ${m._scores?.research == i ? 'selected' : ''}>${'⭐'.repeat(i)}</option>`).join('')}
+            </select>
+          </td>
+        `; 
+        
+        skillBody.appendChild(tr); 
+      }); 
+      
+      document.querySelectorAll('.skillInp').forEach(inp=> 
+        inp.addEventListener('change', ()=>{ 
+          const idx = inp.dataset.member; 
+          const skill = inp.dataset.skill; 
+          const members = load('teamMembers', []); 
+          members[idx]._scores = members[idx]._scores||{}; 
+          members[idx]._scores[skill] = +inp.value; 
+          save('teamMembers', members); 
+        })
+      ); 
+    }
+
+    // ---------- METRICS ----------
+    function calculateMetrics(){ 
+      const tasks = load('kanbanTasks', []); 
+      const done = tasks.filter(t=>t.col==='done'); 
+      const leadTimes = done.map(d=>{ 
+        const created = new Date(d.createdAt); 
+        const moved = d.movedAt ? new Date(d.movedAt) : new Date(); 
+        return (moved - created)/1000/60/60/24; 
+      }); 
+      
+      const avgLead = leadTimes.length ? 
+        (leadTimes.reduce((a,b)=>a+b,0)/leadTimes.length).toFixed(1) + ' hari' : 
+        '-'; 
+      
+      document.getElementById('metricLead').textContent = avgLead; 
+      
+      // Calculate tasks done this week
+      const thisWeekDone = done.filter(d=>{ 
+        const taskDate = new Date(d.movedAt || d.createdAt); 
+        const now = new Date(); 
+        const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay())); 
+        return taskDate >= startOfWeek; 
+      }).length;
+      
+      document.getElementById('metricThrough').textContent = thisWeekDone + ' tugas'; 
+      document.getElementById('statOpenTasks').textContent = tasks.filter(t=>t.col!=='done').length; 
+      
+      // Calculate tasks done today
+      document.getElementById('statDoneToday').textContent = done.filter(d=>{ 
+        const day = new Date(d.movedAt || d.createdAt); 
+        const today = new Date(); 
+        return day.toDateString() === today.toDateString(); 
+      }).length; 
+    }
+
+    // ---------- EXPORT / IMPORT ----------
+    document.getElementById('btnExport').addEventListener('click', ()=>{ 
+      const pkg = { 
+        members: load('teamMembers', []), 
+        raci: serializeRaci(), 
+        kanban: load('kanbanTasks', []), 
+        meetings: load('meetings', []), 
+        retro: load('retro', {start:[],stop:[],cont:[]}) 
+      }; 
+      
+      const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' }); 
+      const url = URL.createObjectURL(blob); 
+      const a = document.createElement('a'); 
+      a.href = url; 
+      a.download = 'teamwork-kelompok.json'; 
+      a.click(); 
+      setTimeout(()=>URL.revokeObjectURL(url), 1000); 
+      
+      alert('Data kelompok berhasil disimpan!');
+    });
+    
+    document.getElementById('btnImport').addEventListener('click', ()=> document.getElementById('fileImport').click());
+    
+    document.getElementById('fileImport').addEventListener('change', (e)=>{ 
+      const f = e.target.files?.[0]; 
+      if(!f) return; 
+      
+      const r = new FileReader(); 
+      r.onload = ()=>{ 
+        try{ 
+          const pkg = JSON.parse(r.result); 
+          if(pkg.members) save('teamMembers', pkg.members); 
+          if(pkg.kanban) save('kanbanTasks', pkg.kanban); 
+          if(pkg.meetings) save('meetings', pkg.meetings); 
+          if(pkg.retro) save('retro', pkg.retro); 
+          renderAll(); 
+          alert('Data kelompok berhasil dimuat!'); 
+        }catch(err){ 
+          alert('File tidak valid. Pastikan file yang dipilih adalah file data kelompok.'); 
+        } 
+      }; 
+      
+      r.readAsText(f); 
+    });
+
+    function serializeRaci(){ 
+      const rows = [...raciBody.querySelectorAll('tr')]; 
+      return rows.map(r=>({ 
+        task: r.children[0].querySelector('input').value, 
+        R: r.children[1].querySelector('input').value, 
+        A: r.children[2].querySelector('input').value 
+      })); 
+    }
+
+    // ---------- SAVE ALL / RESTORE ----------
+    function saveAll(){ 
+      save('teamMembers', load('teamMembers', [])); 
+      save('kanbanTasks', load('kanbanTasks', [])); 
+      save('meetings', load('meetings', [])); 
+      save('retro', load('retro', {start:[],stop:[],cont:[]})); 
+      
+      // Save RACI data
+      const raciData = serializeRaci(); 
+      save('raciData', raciData); 
+    }
+
+    function restoreAll(){ 
+      const raciData = load('raciData', []); 
+      raciBody.innerHTML=''; 
+      
+      raciData.forEach(r=>{ 
+        addRaciRow(); 
+        const last = raciBody.lastElementChild; 
+        
+        if(last){ 
+          last.children[0].querySelector('input').value = r.task||''; 
+          last.children[1].querySelector('input').value = r.R||''; 
+          last.children[2].querySelector('input').value = r.A||''; 
+        } 
+      }); 
+    }
+
+    function saveUI(){ 
+      save('teamMembers', load('teamMembers', [])); 
+      save('kanbanTasks', load('kanbanTasks', [])); 
+      save('meetings', load('meetings', [])); 
+      save('retro', load('retro', {start:[],stop:[],cont:[]})); 
+      save('raciData', serializeRaci()); 
+    }
+
+    function renderAll(){ 
+      renderMembers(); 
+      renderKanban(); 
+      renderMeetings(); 
+      renderRetro(); 
+      restoreAll(); 
+      renderSkillMatrix(); 
+      calculateMetrics(); 
+    }
+
+    // initial demo data if empty
+    if(!load('teamMembers', null)){ 
+      save('teamMembers', [
+        {name:'Alya Putri', role:'Ketua Kelompok', contact:'', skills:['Presentasi', 'Menulis']},
+        {name:'Dedi Santoso', role:'Peneliti', contact:'', skills:['Mencari Informasi', 'Menggambar']},
+        {name:'Siti Rahma', role:'Desainer', contact:'', skills:['Menggambar', 'Warna']}
+      ]); 
+    }
+    
+    if(!load('kanbanTasks', null)){ 
+      save('kanbanTasks', [
+        { id: 't1', title:'Mencari gambar untuk presentasi', desc:'Cari gambar yang sesuai dengan topik', owner:'Siti Rahma', col:'todo', createdAt:new Date().toISOString() }
+      ]); 
+    }
+
+    // run
+    renderAll();
+    
+    // autosave on change periodically
+    setInterval(()=>{ 
+      saveUI(); 
+      calculateMetrics(); 
+    }, 2000);
+    
+    window.addEventListener('beforeunload', saveUI);
+  </script>
+</body>
+</html>

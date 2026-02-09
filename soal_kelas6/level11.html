@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 11 - Translate (English ↔ Indonesia)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 120px;
+      height: 120px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%230284c7"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>') no-repeat center;
+      background-size: contain;
+      opacity: 0.1;
+      transform: rotate(15deg);
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    h1 {
+      color: #0369a1;
+      font-size: 28px;
+      margin-bottom: 8px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .level-info {
+      color: #0284c7;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    
+    .instructions {
+      background: #dbeafe;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 2px solid #bfdbfe;
+    }
+    
+    .question-container {
+      margin-bottom: 25px;
+    }
+    
+    .question {
+      margin: 20px 0;
+      padding: 20px;
+      background: #f8fafc;
+      border-radius: 16px;
+      border: 2px solid #e0f2fe;
+      position: relative;
+      transition: all 0.3s;
+    }
+    
+    .question:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .question-number {
+      position: absolute;
+      top: -15px;
+      left: 15px;
+      background: #0284c7;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    .question-text {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #0c4a6e;
+    }
+    
+    .answer-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #bfdbfe;
+      border-radius: 10px;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+    
+    .answer-input:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0 20px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 10px;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-check {
+      background: #0284c7;
+      color: white;
+    }
+    
+    .btn-check:hover {
+      background: #0369a1;
+      transform: translateY(-2px);
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-restart:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+    }
+    
+    .btn-back {
+      background: #6b7280;
+      color: white;
+    }
+    
+    .btn-back:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-next:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #4b5563;
+      font-size: 16px;
+      padding-top: 15px;
+      border-top: 2px dashed #bfdbfe;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 18px 30px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s, top 0.5s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    .success {
+      background: #10b981;
+    }
+    
+    .error {
+      background: #ef4444;
+    }
+    
+    .progress-container {
+      height: 10px;
+      background: #e0f2fe;
+      border-radius: 5px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: #0284c7;
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+        border-radius: 15px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .level-info {
+        font-size: 16px;
+      }
+      
+      .question {
+        padding: 15px;
+      }
+      
+      .question-text {
+        font-size: 16px;
+      }
+      
+      button {
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+      
+      .buttons {
+        gap: 10px;
+      }
+      
+      .answer-input {
+        padding: 10px 12px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Level 11 - Translate</h1>
+      <div class="level-info">English ↔ Indonesia</div>
+      <div class="instructions">Terjemahkan kata-kata berikut dengan benar!</div>
+    </header>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="question-container">
+      <div class="question">
+        <div class="question-number">1</div>
+        <div class="question-text">Apa arti kata "water"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">2</div>
+        <div class="question-text">Apa arti kata "school"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">3</div>
+        <div class="question-text">Apa bahasa Inggris dari "meja"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">4</div>
+        <div class="question-text">Apa bahasa Inggris dari "kursi"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">5</div>
+        <div class="question-text">Apa arti kata "teacher"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">6</div>
+        <div class="question-text">Apa arti kata "food"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">7</div>
+        <div class="question-text">Apa bahasa Inggris dari "buku"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">8</div>
+        <div class="question-text">Apa bahasa Inggris dari "pensil"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">9</div>
+        <div class="question-text">Apa arti kata "friend"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">10</div>
+        <div class="question-text">Apa arti kata "family"?</div>
+        <input type="text" class="answer-input" placeholder="Ketik jawabanmu di sini...">
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>✓</span> Periksa Jawaban
+      </button>
+      <button class="btn-restart" onclick="restart()">
+        <span>🔄</span> Mulai Ulang
+      </button>
+      <button class="btn-back" onclick="back()">
+        <span>⬅️</span> Kembali ke Course
+      </button>
+      <button class="btn-next" id="nextBtn" disabled onclick="next()">
+        <span>➡️</span> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 11 - Aplikasi Pembelajaran Bahasa Inggris untuk SD</p>
+      <p>© 2023 Aplikasi Pendidikan Anak</p>
+    </footer>
+  </div>
+  
+  <div class="notification" id="notification"></div>
+  
+  <script>
+    // Jawaban yang benar untuk setiap soal (case insensitive)
+    const correctAnswers = [
+      "air", 
+      "sekolah", 
+      "table", 
+      "chair", 
+      "guru", 
+      "makanan", 
+      "book", 
+      "pencil", 
+      "teman", 
+      "keluarga"
+    ];
+    
+    // Variabel alternatif jawaban yang diterima
+    const alternativeAnswers = [
+      ["air putih", "air minum"],
+      ["sekolahan"],
+      ["meja"],
+      ["kursi"],
+      ["pengajar", "pendidik"],
+      ["makanan", "pangan"],
+      ["buku"],
+      ["pensil"],
+      ["sahabat", "teman", "kawan"],
+      ["keluarga", "famili"]
+    ];
+    
+    let answeredCorrectly = false;
+    let correctCount = 0;
+    
+    // Fungsi untuk memeriksa jawaban
+    function checkAnswers() {
+      const answerInputs = document.querySelectorAll('.answer-input');
+      correctCount = 0;
+      
+      answerInputs.forEach((input, index) => {
+        const userAnswer = input.value.trim().toLowerCase();
+        const correctAnswer = correctAnswers[index].toLowerCase();
+        
+        // Periksa apakah jawaban benar (langsung atau alternatif)
+        let isCorrect = userAnswer === correctAnswer;
+        
+        // Periksa jawaban alternatif jika ada
+        if (!isCorrect && alternativeAnswers[index]) {
+          for (let altAnswer of alternativeAnswers[index]) {
+            if (userAnswer === altAnswer.toLowerCase()) {
+              isCorrect = true;
+              break;
+            }
+          }
+        }
+        
+        // Tandai input dengan warna sesuai benar/salah
+        if (isCorrect) {
+          input.style.background = '#dcfce7';
+          input.style.borderColor = '#22c55e';
+          correctCount++;
+        } else {
+          input.style.background = '#fee2e2';
+          input.style.borderColor = '#ef4444';
+        }
+      });
+      
+      // Perbarui progress bar
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      if (correctCount === correctAnswers.length) {
+        notification.textContent = 'Selamat! Kamu menjawab semua pertanyaan dengan benar!';
+        notification.className = 'notification success';
+        answeredCorrectly = true;
+        document.getElementById('nextBtn').disabled = false;
+        
+        // Tampilkan konfeti
+        showConfetti();
+      } else {
+        notification.textContent = `Kamu menjawab ${correctCount} dari ${correctAnswers.length} pertanyaan dengan benar. Coba lagi!`;
+        notification.className = 'notification error';
+        answeredCorrectly = false;
+        document.getElementById('nextBtn').disabled = true;
+      }
+      
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      // Sembunyikan notifikasi setelah 4 detik
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 4000);
+    }
+    
+    // Fungsi untuk memperbarui progress bar
+    function updateProgressBar() {
+      const progressBar = document.getElementById('progressBar');
+      const progress = (correctCount / correctAnswers.length) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+    
+    // Fungsi untuk mereset semua jawaban
+    function restart() {
+      const inputs = document.querySelectorAll('.answer-input');
+      inputs.forEach(input => {
+        input.value = '';
+        input.style.background = '#fff';
+        input.style.borderColor = '#bfdbfe';
+      });
+      
+      answeredCorrectly = false;
+      correctCount = 0;
+      document.getElementById('nextBtn').disabled = true;
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      notification.textContent = 'Silakan coba lagi! Kamu pasti bisa!';
+      notification.className = 'notification';
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 2000);
+    }
+    
+    // Fungsi untuk navigasi
+    function back() {
+      if (confirm('Apakah kamu yakin ingin kembali ke halaman course? Jawaban yang sudah diisi akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function next() {
+      if (answeredCorrectly) {
+        window.location.href = 'level12.html';
+      } else {
+        const notification = document.getElementById('notification');
+        notification.textContent = 'Jawab semua pertanyaan dengan benar terlebih dahulu!';
+        notification.className = 'notification error';
+        notification.style.opacity = '1';
+        notification.style.top = '20px';
+        
+        setTimeout(() => {
+          notification.style.opacity = '0';
+          notification.style.top = '0';
+        }, 2000);
+      }
+    }
+    
+    // Fungsi untuk efek konfeti sederhana
+    function showConfetti() {
+      const colors = ['#0284c7', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+      const container = document.querySelector('.container');
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'absolute';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = '50%';
+        confetti.style.top = '0';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.opacity = '0';
+        confetti.style.zIndex = '9999';
+        
+        container.appendChild(confetti);
+        
+        // Animasi konfeti
+        const animation = confetti.animate([
+          { opacity: 0, top: '0', transform: 'rotate(0deg)' },
+          { opacity: 1, top: '50%', transform: 'rotate(360deg)' },
+          { opacity: 0, top: '100%', transform: 'rotate(720deg)' }
+        ], {
+          duration: 1500 + Math.random() * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+        });
+        
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    window.onload = function() {
+      // Fokus ke input pertama
+      document.querySelector('.answer-input').focus();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas 4 - Level 4</title>
+  <style>
+    /* Variabel warna */
+    :root {
+      --primary: #118ab2;
+      --secondary: #06d6a0;
+      --accent: #ffd166;
+      --danger: #ef476f;
+      --dark: #073b4c;
+      --light: #f8f9fa;
+    }
+    
+    /* Gaya umum */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Comic Sans MS', 'Nunito', cursive, sans-serif;
+      background: linear-gradient(135deg, #42e695 0%, #3bb2b8 100%);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background: linear-gradient(90deg, var(--secondary), var(--primary), var(--accent));
+    }
+    
+    h2 {
+      color: var(--primary);
+      margin: 15px 0;
+      font-size: 28px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    /* Header dan progress */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--accent);
+    }
+    
+    .level-badge {
+      background: var(--accent);
+      color: var(--dark);
+      padding: 8px 15px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    
+    .progress-container {
+      width: 100%;
+      background: #e9ecef;
+      border-radius: 10px;
+      margin: 15px 0;
+      overflow: hidden;
+      height: 20px;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      width: 10%;
+      transition: width 0.5s ease;
+      border-radius: 10px;
+    }
+    
+    #progress {
+      font-weight: bold;
+      color: var(--dark);
+      margin-bottom: 5px;
+    }
+    
+    /* Area pertanyaan */
+    .question-box {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 20px;
+      margin: 20px 0;
+      font-size: 20px;
+      position: relative;
+      border-left: 5px solid var(--primary);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    
+    .question-box::before {
+      content: "?";
+      position: absolute;
+      top: -15px;
+      right: -15px;
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    /* Opsi jawaban */
+    .options {
+      margin: 25px 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    
+    .options label {
+      display: flex;
+      align-items: center;
+      background: white;
+      padding: 15px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid #e9ecef;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      text-align: left;
+    }
+    
+    .options label:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+      border-color: var(--primary);
+    }
+    
+    .options input {
+      margin-right: 15px;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    
+    /* Tombol */
+    .button-group {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin: 25px 0;
+    }
+    
+    button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 50px;
+      margin: 0;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .btn-check {
+      background: var(--secondary);
+      color: white;
+    }
+    
+    .btn-check:hover {
+      background: #05c290;
+    }
+    
+    .btn-restart {
+      background: var(--accent);
+      color: var(--dark);
+    }
+    
+    .btn-restart:hover {
+      background: #ffc44d;
+    }
+    
+    .btn-next {
+      background: var(--primary);
+      color: white;
+      display: none;
+    }
+    
+    .btn-next:hover {
+      background: #0f7a9b;
+    }
+    
+    .btn-back {
+      background: #6c757d;
+      color: white;
+    }
+    
+    .btn-back:hover {
+      background: #5a6268;
+    }
+    
+    #nextLevelBtn {
+      background: var(--dark);
+      display: none;
+    }
+    
+    #nextLevelBtn:hover {
+      background: #052a39;
+    }
+    
+    /* Notifikasi */
+    .notif {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px 20px;
+      border-radius: 12px;
+      display: none;
+      animation: popIn 0.5s ease;
+    }
+    
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .correct {
+      background: #d4edda;
+      color: #155724;
+      display: block;
+      border: 2px solid #c3e6cb;
+    }
+    
+    .incorrect {
+      background: #f8d7da;
+      color: #721c24;
+      display: block;
+      border: 2px solid #f5c6cb;
+    }
+    
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: var(--dark);
+      color: white;
+      border-radius: 0 0 15px 15px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    
+    /* Robot animation */
+    .robot-container {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    
+    .robot {
+      width: 60px;
+      height: 80px;
+      position: relative;
+      animation: bounce 2s infinite;
+    }
+    
+    .robot-head {
+      width: 50px;
+      height: 40px;
+      background: var(--primary);
+      border-radius: 10px 10px 0 0;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    .robot-eye {
+      width: 10px;
+      height: 10px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 15px;
+    }
+    
+    .robot-eye.left { left: 12px; }
+    .robot-eye.right { right: 12px; }
+    
+    .robot-body {
+      width: 60px;
+      height: 40px;
+      background: var(--primary);
+      border-radius: 0 0 10px 10px;
+      position: relative;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    /* Responsif */
+    @media (min-width: 768px) {
+      .options {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .button-group {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="level-badge">Level 4</div>
+      <div id="progress">Soal 1 dari 10</div>
+    </div>
+    
+    <h2><i class="fas fa-robot"></i> Kelas 4 - Belajar Koordinat Dasar</h2>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    
+    <div class="robot-container">
+      <div class="robot">
+        <div class="robot-head">
+          <div class="robot-eye left"></div>
+          <div class="robot-eye right"></div>
+        </div>
+        <div class="robot-body"></div>
+      </div>
+    </div>
+    
+    <div id="question" class="question-box"></div>
+    
+    <div id="options" class="options"></div>
+    
+    <div id="notif" class="notif"></div>
+    
+    <div class="button-group">
+      <button class="btn-check" onclick="cekJawaban()">
+        <i class="fas fa-check-circle"></i> Cek Jawaban
+      </button>
+      <button class="btn-next" id="nextBtn" onclick="soalBerikut()">
+        <i class="fas fa-arrow-right"></i> Soal Berikutnya
+      </button>
+      <button class="btn-restart" onclick="restart()">
+        <i class="fas fa-redo"></i> Mulai Ulang
+      </button>
+    </div>
+    
+    <div class="button-group">
+      <button class="btn-back" onclick="window.location.href='course.html'">
+        <i class="fas fa-arrow-left"></i> Kembali ke Course
+      </button>
+      <button class="btn-next" id="nextLevelBtn" onclick="window.location.href='level5.html'">
+        Lanjut ke Level 5 <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+  
+  <footer>
+    <i class="fas fa-graduation-cap"></i> Belajar Koordinat Dasar (X,Y) - Matematika Menyenangkan
+  </footer>
+
+  <script>
+    const questions = [
+      {q: "Titik A ada di (2,3). Berarti A berada di?", options: ["2 kanan, 3 atas", "3 kanan, 2 atas", "2 kiri, 3 bawah"], answer: "2 kanan, 3 atas"},
+      {q: "Robot mulai (0,0) lalu kanan 4. Posisi?", options: ["(4,0)", "(0,4)", "(2,2)"], answer: "(4,0)"},
+      {q: "Titik B=(5,2). Angka 5 menunjukkan?", options: ["Ke atas", "Ke kanan", "Ke bawah"], answer: "Ke kanan"},
+      {q: "Robot mulai (3,3), lalu naik 2. Posisi?", options: ["(3,5)", "(5,3)", "(1,3)"], answer: "(3,5)"},
+      {q: "Mulai (0,0), kanan 2 lalu atas 4. Posisi?", options: ["(2,4)", "(4,2)", "(0,6)"], answer: "(2,4)"},
+      {q: "Titik C=(7,0). Titik ini ada di?", options: ["Sumbu Y", "Sumbu X", "Tengah"], answer: "Sumbu X"},
+      {q: "Robot di (6,2) lalu kiri 3. Posisi?", options: ["(3,2)", "(2,3)", "(9,2)"], answer: "(3,2)"},
+      {q: "Dari (1,1) ke (1,5). Gerakan?", options: ["Naik 4", "Kanan 4", "Kiri 4"], answer: "Naik 4"},
+      {q: "Koordinat titik di kanan 5 atas 5 dari (0,0)?", options: ["(5,5)", "(0,5)", "(5,0)"], answer: "(5,5)"},
+      {q: "Robot di (4,4), turun 3. Posisi?", options: ["(4,1)", "(1,4)", "(7,4)"], answer: "(4,1)"}
+    ];
+    
+    let current = 0;
+    let score = 0;
+    
+    function loadQuestion() {
+      // Update progress
+      document.getElementById("progress").textContent = `Soal ${current + 1} dari ${questions.length}`;
+      document.getElementById("progress-bar").style.width = `${((current + 1) / questions.length) * 100}%`;
+      
+      // Tampilkan pertanyaan
+      const q = questions[current];
+      document.getElementById("question").textContent = q.q;
+      
+      // Tampilkan opsi jawaban
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+      
+      q.options.forEach(opt => {
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="radio" name="ans" value="${opt}"> ${opt}`;
+        optionsDiv.appendChild(label);
+        
+        // Tambahkan event listener untuk setiap opsi
+        label.addEventListener('click', function() {
+          document.querySelectorAll('.options label').forEach(l => {
+            l.style.background = "white";
+            l.style.borderColor = "#e9ecef";
+          });
+          this.style.background = "#e7f3ff";
+          this.style.borderColor = var(--primary);
+        });
+      });
+      
+      // Sembunyikan notifikasi dan tombol next
+      document.getElementById("notif").style.display = "none";
+      document.getElementById("nextBtn").style.display = "none";
+    }
+    
+    function cekJawaban() {
+      const selectedOption = document.querySelector('input[name="ans"]:checked');
+      
+      if (!selectedOption) {
+        alert("Pilih jawaban terlebih dahulu!");
+        return;
+      }
+      
+      const notif = document.getElementById("notif");
+      const isCorrect = selectedOption.value === questions[current].answer;
+      
+      if (isCorrect) {
+        notif.textContent = "✅ Benar! Jawaban kamu tepat.";
+        notif.className = "notif correct";
+        score++;
+        
+        // Tampilkan tombol next
+        document.getElementById("nextBtn").style.display = "flex";
+        
+        // Jika ini soal terakhir, tampilkan tombol next level
+        if (current === questions.length - 1) {
+          document.getElementById("nextLevelBtn").style.display = "flex";
+          notif.textContent = "🎉 Selamat! Kamu telah menyelesaikan semua soal.";
+        }
+      } else {
+        notif.textContent = "❌ Salah, coba lagi.";
+        notif.className = "notif incorrect";
+      }
+      
+      notif.style.display = "block";
+    }
+    
+    function soalBerikut() {
+      current++;
+      if (current < questions.length) {
+        loadQuestion();
+      }
+    }
+    
+    function restart() {
+      current = 0;
+      score = 0;
+      loadQuestion();
+      document.getElementById("nextLevelBtn").style.display = "none";
+    }
+    
+    // Jalankan saat halaman dimuat
+    window.onload = function() {
+      loadQuestion();
+    };
+  </script>
+</body>
+</html>

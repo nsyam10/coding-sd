@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 29 - Gabungan HTML & CSS</title>
+  <style>
+    :root {
+      --primary: #a21caf;
+      --primary-light: #c026d3;
+      --secondary: #f5d0fe;
+      --background: #fdf4ff;
+      --card: #fff;
+      --text: #1f2937;
+      --correct: #4ade80;
+      --wrong: #f87171;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", "Chalkboard SE", sans-serif;
+      background: var(--background);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      background: var(--primary);
+      color: white;
+      padding: 15px;
+      border-radius: 16px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 5px;
+    }
+    
+    .level-info {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+    
+    .content {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .instructions {
+      background: var(--secondary);
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+    
+    .question {
+      margin: 15px 0;
+      padding: 15px;
+      background: var(--card);
+      border-radius: 12px;
+      border: 2px solid var(--primary-light);
+      font-family: monospace;
+      position: relative;
+    }
+    
+    .question-number {
+      position: absolute;
+      top: -12px;
+      left: 15px;
+      background: var(--primary);
+      color: white;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+    
+    .answer-input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: 2px solid var(--primary-light);
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 1rem;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 50px;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 6px rgba(162, 28, 175, 0.3);
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+      background: #fae8ff;
+      color: var(--primary);
+    }
+    
+    .btn-secondary:hover {
+      background: #f5d0fe;
+    }
+    
+    .btn-check {
+      background: #c026d3;
+      color: white;
+      margin: 0 auto;
+      display: block;
+      padding: 15px 30px;
+      font-size: 1.2rem;
+    }
+    
+    .btn-check:hover {
+      background: #d946ef;
+      transform: scale(1.05);
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 20px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      max-width: 90%;
+    }
+    
+    .success {
+      background: var(--correct);
+    }
+    
+    .error {
+      background: var(--wrong);
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+    
+    .progress-bar {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 5px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+      
+      .buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Petualangan Kode</h1>
+      <div class="level-info">Level 29 - Gabungan HTML & CSS</div>
+    </header>
+    
+    <div class="content">
+      <div class="instructions">
+        <p>Hai, Petualang Kode! 🎨✨</p>
+        <p>Sekarang saatnya menggabungkan HTML dan CSS! Isi kode yang tepat pada kotak di bawah setiap pertanyaan.</p>
+      </div>
+      
+      <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">1</div>
+        <div>Buat &lt;h1 style="color:red"&gt;Halo Dunia&lt;/h1&gt;</div>
+        <input type="text" class="answer-input" data-answer='<h1 style="color:red">Halo Dunia</h1>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">2</div>
+        <div>Buat &lt;p style="color:blue"&gt;Belajar Coding&lt;/p&gt;</div>
+        <input type="text" class="answer-input" data-answer='<p style="color:blue">Belajar Coding</p>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">3</div>
+        <div>Buat &lt;h2 style="font-size:25px"&gt;Judul Besar&lt;/h2&gt;</div>
+        <input type="text" class="answer-input" data-answer='<h2 style="font-size:25px">Judul Besar</h2>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">4</div>
+        <div>Buat paragraf warna hijau</div>
+        <input type="text" class="answer-input" data-answer='<p style="color:green">Paragraf Hijau</p>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">5</div>
+        <div>Buat heading h3 warna ungu</div>
+        <input type="text" class="answer-input" data-answer='<h3 style="color:purple">Heading Ungu</h3>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">6</div>
+        <div>Buat teks oranye ukuran 18px</div>
+        <input type="text" class="answer-input" data-answer='<p style="color:orange;font-size:18px">Teks Oranye 18px</p>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">7</div>
+        <div>Buat teks biru tebal</div>
+        <input type="text" class="answer-input" data-answer='<p style="color:blue;font-weight:bold">Teks Biru Tebal</p>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">8</div>
+        <div>Buat teks hijau miring</div>
+        <input type="text" class="answer-input" data-answer='<p style="color:green;font-style:italic">Teks Hijau Miring</p>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">9</div>
+        <div>Buat h4 warna pink</div>
+        <input type="text" class="answer-input" data-answer='<h4 style="color:pink">Heading Pink</h4>'>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">10</div>
+        <div>Buat paragraf warna coklat</div>
+        <input type="text" class="answer-input" data-answer='<p style="color:brown">Paragraf Coklat</p>'>
+      </div>
+      
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>Periksa Jawaban</span>
+        <span>✓</span>
+      </button>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-secondary" onclick="backToCourse()">
+        <span>◀️</span>
+        <span>Kembali ke Course</span>
+      </button>
+      
+      <button class="btn-secondary" onclick="restart()">
+        <span>🔄</span>
+        <span>Restart</span>
+      </button>
+      
+      <button class="btn-primary" id="nextButton" onclick="nextLevel()" disabled>
+        <span>Level Selanjutnya</span>
+        <span>➡️</span>
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 29 - Aplikasi Pembelajaran Gabungan HTML & CSS untuk SD</p>
+      <p>Jawab semua pertanyaan dengan benar untuk membuka kunci level selanjutnya!</p>
+    </footer>
+  </div>
+  
+  <div class="notification" id="notification"></div>
+
+  <script>
+    function showNotification(message, isSuccess) {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.className = isSuccess ? 'notification success' : 'notification error';
+      notification.style.opacity = '1';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+      }, 3000);
+    }
+    
+    function checkAnswers() {
+      const inputs = document.querySelectorAll('.answer-input');
+      let allCorrect = true;
+      let correctCount = 0;
+      
+      inputs.forEach(input => {
+        const userAnswer = input.value.trim();
+        const correctAnswer = input.getAttribute('data-answer');
+        
+        // Normalisasi jawaban untuk perbandingan yang lebih fleksibel
+        const normalizedUser = userAnswer.replace(/\s+/g, '').toLowerCase();
+        const normalizedCorrect = correctAnswer.replace(/\s+/g, '').toLowerCase();
+        
+        if (normalizedUser === normalizedCorrect) {
+          input.style.borderColor = '#4ade80';
+          input.style.backgroundColor = '#f0fdf4';
+          correctCount++;
+        } else {
+          input.style.borderColor = '#f87171';
+          input.style.backgroundColor = '#fef2f2';
+          allCorrect = false;
+        }
+      });
+      
+      // Update progress bar
+      const progressBar = document.getElementById('progress');
+      progressBar.style.width = `${(correctCount / inputs.length) * 100}%`;
+      
+      if (allCorrect) {
+        showNotification('Selamat! 🎉 Kamu menjawab semua pertanyaan dengan benar!', true);
+        document.getElementById('nextButton').disabled = false;
+      } else {
+        showNotification('Masih ada jawaban yang kurang tepat. Coba lagi! 💪', false);
+        document.getElementById('nextButton').disabled = true;
+      }
+    }
+    
+    function restart() {
+      const inputs = document.querySelectorAll('.answer-input');
+      inputs.forEach(input => {
+        input.value = '';
+        input.style.borderColor = '#c026d3';
+        input.style.backgroundColor = '#fff';
+      });
+      
+      document.getElementById('nextButton').disabled = true;
+      
+      // Reset progress bar
+      const progressBar = document.getElementById('progress');
+      progressBar.style.width = '0%';
+      
+      showNotification('Halaman telah direset. Ayo mulai lagi! 🔄', true);
+    }
+    
+    function backToCourse() {
+      if (confirm('Kembali ke halaman course? Progress yang belum disimpan akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function nextLevel() {
+      window.location.href = 'level30.html';
+    }
+    
+    // Event listener untuk input agar user bisa tekan Enter untuk check
+    document.querySelectorAll('.answer-input').forEach(input => {
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          checkAnswers();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

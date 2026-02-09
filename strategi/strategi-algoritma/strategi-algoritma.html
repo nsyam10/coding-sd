@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengenalan Algoritma</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+    
+    .container {
+      flex: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      padding: 40px 0;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><circle cx="50" cy="50" r="40" stroke="white" stroke-width="2" fill="none" /><path d="M20,50 Q50,10 80,50 Q50,90 20,50 Z" stroke="white" stroke-width="1" fill="none" /></svg>');
+      background-size: 200px;
+      opacity: 0.2;
+      z-index: -1;
+    }
+    
+    .header h1 {
+      font-size: 2.8em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 1s ease-out;
+    }
+    
+    .header p {
+      font-size: 1.2em;
+      max-width: 600px;
+      margin: 0 auto;
+      animation: fadeIn 1.5s ease-out;
+    }
+    
+    .nav-tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+      gap: 10px;
+    }
+    
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      padding: 14px 28px;
+      text-decoration: none;
+      border-radius: 50px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      border: 2px solid transparent;
+    }
+    
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.3);
+      border: 2px solid white;
+    }
+    
+    .content {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 35px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+      animation: slideUp 1s ease-out;
+    }
+    
+    h2 {
+      color: #764ba2;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    h3 {
+      color: #667eea;
+      margin: 25px 0 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    p {
+      margin-bottom: 20px;
+      font-size: 1.05em;
+    }
+    
+    ul, ol {
+      margin-left: 20px;
+      margin-bottom: 25px;
+    }
+    
+    li {
+      margin-bottom: 12px;
+      position: relative;
+      padding-left: 10px;
+    }
+    
+    li strong {
+      color: #5a67d8;
+    }
+    
+    .interactive-section {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      border-radius: 15px;
+      padding: 25px;
+      margin: 30px 0;
+      color: white;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .interactive-section h3 {
+      color: white;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      padding-bottom: 10px;
+    }
+    
+    .example-box {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px 0;
+      backdrop-filter: blur(5px);
+    }
+    
+    .code-block {
+      background: #2d3748;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 10px;
+      font-family: 'Courier New', monospace;
+      margin: 20px 0;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    
+    .algorithm-visualization {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 30px 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .step {
+      background: #667eea;
+      color: white;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .step:hover {
+      transform: scale(1.1);
+      background: #5a67d8;
+    }
+    
+    .step-content {
+      display: none;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      margin-top: 15px;
+      border-left: 4px solid #667eea;
+    }
+    
+    .step-content.active {
+      display: block;
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    .quiz-container {
+      background: #fff;
+      border-radius: 15px;
+      padding: 25px;
+      margin: 30px 0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .quiz-question {
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    
+    .quiz-options {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .quiz-option {
+      padding: 12px 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .quiz-option:hover {
+      background: #e9ecef;
+    }
+    
+    .quiz-option.selected {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .btn:hover {
+      background: #5a67d8;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    footer {
+      text-align: center;
+      padding: 25px;
+      background: rgba(0, 0, 0, 0.2);
+      color: white;
+      font-size: 0.95rem;
+      margin-top: 40px;
+    }
+    
+    /* Animasi */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from { 
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    /* Responsivitas untuk mobile */
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2.2em;
+      }
+      
+      .header p {
+        font-size: 1em;
+        padding: 0 15px;
+      }
+      
+      .nav-tabs {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .tab-btn {
+        width: 100%;
+        text-align: center;
+        justify-content: center;
+      }
+      
+      .content {
+        padding: 25px 20px;
+      }
+      
+      .steps {
+        justify-content: center;
+      }
+      
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 1.8em;
+      }
+      
+      h2 {
+        font-size: 1.4em;
+      }
+      
+      h3 {
+        font-size: 1.2em;
+      }
+      
+      .tab-btn {
+        padding: 12px 20px;
+        font-size: 0.9em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Add back button before header -->
+    <button onclick="window.location.href='../../menu/strategi.html'" class="btn back-btn" style="
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      margin-bottom: 20px;
+      width: auto;
+      font-size: 1rem;
+      box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+    ">
+      <i class="fas fa-arrow-left"></i> Back
+    </button>
+
+    <div class="header">
+      <h1>🧠 Strategi & Algoritma</h1>
+      <p>Pelajari algoritma dengan cara yang mudah dan interaktif!</p>
+    </div>
+
+    <!-- Navigasi antar file -->
+    <div class="nav-tabs">
+      <a href="strategi-algoritma.html" class="tab-btn active"><i class="fas fa-home"></i> Pengenalan</a>
+      <a href="sorting.html" class="tab-btn"><i class="fas fa-sort"></i> Sorting</a>
+      <a href="kompleksitas.html" class="tab-btn"><i class="fas fa-chart-line"></i> Kompleksitas</a>
+      <a href="kuis.html" class="tab-btn"><i class="fas fa-question-circle"></i> Kuis</a>
+    </div>
+
+    <!-- Konten -->
+    <div class="content">
+      <h2><i class="fas fa-bullseye"></i> Apa itu Algoritma?</h2>
+      <p>Algoritma adalah serangkaian langkah-langkah yang jelas dan terstruktur untuk menyelesaikan suatu masalah atau mencapai tujuan tertentu. Dalam dunia pemrograman, algoritma adalah jantung dari setiap solusi software.</p>
+      
+      <div class="interactive-section">
+        <h3><i class="fas fa-lightbulb"></i> Contoh Algoritma Sederhana</h3>
+        <div class="example-box">
+          <p>Misalnya, algoritma untuk membuat secangkir teh:</p>
+          <ol>
+            <li>Didihkan air</li>
+            <li>Masukkan teh ke dalam cangkir</li>
+            <li>Tuangkan air panas ke dalam cangkir</li>
+            <li>Tunggu 3 menit</li>
+            <li>Tambahkan gula jika diinginkan</li>
+            <li>Aduk dan sajikan</li>
+          </ol>
+        </div>
+      </div>
+      
+      <h3><i class="fas fa-list-alt"></i> Karakteristik Algoritma</h3>
+      <ul>
+        <li><strong>Input:</strong> Data yang diproses</li>
+        <li><strong>Output:</strong> Hasil yang diharapkan</li>
+        <li><strong>Definiteness:</strong> Setiap langkah harus jelas</li>
+        <li><strong>Finiteness:</strong> Harus berakhir dalam waktu terbatas</li>
+        <li><strong>Effectiveness:</strong> Setiap langkah dapat dilaksanakan</li>
+      </ul>
+      
+      <h3><i class="fas fa-sitemap"></i> Strategi Penyusunan Algoritma</h3>
+      <p>Beberapa strategi umum dalam menyusun algoritma:</p>
+      
+      <div class="algorithm-visualization">
+        <div class="steps">
+          <div class="step" onclick="showStep(1)">1</div>
+          <div class="step" onclick="showStep(2)">2</div>
+          <div class="step" onclick="showStep(3)">3</div>
+          <div class="step" onclick="showStep(4)">4</div>
+          <div class="step" onclick="showStep(5)">5</div>
+        </div>
+        
+        <div id="step1" class="step-content active">
+          <h4>Pemahaman Masalah</h4>
+          <p>Analisis dan pahami sepenuhnya masalah yang akan dipecahkan. Identifikasi input, output, dan kendala yang ada.</p>
+        </div>
+        
+        <div id="step2" class="step-content">
+          <h4>Perancangan Solusi</h4>
+          <p>Rancang solusi dengan membuat langkah-langkah sistematis. Gunakan flowchart atau pseudocode untuk memvisualisasikan.</p>
+        </div>
+        
+        <div id="step3" class="step-content">
+          <h4>Implementasi</h4>
+          <p>Terjemahkan solusi yang telah dirancang ke dalam bahasa pemrograman tertentu.</p>
+        </div>
+        
+        <div id="step4" class="step-content">
+          <h4>Pengujian</h4>
+          <p>Uji algoritma dengan berbagai kasus uji untuk memastikan kebenaran dan kehandalannya.</p>
+        </div>
+        
+        <div id="step5" class="step-content">
+          <h4>Evaluasi dan Optimasi</h4>
+          <p>Evaluasi kinerja algoritma dan lakukan optimasi jika diperlukan untuk meningkatkan efisiensi.</p>
+        </div>
+      </div>
+      
+      <h3><i class="fas fa-code"></i> Contoh Algoritma dalam Pseudocode</h3>
+      <div class="code-block">
+        // Algoritma untuk mencari bilangan terbesar dari tiga angka<br>
+        BEGIN<br>
+        &nbsp;&nbsp;INPUT a, b, c<br>
+        &nbsp;&nbsp;IF a > b AND a > c THEN<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;OUTPUT a<br>
+        &nbsp;&nbsp;ELSE IF b > a AND b > c THEN<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;OUTPUT b<br>
+        &nbsp;&nbsp;ELSE<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;OUTPUT c<br>
+        &nbsp;&nbsp;END IF<br>
+        END
+      </div>
+      
+      <div class="quiz-container">
+        <h3><i class="fas fa-check-circle"></i> Kuis Pengetahuan</h3>
+        <div class="quiz-question">
+          Manakah yang BUKAN karakteristik algoritma yang baik?
+        </div>
+        <div class="quiz-options">
+          <div class="quiz-option" onclick="selectOption(this)">a. Memiliki input dan output yang jelas</div>
+          <div class="quiz-option" onclick="selectOption(this)">b. Berjalan dalam waktu yang tak terbatas</div>
+          <div class="quiz-option" onclick="selectOption(this)">c. Setiap langkahnya terdefinisi dengan jelas</div>
+          <div class="quiz-option" onclick="selectOption(this)">d. Efisien dalam penggunaan resources</div>
+        </div>
+        <button class="btn" onclick="checkAnswer()"><i class="fas fa-paper-plane"></i> Kirim Jawaban</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    © 2025 Strategi & Algoritma Interaktif | Dibuat untuk belajar lebih menyenangkan 🎉
+  </footer>
+
+  <script>
+    // Fungsi untuk menampilkan langkah algoritma
+    function showStep(stepNumber) {
+      // Sembunyikan semua konten langkah
+      const allSteps = document.querySelectorAll('.step-content');
+      allSteps.forEach(step => {
+        step.classList.remove('active');
+      });
+      
+      // Tampilkan langkah yang dipilih
+      const selectedStep = document.getElementById('step' + stepNumber);
+      selectedStep.classList.add('active');
+    }
+    
+    // Fungsi untuk memilih opsi kuis
+    function selectOption(element) {
+      // Hapus seleksi dari semua opsi
+      const allOptions = document.querySelectorAll('.quiz-option');
+      allOptions.forEach(option => {
+        option.classList.remove('selected');
+      });
+      
+      // Tandai opsi yang dipilih
+      element.classList.add('selected');
+    }
+    
+    // Fungsi untuk memeriksa jawaban kuis
+    function checkAnswer() {
+      const selectedOption = document.querySelector('.quiz-option.selected');
+      if (!selectedOption) {
+        alert('Pilih salah satu jawaban terlebih dahulu!');
+        return;
+      }
+      
+      if (selectedOption.textContent.includes('b. Berjalan dalam waktu yang tak terbatas')) {
+        alert('Benar! Jawaban yang tepat adalah b. Algoritma yang baik harus berjalan dalam waktu yang terbatas.');
+      } else {
+        alert('Jawaban salah. Coba lagi!');
+      }
+    }
+    
+    // Animasi saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', function() {
+      const elements = document.querySelectorAll('.content, .header h1, .header p');
+      elements.forEach((element, index) => {
+        element.style.animationDelay = (index * 0.2) + 's';
+      });
+    });
+  </script>
+</body>
+</html>

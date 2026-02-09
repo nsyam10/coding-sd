@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 25 – Coba Coding SD (10 Soal)</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #fddb92, #d1fdff);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #6c5ce7;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .task {
+      margin-bottom: 25px;
+      padding: 10px;
+      background: #f0f8ff;
+      border-radius: 10px;
+    }
+    .task p {
+      margin: 0 0 8px;
+      font-weight: bold;
+    }
+    textarea {
+      width: 100%;
+      height: 60px;
+      font-family: monospace;
+      font-size: 14px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    .output {
+      background: #f9f9f9;
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      font-family: monospace;
+      color: #2d3436;
+    }
+    button {
+      margin: 5px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-run { background: #55efc4; }
+    .btn-back { background: #ff7675; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-next { background: #74b9ff; color: #fff; }
+    .btn-next:disabled { background: #ccc; cursor: not-allowed; }
+    .notif {
+      text-align: center;
+      font-weight: bold;
+      margin: 15px 0;
+      font-size: 18px;
+    }
+    footer {
+      background: #6c5ce7;
+      color: #fff;
+      text-align: center;
+      padding: 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>Level 25 – Coba Coding SD (10 Soal)</header>
+  <div class="container">
+    <h3>Ketik kode sesuai soal, lalu klik Jalankan untuk melihat hasil! 💻</h3>
+
+    <div id="tasks"></div>
+
+    <div class="notif" id="notif"></div>
+
+    <div class="buttons" style="text-align:center;">
+      <a href="course.html"><button class="btn-back">⬅ Back</button></a>
+      <button class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <a href="selesai.html"><button id="nextBtn" class="btn-next" disabled>🏆 Selesai</button></a>
+    </div>
+  </div>
+
+  <footer>
+    🎉 Level 25 – Latihan Coding SD | Selesaikan semua soal untuk tamat!
+  </footer>
+
+  <script>
+    const soal = [
+      {q: "1. Tampilkan teks Halo Dunia", answer: 'print("Halo Dunia")'},
+      {q: "2. Tampilkan angka 1 + 2", answer: 'print(1+2)'},
+      {q: "3. Buat variabel nama = 'Ani' lalu tampilkan", answer: 'nama="Ani";print(nama)'},
+      {q: "4. Conditional: jika lapar → tampilkan 'Makan'", answer: 'lapar=True\nif lapar:\n print("Makan")'},
+      {q: "5. Buat list langkah ['Bangun','Mandi','Sekolah']", answer: 'langkah=["Bangun","Mandi","Sekolah"];print(langkah)'},
+      {q: "6. Tampilkan perkalian 5 x 5", answer: 'print(5*5)'},
+      {q: "7. Conditional: jika nilai>=75 → 'Lulus' else 'Remedial'", answer: 'nilai=80\nif nilai>=75:\n print("Lulus")\nelse:\n print("Remedial")'},
+      {q: "8. Buat list buah ['Apel','Mangga','Jeruk']", answer: 'buah=["Apel","Mangga","Jeruk"];print(buah)'},
+      {q: "9. Tampilkan hasil bagi 20 ÷ 4", answer: 'print(20/4)'},
+      {q: "10. Conditional: jika baterai==0 → 'Isi ulang'", answer: 'baterai=0\nif baterai==0:\n print("Isi ulang")'}
+    ];
+
+    const tasksDiv = document.getElementById("tasks");
+    soal.forEach((s, i) => {
+      tasksDiv.innerHTML += `
+        <div class="task">
+          <p>${s.q}</p>
+          <textarea id="code${i}"></textarea><br>
+          <button class="btn-run" onclick="runCode(${i})">▶ Jalankan</button>
+          <div class="output" id="out${i}"></div>
+        </div>
+      `;
+    });
+
+    function runCode(i) {
+      const kode = document.getElementById("code"+i).value.trim();
+      const out = document.getElementById("out"+i);
+      if (kode === soal[i].answer) {
+        out.style.color = "green";
+        out.textContent = "✅ Benar!";
+      } else {
+        out.style.color = "red";
+        out.textContent = "❌ Coba lagi!";
+      }
+      checkAll();
+    }
+
+    function checkAll() {
+      let selesai = true;
+      soal.forEach((s,i) => {
+        const kode = document.getElementById("code"+i).value.trim();
+        if (kode !== s.answer) selesai = false;
+      });
+      document.getElementById("nextBtn").disabled = !selesai;
+      document.getElementById("notif").textContent = selesai ? "🎉 Semua soal benar! Kamu lulus semua level!" : "";
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

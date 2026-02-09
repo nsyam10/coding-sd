@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Kelas 3 - Logic & Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7fbff; --text:#1e293b; --primary:#fbb6ce; --card:#ffffff; --shadow:0 10px 20px rgba(0,0,0,.07);
+      --radius-xl:20px; --muted:#fde2ed;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:'Baloo 2', system-ui, sans-serif; background:var(--bg); color:var(--text);}
+    header{position:sticky; top:0; background:var(--primary); color:#fff; padding:14px 16px; box-shadow:var(--shadow);}
+    .brand{display:flex; align-items:center; gap:12px;}
+    .logo{width:42px; height:42px; border-radius:50%; background:#fff; color:var(--primary); display:grid; place-items:center; font-weight:700;}
+    main{max-width:1000px; margin:16px auto; padding:0 16px 80px;}
+    h1,h2,h3,h4{margin:0;}
+    .lab-header{background:linear-gradient(135deg, #fbb6ce 0%, #fda4af 100%); border-radius:var(--radius-xl); padding:24px; text-align:center; box-shadow:var(--shadow); margin-bottom:24px;}
+    .lab-header p{opacity:0.9; margin-top:12px;}
+    .experiment-grid{display:grid; grid-template-columns:1fr; gap:20px;}
+    .experiment-card{background:var(--card); border-radius:16px; padding:20px; border-left:6px solid var(--primary); box-shadow:0 4px 12px rgba(0,0,0,.05);}
+    .exp-header{display:flex; align-items:flex-start; gap:12px; margin-bottom:12px;}
+    .exp-emoji{font-size:2rem;}
+    .exp-level{background:var(--muted); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.7rem; font-weight:600;}
+    .exp-features{list-style:none; padding:0; margin:12px 0;}
+    .exp-features li{padding:4px 0;}
+    .exp-actions{display:flex; gap:8px; align-items:center; margin-top:12px;}
+    .lab-btn{padding:10px 16px; border:none; border-radius:10px; cursor:pointer; font-weight:600; transition:all 0.3s ease;}
+    .lab-btn.primary{background:var(--primary); color:#fff;}
+    .lab-btn.secondary{background:var(--muted); color:var(--text);}
+    .lab-btn:hover{opacity:0.9; transform:translateY(-1px);}
+    a{text-decoration:none; color:inherit;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">🧪</div>
+      <h1>Lab Kelas 3</h1>
+    </div>
+  </header>
+
+  <main>
+    <div class="lab-header">
+      <h1>🎮 Logic & Events</h1>
+      <p>Belajar logika, variabel, dan event handling untuk membuat interaksi yang menarik.</p>
+    </div>
+
+    <div class="experiment-grid">
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">🧠</span>
+          <div class="exp-info">
+            <h4>Logic Puzzle</h4>
+            <span class="exp-level">MENENGAH</span>
+          </div>
+        </div>
+        <p>Tantangan logika yang mengasah kemampuan berpikir terstruktur dan problem solving.</p>
+        <ul class="exp-features">
+          <li>Puzzle interaktif</li>
+          <li>Gunakan logika untuk menyelesaikan masalah</li>
+          <li>Feedback langsung</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Logic Puzzle')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Logic Puzzle')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">📦</span>
+          <div class="exp-info">
+            <h4>Variable Box</h4>
+            <span class="exp-level">MENENGAH</span>
+          </div>
+        </div>
+        <p>Belajar menyimpan data di variabel dan menggunakannya untuk interaksi lebih kompleks.</p>
+        <ul class="exp-features">
+          <li>Menyimpan data sederhana</li>
+          <li>Manipulasi variabel dengan kode</li>
+          <li>Event-driven update</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Variable Box')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Variable Box')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">🎮</span>
+          <div class="exp-info">
+            <h4>Mini Game Maker</h4>
+            <span class="exp-level">MENENGAH</span>
+          </div>
+        </div>
+        <p>Membuat mini game sederhana dengan event handling untuk interaksi menarik.</p>
+        <ul class="exp-features">
+          <li>Event: klik, gerakan, suara</li>
+          <li>Buat mini game interaktif</li>
+          <li>Pelajari flow program sederhana</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Mini Game Maker')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Mini Game Maker')">Info</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:24px;">
+      <a href="../laboratory.html" class="lab-btn secondary">⬅ Kembali ke Laboratory</a>
+    </div>
+  </main>
+</body>
+</html>

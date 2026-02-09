@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 23 – Decomposition Dasar (10 Soal)</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #f6d365, #fda085);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #00b894;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .question {
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #f0f8ff;
+      border-radius: 10px;
+    }
+    .question p {
+      margin: 0 0 8px;
+      font-weight: bold;
+    }
+    label {
+      display: block;
+      margin: 4px 0;
+      cursor: pointer;
+    }
+    input[type="radio"] {
+      margin-right: 8px;
+    }
+    .notif {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 15px;
+      font-size: 18px;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn-back { background: #ff7675; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-check { background: #55efc4; }
+    .btn-next { background: #74b9ff; color: #fff; }
+    .btn-next:disabled { background: #ccc; cursor: not-allowed; }
+    footer {
+      background: #00b894;
+      color: #fff;
+      text-align: center;
+      padding: 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>Level 23 – Decomposition Dasar (10 Soal)</header>
+  <div class="container">
+    <h3>Pilih jawaban yang benar untuk memecah aktivitas jadi langkah-langkah kecil! 🧩</h3>
+
+    <form id="quiz">
+      <div class="question">
+        <p>1. Aktivitas “Membuat jus jeruk” → langkah pertama?</p>
+        <label><input type="radio" name="q1" value="A"> Tuang ke gelas</label>
+        <label><input type="radio" name="q1" value="B"> Kupas jeruk</label>
+        <label><input type="radio" name="q1" value="C"> Blender jeruk</label>
+      </div>
+
+      <div class="question">
+        <p>2. Aktivitas “Pergi sekolah” → apa urutan yang benar?</p>
+        <label><input type="radio" name="q2" value="A"> Sarapan → Ambil tas → Bangun</label>
+        <label><input type="radio" name="q2" value="B"> Bangun → Mandi → Sarapan → Ambil tas → Pergi</label>
+        <label><input type="radio" name="q2" value="C"> Pergi → Sarapan → Tidur</label>
+      </div>
+
+      <div class="question">
+        <p>3. Aktivitas “Nyalakan komputer” → langkah pertama?</p>
+        <label><input type="radio" name="q3" value="A"> Tekan tombol power</label>
+        <label><input type="radio" name="q3" value="B"> Colok kabel listrik</label>
+        <label><input type="radio" name="q3" value="C"> Buka aplikasi</label>
+      </div>
+
+      <div class="question">
+        <p>4. Aktivitas “Mandi” → urutan yang benar?</p>
+        <label><input type="radio" name="q4" value="A"> Pakai baju → Basahi tubuh → Sabun</label>
+        <label><input type="radio" name="q4" value="B"> Basahi tubuh → Sabun → Bilas → Pakai baju</label>
+        <label><input type="radio" name="q4" value="C"> Sabun → Pakai baju → Tidur</label>
+      </div>
+
+      <div class="question">
+        <p>5. Decomposition dipakai untuk?</p>
+        <label><input type="radio" name="q5" value="A"> Membuat masalah lebih rumit</label>
+        <label><input type="radio" name="q5" value="B"> Memecah masalah besar jadi langkah kecil</label>
+        <label><input type="radio" name="q5" value="C"> Menghapus masalah</label>
+      </div>
+
+      <div class="question">
+        <p>6. Aktivitas “Masak nasi” → langkah yang benar?</p>
+        <label><input type="radio" name="q6" value="A"> Masukkan beras → Cuci → Tambah air → Masak</label>
+        <label><input type="radio" name="q6" value="B"> Masak → Cuci → Tambah air</label>
+        <label><input type="radio" name="q6" value="C"> Tambah air → Masukkan beras → Masak</label>
+      </div>
+
+      <div class="question">
+        <p>7. Aktivitas “Menggambar” → langkah pertama?</p>
+        <label><input type="radio" name="q7" value="A"> Pilih kertas dan pensil</label>
+        <label><input type="radio" name="q7" value="B"> Warnai gambar</label>
+        <label><input type="radio" name="q7" value="C"> Tunjukkan ke guru</label>
+      </div>
+
+      <div class="question">
+        <p>8. Aktivitas “Mencuci tangan” → urutan yang benar?</p>
+        <label><input type="radio" name="q8" value="A"> Pakai sabun → Bilas → Keringkan</label>
+        <label><input type="radio" name="q8" value="B"> Bilas → Pakai sabun → Keringkan</label>
+        <label><input type="radio" name="q8" value="C"> Keringkan → Pakai sabun → Bilas</label>
+      </div>
+
+      <div class="question">
+        <p>9. Mana yang termasuk decomposition?</p>
+        <label><input type="radio" name="q9" value="A"> Belajar → Kerjakan PR → Tidur</label>
+        <label><input type="radio" name="q9" value="B"> Tidur → Bermimpi → Bangun</label>
+        <label><input type="radio" name="q9" value="C"> Duduk → Main HP → Tidur</label>
+      </div>
+
+      <div class="question">
+        <p>10. Mengapa decomposition membantu?</p>
+        <label><input type="radio" name="q10" value="A"> Membuat pekerjaan lebih sulit</label>
+        <label><input type="radio" name="q10" value="B"> Memudahkan menyelesaikan pekerjaan rumit</label>
+        <label><input type="radio" name="q10" value="C"> Menambah langkah tidak penting</label>
+      </div>
+    </form>
+
+    <div class="notif" id="notif"></div>
+
+    <div class="buttons">
+      <a href="course.html"><button class="btn-back">⬅ Back</button></a>
+      <button class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <button class="btn-check" onclick="checkAnswers()">✅ Cek Jawaban</button>
+      <a href="level24.html"><button id="nextBtn" class="btn-next" disabled>➡ Next Level</button></a>
+    </div>
+  </div>
+
+  <footer>
+    🏆 Level 23 – Decomposition Dasar | Jawab semua soal dengan benar untuk lanjut!
+  </footer>
+
+  <script>
+    const answers = {
+      q1: "B",
+      q2: "B",
+      q3: "B",
+      q4: "B",
+      q5: "B",
+      q6: "A",
+      q7: "A",
+      q8: "A",
+      q9: "A",
+      q10: "B"
+    };
+
+    function checkAnswers() {
+      let correct = true;
+      for (let q in answers) {
+        const selected = document.querySelector(`input[name="${q}"]:checked`);
+        if (!selected || selected.value !== answers[q]) {
+          correct = false;
+        }
+      }
+      const notif = document.getElementById("notif");
+      const nextBtn = document.getElementById("nextBtn");
+
+      if (correct) {
+        notif.style.color = "green";
+        notif.textContent = "🎉 Hebat! Semua jawaban benar!";
+        nextBtn.disabled = false;
+      } else {
+        notif.style.color = "red";
+        notif.textContent = "❌ Masih ada jawaban yang salah, coba lagi!";
+        nextBtn.disabled = true;
+      }
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 15 - Campuran Bahasa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 120px;
+      height: 120px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%237e22ce"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg>') no-repeat center;
+      background-size: contain;
+      opacity: 0.1;
+      transform: rotate(15deg);
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    h1 {
+      color: #6b21a8;
+      font-size: 28px;
+      margin-bottom: 8px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .level-info {
+      color: #7e22ce;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    
+    .instructions {
+      background: #f3e8ff;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 2px solid #e9d5ff;
+    }
+    
+    .question-container {
+      margin-bottom: 25px;
+    }
+    
+    .question {
+      margin: 20px 0;
+      padding: 20px;
+      background: #faf5ff;
+      border-radius: 16px;
+      border: 2px solid #e9d5ff;
+      position: relative;
+      transition: all 0.3s;
+    }
+    
+    .question:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .question-number {
+      position: absolute;
+      top: -15px;
+      left: 15px;
+      background: #7e22ce;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    .question-text {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #6b21a8;
+    }
+    
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .option {
+      display: flex;
+      align-items: center;
+      padding: 12px 15px;
+      background: white;
+      border: 2px solid #d8b4fe;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .option:hover {
+      background: #f3e8ff;
+      transform: translateX(5px);
+    }
+    
+    .option input {
+      margin-right: 10px;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+    
+    .option label {
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0 20px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 10px;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-check {
+      background: #7e22ce;
+      color: white;
+    }
+    
+    .btn-check:hover {
+      background: #6b21a8;
+      transform: translateY(-2px);
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-restart:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+    }
+    
+    .btn-back {
+      background: #6b7280;
+      color: white;
+    }
+    
+    .btn-back:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-next:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #4b5563;
+      font-size: 16px;
+      padding-top: 15px;
+      border-top: 2px dashed #d8b4fe;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 18px 30px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s, top 0.5s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    .success {
+      background: #10b981;
+    }
+    
+    .error {
+      background: #ef4444;
+    }
+    
+    .progress-container {
+      height: 10px;
+      background: #f3e8ff;
+      border-radius: 5px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: #7e22ce;
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    .correct {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+    }
+    
+    .incorrect {
+      background: #fee2e2 !important;
+      border-color: #ef4444 !important;
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+        border-radius: 15px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .level-info {
+        font-size: 16px;
+      }
+      
+      .question {
+        padding: 15px;
+      }
+      
+      .question-text {
+        font-size: 16px;
+      }
+      
+      button {
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+      
+      .buttons {
+        gap: 10px;
+      }
+      
+      .option {
+        padding: 10px 12px;
+      }
+      
+      .option label {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Level 15 - Campuran Bahasa</h1>
+      <div class="level-info">Latihan campuran Bahasa Indonesia dan Inggris!</div>
+      <div class="instructions">Pilihlah jawaban yang paling tepat untuk setiap pertanyaan!</div>
+    </header>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="question-container">
+      <div class="question">
+        <div class="question-number">1</div>
+        <div class="question-text">Apa bahasa Inggrisnya "mata"?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q1" id="q1a" value="a">
+            <label for="q1a">Eye</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q1" id="q1b" value="b">
+            <label for="q1b">Ear</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q1" id="q1c" value="c">
+            <label for="q1c">Nose</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q1" id="q1d" value="d">
+            <label for="q1d">Mouth</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">2</div>
+        <div class="question-text">Apa bahasa Inggrisnya "hidung"?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q2" id="q2a" value="a">
+            <label for="q2a">Nose</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q2" id="q2b" value="b">
+            <label for="q2b">Eye</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q2" id="q2c" value="c">
+            <label for="q2c">Ear</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q2" id="q2d" value="d">
+            <label for="q2d">Hand</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">3</div>
+        <div class="question-text">Apa arti kata "brother"?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q3" id="q3a" value="a">
+            <label for="q3a">Saudara laki-laki</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q3" id="q3b" value="b">
+            <label for="q3b">Saudara perempuan</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q3" id="q3c" value="c">
+            <label for="q3c">Ayah</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q3" id="q3d" value="d">
+            <label for="q3d">Ibu</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">4</div>
+        <div class="question-text">Apa arti kata "sister"?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q4" id="q4a" value="a">
+            <label for="q4a">Saudara perempuan</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q4" id="q4b" value="b">
+            <label for="q4b">Saudara laki-laki</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q4" id="q4c" value="c">
+            <label for="q4c">Nenek</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q4" id="q4d" value="d">
+            <label for="q4d">Kakek</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">5</div>
+        <div class="question-text">Susun kalimat: "bermain – saya – bola" → …</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q5" id="q5a" value="a">
+            <label for="q5a">Saya bermain bola</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q5" id="q5b" value="b">
+            <label for="q5b">Bola bermain saya</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q5" id="q5c" value="c">
+            <label for="q5c">Bermain bola saya</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q5" id="q5d" value="d">
+            <label for="q5d">Saya bola bermain</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">6</div>
+        <div class="question-text">Translate: "I am happy" → …</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q6" id="q6a" value="a">
+            <label for="q6a">Saya senang</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q6" id="q6b" value="b">
+            <label for="q6b">Saya sedih</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q6" id="q6c" value="c">
+            <label for="q6c">Saya lapar</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q6" id="q6d" value="d">
+            <label for="q6d">Saya haus</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">7</div>
+        <div class="question-text">Translate: "Dia sedang tidur" → …</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q7" id="q7a" value="a">
+            <label for="q7a">He is sleeping</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q7" id="q7b" value="b">
+            <label for="q7b">He is eating</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q7" id="q7c" value="c">
+            <label for="q7c">He is reading</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q7" id="q7d" value="d">
+            <label for="q7d">He is playing</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">8</div>
+        <div class="question-text">Apa arti kata "school bag"?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q8" id="q8a" value="a">
+            <label for="q8a">Tas sekolah</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q8" id="q8b" value="b">
+            <label for="q8b">Buku sekolah</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q8" id="q8c" value="c">
+            <label for="q8c">Seragam sekolah</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q8" id="q8d" value="d">
+            <label for="q8d">Gedung sekolah</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">9</div>
+        <div class="question-text">Apa arti kata "teacher's table"?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q9" id="q9a" value="a">
+            <label for="q9a">Meja guru</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q9" id="q9b" value="b">
+            <label for="q9b">Kursi guru</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q9" id="q9c" value="c">
+            <label for="q9c">Buku guru</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q9" id="q9d" value="d">
+            <label for="q9d">Papan tulis</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">10</div>
+        <div class="question-text">Susun kalimat: "pergi – sekolah – kita – ke" → …</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q10" id="q10a" value="a">
+            <label for="q10a">Kita pergi ke sekolah</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q10" id="q10b" value="b">
+            <label for="q10b">Pergi ke sekolah kita</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q10" id="q10c" value="c">
+            <label for="q10c">Sekolah pergi ke kita</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q10" id="q10d" value="d">
+            <label for="q10d">Ke sekolah kita pergi</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>✓</span> Periksa Jawaban
+      </button>
+      <button class="btn-restart" onclick="restart()">
+        <span>🔄</span> Mulai Ulang
+      </button>
+      <button class="btn-back" onclick="back()">
+        <span>⬅️</span> Kembali ke Course
+      </button>
+      <button class="btn-next" id="nextBtn" disabled onclick="next()">
+        <span>➡️</span> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 15 - Aplikasi Pembelajaran Bahasa untuk SD</p>
+      <p>© 2023 Aplikasi Pendidikan Anak</p>
+    </footer>
+  </div>
+  
+  <div class="notification" id="notification"></div>
+  
+  <script>
+    // Jawaban yang benar untuk setiap soal
+    const correctAnswers = [
+      "a", // q1
+      "a", // q2
+      "a", // q3
+      "a", // q4
+      "a", // q5
+      "a", // q6
+      "a", // q7
+      "a", // q8
+      "a", // q9
+      "a"  // q10
+    ];
+    
+    let answeredCorrectly = false;
+    let correctCount = 0;
+    
+    // Fungsi untuk memeriksa jawaban
+    function checkAnswers() {
+      const options = document.querySelectorAll('.option');
+      correctCount = 0;
+      
+      // Reset semua kelas
+      options.forEach(option => {
+        option.classList.remove('correct', 'incorrect');
+      });
+      
+      // Periksa setiap soal
+      for (let i = 1; i <= 10; i++) {
+        const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+        const questionDiv = document.querySelector(`.question:nth-child(${i})`);
+        const options = questionDiv.querySelectorAll('.option');
+        
+        if (selectedOption) {
+          if (selectedOption.value === correctAnswers[i-1]) {
+            // Jawaban benar
+            options[correctAnswers[i-1].charCodeAt(0) - 97].classList.add('correct');
+            correctCount++;
+          } else {
+            // Jawaban salah
+            options[selectedOption.value.charCodeAt(0) - 97].classList.add('incorrect');
+            // Tampilkan juga jawaban yang benar
+            options[correctAnswers[i-1].charCodeAt(0) - 97].classList.add('correct');
+          }
+        } else {
+          // Tidak ada jawaban yang dipilih, tampilkan jawaban benar
+          options[correctAnswers[i-1].charCodeAt(0) - 97].classList.add('correct');
+        }
+      }
+      
+      // Perbarui progress bar
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      if (correctCount === correctAnswers.length) {
+        notification.textContent = 'Selamat! Kamu menjawab semua pertanyaan dengan benar!';
+        notification.className = 'notification success';
+        answeredCorrectly = true;
+        document.getElementById('nextBtn').disabled = false;
+        
+        // Tampilkan konfeti
+        showConfetti();
+      } else {
+        notification.textContent = `Kamu menjawab ${correctCount} dari ${correctAnswers.length} pertanyaan dengan benar. Coba lagi!`;
+        notification.className = 'notification error';
+        answeredCorrectly = false;
+        document.getElementById('nextBtn').disabled = true;
+      }
+      
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      // Sembunyikan notifikasi setelah 4 detik
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 4000);
+    }
+    
+    // Fungsi untuk memperbarui progress bar
+    function updateProgressBar() {
+      const progressBar = document.getElementById('progressBar');
+      const progress = (correctCount / correctAnswers.length) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+    
+    // Fungsi untuk mereset semua jawaban
+    function restart() {
+      // Reset semua pilihan
+      const inputs = document.querySelectorAll('input[type="radio"]');
+      inputs.forEach(input => {
+        input.checked = false;
+      });
+      
+      // Reset kelas styling
+      const options = document.querySelectorAll('.option');
+      options.forEach(option => {
+        option.classList.remove('correct', 'incorrect');
+      });
+      
+      answeredCorrectly = false;
+      correctCount = 0;
+      document.getElementById('nextBtn').disabled = true;
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      notification.textContent = 'Silakan coba lagi! Kamu pasti bisa!';
+      notification.className = 'notification';
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 2000);
+    }
+    
+    // Fungsi untuk navigasi
+    function back() {
+      if (confirm('Apakah kamu yakin ingin kembali ke halaman course? Jawaban yang sudah diisi akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function next() {
+      if (answeredCorrectly) {
+        window.location.href = 'level16.html';
+      } else {
+        const notification = document.getElementById('notification');
+        notification.textContent = 'Jawab semua pertanyaan dengan benar terlebih dahulu!';
+        notification.className = 'notification error';
+        notification.style.opacity = '1';
+        notification.style.top = '20px';
+        
+        setTimeout(() => {
+          notification.style.opacity = '0';
+          notification.style.top = '0';
+        }, 2000);
+      }
+    }
+    
+    // Fungsi untuk efek konfeti sederhana
+    function showConfetti() {
+      const colors = ['#7e22ce', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+      const container = document.querySelector('.container');
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'absolute';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = '50%';
+        confetti.style.top = '0';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.opacity = '0';
+        confetti.style.zIndex = '9999';
+        
+        container.appendChild(confetti);
+        
+        // Animasi konfeti
+        const animation = confetti.animate([
+          { opacity: 0, top: '0', transform: 'rotate(0deg)' },
+          { opacity: 1, top: '50%', transform: 'rotate(360deg)' },
+          { opacity: 0, top: '100%', transform: 'rotate(720deg)' }
+        ], {
+          duration: 1500 + Math.random() * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+        });
+        
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+  </script>
+</body>
+</html>

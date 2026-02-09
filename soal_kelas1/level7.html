@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+  <title>Cocokkan Gambar</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ========== TOKENS (konsistensi UI) ========== */
+    :root{
+      --primary:#6a11cb; --secondary:#2575fc; --accent:#ff6b6b;
+      --success:#1dd1a1; --warning:#ff9f43; --info:#54a0ff;
+      --card:#ffffff; --ink:#203647; --shadow:0 16px 34px rgba(0,0,0,.16);
+
+      --r-lg:18px; --r-md:14px; --r-xl:22px;
+      --s-1:8px; --s-2:12px; --s-3:16px; --s-4:20px;
+      --tap:48px; /* tinggi minimal target sentuh */
+    }
+
+    *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+    html,body{ height:100% }
+    body{
+      margin:0; color:var(--ink);
+      font-family:'Nunito','Comic Sans MS',system-ui,-apple-system,Segoe UI,sans-serif;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      min-height:100dvh;
+      padding:var(--s-3);
+      display:flex; flex-direction:column; gap:var(--s-3);
+    }
+    .container{
+      max-width:1000px; width:100%; margin:0 auto;
+      display:flex; flex-direction:column; gap:var(--s-3);
+      min-height:calc(100dvh - (var(--s-3)*2));
+    }
+
+    /* ========== APP BAR (judul) ========== */
+    .appbar{
+      display:flex; align-items:center; justify-content:space-between; gap:var(--s-2);
+      padding:10px 12px;
+      color:#fff; border-radius:16px; backdrop-filter:blur(8px);
+      background:rgba(255,255,255,.18); box-shadow:0 8px 18px rgba(0,0,0,.12);
+    }
+    .brand{ display:flex; align-items:center; gap:10px; min-width:0 }
+    .logo{ width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:rgba(0,0,0,.25); font-size:18px }
+    .title{ font-weight:900; letter-spacing:.2px; font-size:clamp(1.06rem,5vw,1.4rem); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+
+    .appbar-ctrls{ display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+    .pill{
+      border:none; border-radius:999px; padding:8px 12px; min-height:40px;
+      display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+      font-weight:800; color:#fff; background:rgba(0,0,0,.22); box-shadow:0 4px 10px rgba(0,0,0,.18);
+      font-size:clamp(.9rem,3.6vw,1rem)
+    }
+    .pill[aria-pressed="true"]{ background:rgba(0,0,0,.36) }
+
+    /* ========== PROGRESS (dipisahkan, kartu tersendiri) ========== */
+    .progress-card{
+      color:#fff; border-radius:16px; backdrop-filter:blur(8px);
+      background:rgba(255,255,255,.18); box-shadow:0 8px 18px rgba(0,0,0,.12);
+      padding:12px;
+    }
+    .progress-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-weight:800; font-size:.95rem }
+    .bar{ width:100%; height:10px; background:rgba(255,255,255,.35); border-radius:999px; overflow:hidden; margin-top:6px }
+    .bar>span{ display:block; height:100%; width:0%; background:#ffd166 }
+
+    /* ========== GRID SOAL ========== */
+    .question-container{ display:grid; grid-template-columns:1fr; gap:var(--s-3) }
+    @media (min-width:900px){ .question-container{ grid-template-columns:repeat(2,1fr) } }
+
+    .question{
+      background:var(--card); border-radius:var(--r-lg); box-shadow:var(--shadow);
+      padding:var(--s-3); position:relative; overflow:hidden
+    }
+    .question::before{
+      content:""; position:absolute; left:0; top:0; bottom:0; width:6px;
+      background:linear-gradient(to bottom,var(--primary),var(--secondary))
+    }
+    .q-title{
+      display:flex; align-items:center; gap:10px; margin:2px 0 var(--s-2);
+      font-weight:900; color:var(--primary)
+    }
+    .q-title::before{
+      content:"Q"; width:30px; height:30px; border-radius:50%;
+      display:grid; place-items:center; color:#fff; background:var(--primary); font-size:.9rem; flex:0 0 30px
+    }
+
+    .game-area{ display:grid; grid-template-rows:auto auto; row-gap:12px; column-gap:10px; margin-top:4px }
+    .drag-container,.drop-container{ display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+
+    .drag-item{
+      border:none; border-radius:14px; padding:12px 8px; min-height:var(--tap);
+      background:linear-gradient(135deg,var(--accent),#ff8787); color:#fff; font-weight:900; text-align:center;
+      box-shadow:0 6px 12px rgba(0,0,0,.14); cursor:grab; user-select:none;
+      font-size:clamp(.95rem,3.6vw,1.05rem); line-height:1.2; letter-spacing:.2px;
+      transform:translateZ(0); transition:transform .08s ease; touch-action:manipulation;
+    }
+    .drag-item:active{ cursor:grabbing; transform:scale(.98) }
+    .drag-item.selected{ outline:3px solid #fff; box-shadow:0 0 0 3px rgba(0,0,0,.12) inset }
+
+    .drop-zone{
+      border:2px dashed #c7cbd1; border-radius:16px; background:#f7f8fb;
+      display:grid; place-items:center; padding:10px; aspect-ratio:5/4;
+      font-size:clamp(1.9rem,8.2vw,2.4rem); transition:.15s; position:relative; overflow:hidden
+    }
+    .drop-zone.hover{ background:#e7f2ff; border-color:var(--info); transform:scale(1.03) }
+    .drop-zone.correct{ background:#e8f6f0; border-color:var(--success) }
+    .drop-zone.incorrect{ background:#ffeff0; border-color:#f44336 }
+    .drop-zone .drag-item{ font-size:clamp(.85rem,3vw,1rem); padding:8px; margin:0; box-shadow:none; border-radius:12px; min-height:36px }
+
+    .feedback{ min-height:22px; text-align:center; margin-top:10px; font-weight:900 }
+    .feedback.success{ color:var(--success); animation:pulse .35s }
+    .feedback.wrong{ color:#f44336; animation:shake .35s }
+    @keyframes pulse{ 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+    @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+    /* ========== SCORE + ACTIONS ========== */
+    #score{
+      text-align:center; font-weight:900; color:#fff; margin:0;
+      background:rgba(255,255,255,.14); padding:10px 12px; border-radius:12px; backdrop-filter:blur(4px)
+    }
+    .actionbar{
+      background:rgba(255,255,255,.2); border-radius:16px; backdrop-filter:blur(8px);
+      padding:var(--s-2); box-shadow:0 -10px 20px rgba(0,0,0,.12)
+    }
+    .btn-container{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center }
+    .btn{
+      border:none; border-radius:999px; padding:13px 18px; min-height:var(--tap);
+      display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+      color:#fff; font-weight:900; letter-spacing:.3px;
+      box-shadow:0 6px 14px rgba(0,0,0,.2); transform:translateZ(0); transition:.08s;
+      font-size:clamp(1rem,3.6vw,1.05rem)
+    }
+    .btn:active{ transform:translateY(1px) }
+    .check{ background:linear-gradient(135deg,#11cfa1,#1dd1a1) }
+    .reset{ background:linear-gradient(135deg,#ffb04d,#ff9f43) }
+    .back { background:linear-gradient(135deg,#95a5b0,#7f8c8d) }
+    .next { background:linear-gradient(135deg,#6cb5ff,#54a0ff); filter:saturate(.55); cursor:not-allowed }
+    .next.active{ filter:saturate(1); cursor:pointer }
+
+    /* ========== Confetti & Footer ========== */
+    .confetti{ position:fixed; inset:0; z-index:999; pointer-events:none; display:none }
+    footer{
+      margin-top:auto; text-align:center; color:#fff; font-size:.95rem;
+      background:rgba(0,0,0,.16); border-radius:12px; padding:8px 10px
+    }
+
+    @media (max-width:420px){
+      .drag-item{ padding:10px 6px }
+      .drop-zone{ font-size:clamp(1.8rem,10vw,2.2rem) }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ===== App Bar (Judul) ===== -->
+    <div class="appbar" role="region" aria-label="Bilah Aplikasi">
+      <div class="brand">
+        <div class="logo">🧩</div>
+        <div class="title">Cocokkan Gambar</div>
+      </div>
+      <div class="appbar-ctrls">
+        <button class="pill" id="soundBtn" aria-pressed="false" title="Sound On/Off">
+          <i class="fa-solid fa-volume-high" id="soundIcon"></i><span>Sound</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== Progress (dipisahkan) ===== -->
+    <div class="progress-card" role="status" aria-live="polite">
+      <div class="progress-head">
+        <span><i class="fa-solid fa-flag-checkered"></i> Progres</span>
+        <span><b><span id="filledCount">0</span>/<span id="totalSlots">0</span></b> • <span id="barPct">0%</span></span>
+      </div>
+      <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+    </div>
+
+    <!-- ===== Kartu Soal ===== -->
+    <div class="question-container">
+      <!-- 1 -->
+      <div class="question" data-q="1">
+        <div class="q-title">1. Hewan</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Kucing</div>
+            <div class="drag-item" draggable="true">Ayam</div>
+            <div class="drag-item" draggable="true">Ikan</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Kucing">🐱</div>
+            <div class="drop-zone" data-answer="Ayam">🐔</div>
+            <div class="drop-zone" data-answer="Ikan">🐟</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 2 -->
+      <div class="question" data-q="2">
+        <div class="q-title">2. Buah</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Apel</div>
+            <div class="drag-item" draggable="true">Pisang</div>
+            <div class="drag-item" draggable="true">Jeruk</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Apel">🍎</div>
+            <div class="drop-zone" data-answer="Pisang">🍌</div>
+            <div class="drop-zone" data-answer="Jeruk">🍊</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 3 -->
+      <div class="question" data-q="3">
+        <div class="q-title">3. Kendaraan</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Mobil</div>
+            <div class="drag-item" draggable="true">Sepeda</div>
+            <div class="drag-item" draggable="true">Kapal</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Mobil">🚗</div>
+            <div class="drop-zone" data-answer="Sepeda">🚲</div>
+            <div class="drop-zone" data-answer="Kapal">🚢</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 4 -->
+      <div class="question" data-q="4">
+        <div class="q-title">4. Benda Sekolah</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Buku</div>
+            <div class="drag-item" draggable="true">Pensil</div>
+            <div class="drag-item" draggable="true">Tas</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Buku">📚</div>
+            <div class="drop-zone" data-answer="Pensil">✏️</div>
+            <div class="drop-zone" data-answer="Tas">🎒</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 5 -->
+      <div class="question" data-q="5">
+        <div class="q-title">5. Benda Rumah</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Kursi</div>
+            <div class="drag-item" draggable="true">Tempat tidur</div>
+            <div class="drag-item" draggable="true">Lampu</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Kursi">🪑</div>
+            <div class="drop-zone" data-answer="Tempat tidur">🛏️</div>
+            <div class="drop-zone" data-answer="Lampu">💡</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 6 -->
+      <div class="question" data-q="6">
+        <div class="q-title">6. Sayuran</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Wortel</div>
+            <div class="drag-item" draggable="true">Jagung</div>
+            <div class="drag-item" draggable="true">Tomat</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Wortel">🥕</div>
+            <div class="drop-zone" data-answer="Jagung">🌽</div>
+            <div class="drop-zone" data-answer="Tomat">🍅</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 7 -->
+      <div class="question" data-q="7">
+        <div class="q-title">7. Hewan Laut</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Paus</div>
+            <div class="drag-item" draggable="true">Gurita</div>
+            <div class="drag-item" draggable="true">Kepiting</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Paus">🐋</div>
+            <div class="drop-zone" data-answer="Gurita">🐙</div>
+            <div class="drop-zone" data-answer="Kepiting">🦀</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 8 -->
+      <div class="question" data-q="8">
+        <div class="q-title">8. Hewan Kebun Binatang</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Singa</div>
+            <div class="drag-item" draggable="true">Gajah</div>
+            <div class="drag-item" draggable="true">Zebra</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Singa">🦁</div>
+            <div class="drop-zone" data-answer="Gajah">🐘</div>
+            <div class="drop-zone" data-answer="Zebra">🦓</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 9 -->
+      <div class="question" data-q="9">
+        <div class="q-title">9. Makanan</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Pizza</div>
+            <div class="drag-item" draggable="true">Es krim</div>
+            <div class="drag-item" draggable="true">Roti</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Pizza">🍕</div>
+            <div class="drop-zone" data-answer="Es krim">🍦</div>
+            <div class="drop-zone" data-answer="Roti">🍞</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+
+      <!-- 10 -->
+      <div class="question" data-q="10">
+        <div class="q-title">10. Cuaca</div>
+        <div class="game-area">
+          <div class="drag-container">
+            <div class="drag-item" draggable="true">Matahari</div>
+            <div class="drag-item" draggable="true">Hujan</div>
+            <div class="drag-item" draggable="true">Salju</div>
+          </div>
+          <div class="drop-container">
+            <div class="drop-zone" data-answer="Matahari">☀️</div>
+            <div class="drop-zone" data-answer="Hujan">🌧️</div>
+            <div class="drop-zone" data-answer="Salju">❄️</div>
+          </div>
+        </div>
+        <div class="feedback"></div>
+      </div>
+    </div>
+
+    <!-- ===== Score + Actions ===== -->
+    <div id="score"></div>
+    <div class="actionbar">
+      <div class="btn-container">
+        <button class="btn check" id="btnCheck"><i class="fas fa-check-circle"></i> Cek Jawaban</button>
+        <button class="btn reset" id="btnReset"><i class="fas fa-rotate-right"></i> Restart Level</button>
+        <button class="btn back"  id="btnBack"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="btn next"  id="nextBtn"><i class="fas fa-arrow-right"></i> Next Level</button>
+      </div>
+    </div>
+
+    <!-- ===== Footer (statik) ===== -->
+    <footer>FunLearn • v1.0 • Mode Anak SD</footer>
+
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+  <script>
+    /* ===== Util: Shuffle ===== */
+    function shuffleNodes(parent){
+      const nodes = Array.from(parent.children);
+      for(let i=nodes.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [nodes[i],nodes[j]]=[nodes[j],nodes[i]]; }
+      nodes.forEach(n=>parent.appendChild(n));
+    }
+
+    /* ===== Sound (Web Audio) ===== */
+    class Sound{
+      constructor(){ this.enabled=(localStorage.getItem('soundEnabled')??'1')==='1'; this.ctx=null }
+      toggle(){ this.enabled=!this.enabled; localStorage.setItem('soundEnabled', this.enabled?'1':'0'); return this.enabled }
+      _init(){ if(!this.ctx){ this.ctx=new (window.AudioContext||window.webkitAudioContext)() } if(this.ctx.state==='suspended'){ this.ctx.resume() } }
+      beep({freq=600,dur=.12,type='sine',vol=.15}={}){ if(!this.enabled) return; this._init(); const t=this.ctx.currentTime;
+        const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(freq,t);
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+        o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t+dur);
+      }
+      chordSuccess(){ this.beep({freq:520,dur:.09,type:'triangle',vol:.18}); setTimeout(()=>this.beep({freq:700,dur:.09,type:'triangle',vol:.18}),110); setTimeout(()=>this.beep({freq:880,dur:.14,type:'triangle',vol:.18}),220); }
+      error(){ this.beep({freq:200,dur:.15,type:'square',vol:.2}); setTimeout(()=>this.beep({freq:160,dur:.18,type:'square',vol:.2}),150); }
+      click(){ this.beep({freq:420,dur:.07,type:'square',vol:.12}); }
+    }
+    const sound=new Sound();
+    const soundBtn=document.getElementById('soundBtn'), soundIcon=document.getElementById('soundIcon');
+    function syncSoundBtn(){ soundBtn.setAttribute('aria-pressed', sound.enabled?'false':'true'); soundIcon.className = sound.enabled?'fa-solid fa-volume-high':'fa-solid fa-volume-xmark'; }
+    soundBtn.addEventListener('click', ()=>{ const st=sound.toggle(); syncSoundBtn(); if(st) sound.click(); navigator.vibrate?.(20) });
+    syncSoundBtn();
+
+    /* ===== Drag & Tap ===== */
+    let dragged=null, selected=null;
+    document.querySelectorAll('.question').forEach(setupQuestion);
+
+    function setupQuestion(q){
+      const dragContainer=q.querySelector('.drag-container');
+      const dropContainer=q.querySelector('.drop-container');
+
+      q.querySelectorAll('.drop-zone').forEach(z=>{ if(!z.dataset.emoji){ z.dataset.emoji=z.innerHTML.trim() }});
+      shuffleNodes(dragContainer); shuffleNodes(dropContainer);
+
+      q.querySelectorAll('.drag-item').forEach(item=>{
+        item.addEventListener('dragstart',()=>{ dragged=item; item.style.opacity='0.5'; sound.click(); });
+        item.addEventListener('dragend',()=>{ dragged=null; item.style.opacity='1'; });
+        item.addEventListener('click',()=>{ toggleSelect(item); sound.click(); navigator.vibrate?.(10); });
+      });
+
+      q.querySelectorAll('.drop-zone').forEach(zone=>{
+        zone.addEventListener('dragover',e=>{ e.preventDefault(); zone.classList.add('hover'); });
+        zone.addEventListener('dragleave',()=>zone.classList.remove('hover'));
+        zone.addEventListener('drop',e=>{
+          e.preventDefault(); zone.classList.remove('hover'); if(!dragged) return;
+          moveIntoZone(dragged,zone,dragContainer); clearSelect(); updateProgress();
+        });
+        zone.addEventListener('click',()=>{
+          if(selected){ moveIntoZone(selected,zone,dragContainer); clearSelect(); sound.click(); navigator.vibrate?.(10); }
+          else if(zone.querySelector('.drag-item')){ dragContainer.appendChild(zone.querySelector('.drag-item')); zone.innerHTML=zone.dataset.emoji; sound.click(); navigator.vibrate?.(8); }
+          updateProgress();
+        });
+      });
+    }
+    function toggleSelect(item){ if(selected===item){ clearSelect(); return } clearSelect(); selected=item; selected.classList.add('selected') }
+    function clearSelect(){ if(selected){ selected.classList.remove('selected'); selected=null } }
+    function moveIntoZone(item,zone,dragContainer){
+      const prevZone=item.closest('.drop-zone'); if(prevZone){ prevZone.innerHTML=prevZone.dataset.emoji }
+      const existing=zone.querySelector('.drag-item'); if(existing){ dragContainer.appendChild(existing) }
+      zone.innerHTML=''; zone.appendChild(item); item.style.cursor='default';
+    }
+
+    /* ===== Actions ===== */
+    const nextBtn=document.getElementById('nextBtn'), confetti=document.getElementById('confetti');
+    const btnCheck=document.getElementById('btnCheck'), btnReset=document.getElementById('btnReset'), btnBack=document.getElementById('btnBack'), scoreBox=document.getElementById('score');
+
+    btnCheck.addEventListener('click',()=>{ sound.click(); navigator.vibrate?.([10,20,10]); checkAll() });
+    btnReset.addEventListener('click',()=>{ sound.click(); navigator.vibrate?.(15); resetAll() });
+    btnBack.addEventListener('click',()=>{ sound.click(); navigator.vibrate?.(8); location.href='course.html' });
+
+    function checkAll(){
+      let qCorrect=0;
+      document.querySelectorAll('.question').forEach(q=>{
+        let ok=true;
+        q.querySelectorAll('.drop-zone').forEach(zone=>{
+          const ans=zone.dataset.answer, item=zone.querySelector('.drag-item');
+          if(!item || item.textContent!==ans){ ok=false; zone.classList.add('incorrect'); zone.classList.remove('correct') }
+          else { zone.classList.add('correct'); zone.classList.remove('incorrect') }
+        });
+        const fb=q.querySelector('.feedback');
+        if(ok){ fb.textContent='✅ Benar!'; fb.className='feedback success'; qCorrect++; }
+        else  { fb.textContent='❌ Masih salah, coba lagi!'; fb.className='feedback wrong'; }
+      });
+
+      scoreBox.textContent=`Skor: ${qCorrect}/10`;
+      updateProgress(true);
+
+      if(qCorrect===10){
+        showConfetti(); sound.chordSuccess();
+        nextBtn.classList.add('active');
+        nextBtn.onclick=()=>{ sound.click(); navigator.vibrate?.([10,30,10]); location.href='level8.html' };
+      }else{
+        sound.error(); nextBtn.classList.remove('active'); nextBtn.onclick=null;
+      }
+    }
+
+    function resetAll(){
+      scoreBox.textContent=''; clearSelect();
+      document.querySelectorAll('.feedback').forEach(f=>{ f.textContent=''; f.className='feedback' });
+
+      document.querySelectorAll('.question').forEach(q=>{
+        const dragContainer=q.querySelector('.drag-container');
+        const dropContainer=q.querySelector('.drop-container');
+
+        q.querySelectorAll('.drop-zone').forEach(zone=>{
+          zone.classList.remove('correct','incorrect');
+          zone.innerHTML=zone.dataset.emoji;
+        });
+        q.querySelectorAll('.drag-item').forEach(item=>{
+          dragContainer.appendChild(item);
+          item.style.cursor='grab';
+          item.classList.remove('selected');
+        });
+
+        shuffleNodes(dragContainer);
+        shuffleNodes(dropContainer);
+      });
+
+      nextBtn.classList.remove('active'); nextBtn.onclick=null;
+      updateProgress();
+    }
+
+    function showConfetti(){
+      const confetti=document.getElementById('confetti');
+      confetti.style.display='block';
+      for(let i=0;i<100;i++){
+        const p=document.createElement('div');
+        p.style.position='absolute'; p.style.width='14px'; p.style.height='14px';
+        p.style.background=['#ff6b6b','#1dd1a1','#ff9f43','#54a0ff'][Math.floor(Math.random()*4)];
+        p.style.borderRadius=Math.random()>.5?'50%':'0';
+        p.style.top='-16px'; p.style.left=(Math.random()*100)+'%'; p.style.opacity='0';
+        confetti.appendChild(p);
+        const a=p.animate(
+          [{top:'-16px',opacity:0,transform:'rotate(0)'},{top:(Math.random()*100)+'%',opacity:1,transform:`rotate(${Math.random()*540}deg)`},{top:'100%',opacity:0,transform:`rotate(${Math.random()*900}deg)`}],
+          {duration:2200+Math.random()*2500,easing:'cubic-bezier(.1,.8,.3,1)'}
+        );
+        a.onfinish=()=>p.remove();
+      }
+      setTimeout(()=>{ confetti.style.display='none'; confetti.innerHTML=''; }, 3000);
+    }
+
+    /* ===== Progress (kartu terpisah) ===== */
+    const filledCountEl=document.getElementById('filledCount'),
+          totalSlotsEl =document.getElementById('totalSlots'),
+          barFill      =document.getElementById('barFill'),
+          barPctEl     =document.getElementById('barPct');
+
+    const TOTAL_SLOTS = document.querySelectorAll('.drop-zone').length;
+    totalSlotsEl.textContent = TOTAL_SLOTS;
+
+    function updateProgress(fromCheck=false){
+      const filled=document.querySelectorAll('.drop-zone .drag-item').length;
+      const pct=Math.round((filled/TOTAL_SLOTS)*100);
+
+      filledCountEl.textContent = filled;
+      barFill.style.width       = pct + '%';
+      barPctEl.textContent      = pct + '%';
+
+      if(!fromCheck){
+        document.querySelectorAll('.drop-zone').forEach(z=>z.classList.remove('correct','incorrect'));
+      }
+    }
+    updateProgress();
+  </script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 13 — Sudoku Hewan</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root {
+  --brand1:#7c3aed;
+  --brand2:#22d3ee;
+  --bg1:#0f172a;
+  --bg2:#111827;
+  --ink:#f9fafb;
+  --accent:#38bdf8;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:"Comic Sans MS",Arial;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:var(--ink);
+  display:flex;justify-content:center;align-items:center;
+  min-height:100vh;padding:20px;
+}
+.container{
+  background:rgba(255,255,255,0.05);
+  border:2px solid rgba(255,255,255,0.1);
+  border-radius:20px;
+  padding:25px;
+  text-align:center;
+  box-shadow:0 0 25px rgba(0,0,0,0.3);
+  max-width:900px;width:100%;
+  animation:fadeIn 1s ease-in-out;
+}
+h1{
+  color:var(--accent);
+  text-shadow:0 0 10px rgba(56,189,248,0.6);
+  margin-bottom:10px;
+}
+.petunjuk{
+  background:rgba(255,255,255,0.08);
+  border-left:5px solid var(--brand2);
+  border-radius:10px;
+  padding:12px 16px;
+  text-align:left;
+  margin:15px auto 25px;
+  max-width:750px;
+  font-size:0.95rem;
+  color:#e2e8f0;
+}
+table{
+  border-collapse:collapse;
+  margin:0 auto;
+  background:#1e293b;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 0 15px rgba(0,0,0,0.3);
+}
+td{
+  width:70px;height:70px;
+  border:2px solid #334155;
+  text-align:center;
+  font-size:2rem;
+  color:#f9fafb;
+  transition:0.3s;
+}
+td.fixed{background:#334155;}
+select{
+  font-size:1.5rem;
+  border:none;
+  outline:none;
+  background:transparent;
+  color:#f9fafb;
+  cursor:pointer;
+}
+select.correct{border:2px solid #22c55e;border-radius:8px;box-shadow:0 0 10px #22c55e;}
+select.wrong{border:2px solid #ef4444;border-radius:8px;box-shadow:0 0 10px #ef4444;}
+.highlight{background:#7f1d1d !important;}
+.level-info{
+  display:flex;justify-content:space-between;
+  color:#94a3b8;font-size:0.9rem;
+  max-width:500px;margin:0 auto;
+}
+.progress-container{
+  width:100%;max-width:500px;height:10px;
+  background:rgba(255,255,255,0.1);
+  border-radius:6px;overflow:hidden;
+  margin:10px auto 20px;
+}
+.progress-bar{
+  width:0%;height:100%;
+  background:linear-gradient(90deg,var(--brand2),var(--brand1));
+  transition:width 0.3s ease;
+}
+.notif{margin-top:15px;font-weight:bold;}
+.success{color:#22c55e;}
+.error{color:#ef4444;}
+.btns{
+  margin-top:20px;
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+button{
+  padding:10px 18px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:bold;
+  transition:0.3s;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:white;
+}
+.back{background:#ef4444;}
+.restart{background:#eab308;}
+.check{background:#22d3ee;}
+.shuffle{background:#6366f1;}
+.next{background:var(--brand1);}
+.next:disabled{background:#555;}
+button:hover{transform:scale(1.05);}
+footer{margin-top:25px;color:#94a3b8;font-size:0.85rem;}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);}}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Level 13 — Sudoku Hewan</h1>
+  <div class="petunjuk">
+    🧠 <b>Petunjuk:</b><br>
+    Isilah kotak kosong dengan salah satu dari empat hewan berikut: 🐙 🐝 🐿️ ⭐<br>
+    Setiap <b>baris dan kolom</b> harus memiliki semua hewan tanpa ada yang sama.<br>
+    Tekan <b>Cek Semua Jawaban</b> untuk memeriksa, jika semua baris & kolom unik — kamu menang 🎉
+  </div>
+
+  <div class="level-info">
+    <span>Progress</span><span id="score">0%</span>
+  </div>
+  <div class="progress-container"><div id="progress" class="progress-bar"></div></div>
+
+  <div id="boardContainer"></div>
+
+  <div id="notif" class="notif"></div>
+
+  <div class="btns">
+    <button class="back" id="backButton"><i class="fas fa-arrow-left"></i> Kembali</button>
+    <button class="restart" id="restartButton"><i class="fas fa-redo"></i> Ulang</button>
+    <button class="check" onclick="checkAll()"><i class="fas fa-check"></i> Cek Semua Jawaban</button>
+    <button class="shuffle" onclick="shufflePuzzle()"><i class="fas fa-random"></i> Puzzle Baru</button>
+    <button class="next" id="nextLevel" disabled><i class="fas fa-arrow-right"></i> Next Level</button>
+  </div>
+
+  <footer>Latihan ini melatih logika dan strategi melalui permainan Sudoku Hewan 🐝</footer>
+</div>
+
+<!-- 🔊 Suara -->
+<audio id="soundBenar" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_017dd0f5f0.mp3"></audio>
+<audio id="soundSalah" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3c05b4a62d.mp3"></audio>
+<audio id="soundSelesai" src="https://cdn.pixabay.com/download/audio/2021/09/06/audio_c37a4a8e97.mp3"></audio>
+
+<script>
+const animals = [
+  {emoji:"🐙", code:"OCTO"},
+  {emoji:"🐝", code:"BEE"},
+  {emoji:"🐿️", code:"SQUIRREL"},
+  {emoji:"⭐", code:"STAR"}
+];
+const puzzles = [
+  {clues:[
+    ["OCTO",null,null,"BEE"],
+    [null,"BEE",null,null],
+    [null,null,"SQUIRREL",null],
+    ["STAR",null,null,"SQUIRREL"]
+  ]},
+  {clues:[
+    [null,"OCTO",null,"SQUIRREL"],
+    ["OCTO",null,null,null],
+    [null,"BEE",null,"STAR"],
+    ["BEE",null,null,null]
+  ]},
+  {clues:[
+    [null,null,"OCTO",null],
+    ["STAR",null,null,"BEE"],
+    [null,"SQUIRREL",null,null],
+    [null,null,null,"OCTO"]
+  ]}
+];
+
+const soundBenar=document.getElementById("soundBenar");
+const soundSalah=document.getElementById("soundSalah");
+const soundSelesai=document.getElementById("soundSelesai");
+const notif=document.getElementById("notif");
+const progress=document.getElementById("progress");
+const score=document.getElementById("score");
+const nextLevel=document.getElementById("nextLevel");
+
+let currentPuzzle, levelCompleted=false;
+
+function loadPuzzle(puzzle){
+  levelCompleted=false;
+  nextLevel.disabled=true;
+  notif.textContent="";
+  notif.className="";
+  progress.style.width="0%";
+  score.textContent="0%";
+
+  currentPuzzle=puzzle;
+  const container=document.getElementById("boardContainer");
+  container.innerHTML="";
+  const table=document.createElement("table");
+
+  puzzle.clues.forEach((row,r)=>{
+    const tr=document.createElement("tr");
+    row.forEach((cell,c)=>{
+      const td=document.createElement("td");
+      td.dataset.row=r;
+      td.dataset.col=c;
+      if(cell){
+        td.classList.add("fixed");
+        td.innerText=animals.find(a=>a.code===cell).emoji;
+      }else{
+        const sel=document.createElement("select");
+        sel.innerHTML=`<option value=""></option>`+
+          animals.map(a=>`<option value="${a.code}">${a.emoji}</option>`).join("");
+        sel.dataset.row=r;
+        sel.dataset.col=c;
+        td.appendChild(sel);
+      }
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  });
+  container.appendChild(table);
+}
+
+function shufflePuzzle(){
+  const puzzle=puzzles[Math.floor(Math.random()*puzzles.length)];
+  loadPuzzle(puzzle);
+}
+
+function checkAll(){
+  if(levelCompleted)return;
+  let filledAll=true;
+  const grid=[];
+  document.querySelectorAll("td").forEach(td=>td.classList.remove("highlight"));
+
+  for(let r=0;r<4;r++){
+    grid[r]=[];
+    for(let c=0;c<4;c++){
+      const sel=document.querySelector(`select[data-row="${r}"][data-col="${c}"]`);
+      if(sel){
+        if(!sel.value)filledAll=false;
+        grid[r][c]=sel.value;
+      }else{
+        grid[r][c]=currentPuzzle.clues[r][c];
+      }
+    }
+  }
+
+  if(!filledAll){
+    notif.textContent="⚠️ Isi semua kotak terlebih dahulu!";
+    notif.className="notif error";
+    soundSalah.play();
+    return;
+  }
+
+  const allCodes=animals.map(a=>a.code);
+  let allCorrect=true;
+
+  for(let r=0;r<4;r++){
+    const row=grid[r];
+    const set=new Set(row);
+    if(set.size!==4||!allCodes.every(code=>row.includes(code))){
+      allCorrect=false;
+      row.forEach((_,c)=>highlight(r,c));
+    }
+  }
+
+  for(let c=0;c<4;c++){
+    const col=grid.map(row=>row[c]);
+    const set=new Set(col);
+    if(set.size!==4||!allCodes.every(code=>col.includes(code))){
+      allCorrect=false;
+      col.forEach((_,r)=>highlight(r,c));
+    }
+  }
+
+  if(allCorrect){
+    notif.textContent="🎉 Hebat! Semua baris & kolom sudah benar!";
+    notif.className="notif success";
+    nextLevel.disabled=false;
+    progress.style.width="100%";
+    score.textContent="100%";
+    soundSelesai.play();
+    confetti({particleCount:150,spread:70,origin:{y:0.6}});
+    levelCompleted=true;
+  }else{
+    notif.textContent="❌ Masih ada yang dobel, coba lagi!";
+    notif.className="notif error";
+    soundSalah.play();
+  }
+}
+
+function highlight(r,c){
+  const td=document.querySelector(`td[data-row="${r}"][data-col="${c}"]`);
+  if(td)td.classList.add("highlight");
+}
+
+document.getElementById("backButton").onclick=()=>window.location.href="course.html";
+document.getElementById("restartButton").onclick=()=>loadPuzzle(currentPuzzle);
+nextLevel.onclick=()=>window.location.href="level14.html";
+
+shufflePuzzle();
+</script>
+</body>
+</html>

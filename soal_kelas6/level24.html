@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 24 - Cocokkan Tag</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body { 
+      font-family: "Comic Sans MS", cursive, sans-serif; 
+      background: linear-gradient(135deg, #fdf4ff, #e9d5ff);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(147, 51, 234, 0.2);
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    h1 {
+      color: #9333ea;
+      font-size: 28px;
+      margin-bottom: 5px;
+      text-shadow: 2px 2px 0px #fff;
+    }
+    
+    .level-info {
+      color: #7e22ce;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+    
+    .instructions {
+      background: #f3e8ff;
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 2px dashed #9333ea;
+    }
+    
+    .question-container {
+      margin: 15px 0;
+    }
+    
+    .question {
+      margin: 12px 0;
+      padding: 15px;
+      background: #fff;
+      border-radius: 12px;
+      font-family: monospace;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      border: 2px solid #e9d5ff;
+    }
+    
+    .question-number {
+      background: #9333ea;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      flex-shrink: 0;
+    }
+    
+    .answer-input {
+      flex-grow: 1;
+      padding: 10px;
+      border: 2px solid #d8b4fe;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 16px;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: "Comic Sans MS", cursive;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    
+    .btn-check {
+      background: #10b981;
+      color: white;
+      font-size: 18px;
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+      font-size: 18px;
+    }
+    
+    .btn-course {
+      background: #3b82f6;
+      color: white;
+      font-size: 18px;
+    }
+    
+    .btn-next {
+      background: #8b5cf6;
+      color: white;
+      font-size: 18px;
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .btn-next:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #7e22ce;
+      font-weight: bold;
+    }
+    
+    /* Modal untuk notifikasi */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 90%;
+      width: 400px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      animation: pop 0.5s;
+    }
+    
+    @keyframes pop {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .success {
+      color: #10b981;
+    }
+    
+    .error {
+      color: #ef4444;
+    }
+    
+    .modal-icon {
+      font-size: 50px;
+      margin-bottom: 15px;
+    }
+    
+    .modal-btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #9333ea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    /* Responsive untuk mobile */
+    @media (max-width: 600px) {
+      .question {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      
+      .question-number {
+        margin-bottom: 10px;
+      }
+      
+      .answer-input {
+        width: 100%;
+      }
+      
+      .buttons {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Level 24 - Cocokkan Tag HTML</h1>
+      <div class="level-info">Tantangan Coding untuk Anak Hebat!</div>
+      <div class="instructions">
+        <p>💡 Isilah jawaban yang benar pada kotak di sebelah kanan! Gunakan format &lt;tag&gt; untuk menjawab.</p>
+      </div>
+    </header>
+    
+    <div class="question-container">
+      <div class="question">
+        <div class="question-number">1</div>
+        <div>Tag untuk judul besar →</div>
+        <input type="text" class="answer-input" id="answer1" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">2</div>
+        <div>Tag untuk paragraf →</div>
+        <input type="text" class="answer-input" id="answer2" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">3</div>
+        <div>Tag untuk teks tebal →</div>
+        <input type="text" class="answer-input" id="answer3" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">4</div>
+        <div>Tag untuk teks miring →</div>
+        <input type="text" class="answer-input" id="answer4" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">5</div>
+        <div>Tag untuk garis bawah →</div>
+        <input type="text" class="answer-input" id="answer5" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">6</div>
+        <div>Tag untuk garis horizontal →</div>
+        <input type="text" class="answer-input" id="answer6" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">7</div>
+        <div>Tag untuk tautan/link →</div>
+        <input type="text" class="answer-input" id="answer7" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">8</div>
+        <div>Tag untuk daftar berurutan →</div>
+        <input type="text" class="answer-input" id="answer8" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">9</div>
+        <div>Tag untuk daftar tidak berurutan →</div>
+        <input type="text" class="answer-input" id="answer9" placeholder="&lt;tag&gt;">
+      </div>
+      
+      <div class="question">
+        <div class="question-number">10</div>
+        <div>Tag untuk teks kecil →</div>
+        <input type="text" class="answer-input" id="answer10" placeholder="&lt;tag&gt;">
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>✓</span> Periksa Jawaban
+      </button>
+      
+      <button class="btn-restart" onclick="restart()">
+        <span>🔄</span> Mulai Ulang
+      </button>
+      
+      <button class="btn-course" onclick="backToCourse()">
+        <span>📚</span> Kembali ke Course
+      </button>
+      
+      <button class="btn-next" id="nextButton" disabled onclick="nextLevel()">
+        <span>➡️</span> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 24 - Aplikasi Pembelajaran HTML untuk Anak SD</p>
+    </footer>
+  </div>
+
+  <!-- Modal untuk notifikasi -->
+  <div class="modal" id="resultModal">
+    <div class="modal-content">
+      <div id="modalIcon" class="modal-icon">🎉</div>
+      <h2 id="modalTitle">Selamat!</h2>
+      <p id="modalMessage">Kamu telah menjawab semua pertanyaan dengan benar!</p>
+      <button class="modal-btn" onclick="closeModal()">Mengerti</button>
+    </div>
+  </div>
+
+  <script>
+    // Jawaban yang benar
+    const correctAnswers = {
+      answer1: "<h1>",
+      answer2: "<p>",
+      answer3: "<b>",
+      answer4: "<i>",
+      answer5: "<u>",
+      answer6: "<hr>",
+      answer7: "<a>",
+      answer8: "<ol>",
+      answer9: "<ul>",
+      answer10: "<small>"
+    };
+    
+    // Status jawaban
+    let allCorrect = false;
+    
+    // Fungsi untuk memeriksa jawaban
+    function checkAnswers() {
+      let allFilled = true;
+      let correctCount = 0;
+      const totalQuestions = Object.keys(correctAnswers).length;
+      
+      // Periksa setiap jawaban
+      for (const [id, correctAnswer] of Object.entries(correctAnswers)) {
+        const userAnswer = document.getElementById(id).value.trim();
+        
+        if (userAnswer === "") {
+          allFilled = false;
+          continue;
+        }
+        
+        if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+          document.getElementById(id).style.borderColor = "#10b981";
+          document.getElementById(id).style.backgroundColor = "#ecfdf5";
+          correctCount++;
+        } else {
+          document.getElementById(id).style.borderColor = "#ef4444";
+          document.getElementById(id).style.backgroundColor = "#fef2f2";
+        }
+      }
+      
+      // Tampilkan modal berdasarkan hasil
+      const modal = document.getElementById("resultModal");
+      const modalIcon = document.getElementById("modalIcon");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalMessage = document.getElementById("modalMessage");
+      
+      if (!allFilled) {
+        modalIcon.textContent = "⚠️";
+        modalIcon.className = "modal-icon";
+        modalTitle.textContent = "Lengkapi Jawaban!";
+        modalTitle.className = "error";
+        modalMessage.textContent = "Silakan isi semua pertanyaan sebelum diperiksa.";
+      } else if (correctCount === totalQuestions) {
+        allCorrect = true;
+        modalIcon.textContent = "🎉";
+        modalIcon.className = "modal-icon";
+        modalTitle.textContent = "Selamat!";
+        modalTitle.className = "success";
+        modalMessage.textContent = "Kamu telah menjawab semua pertanyaan dengan benar! Sekarang kamu bisa melanjutkan ke level berikutnya.";
+        document.getElementById("nextButton").disabled = false;
+      } else {
+        modalIcon.textContent = "😢";
+        modalIcon.className = "modal-icon";
+        modalTitle.textContent = "Coba Lagi!";
+        modalTitle.className = "error";
+        modalMessage.textContent = `Kamu menjawab ${correctCount} dari ${totalQuestions} pertanyaan dengan benar. Perbaiki jawaban yang salah dan coba lagi!`;
+      }
+      
+      modal.style.display = "flex";
+    }
+    
+    // Fungsi untuk menutup modal
+    function closeModal() {
+      document.getElementById("resultModal").style.display = "none";
+    }
+    
+    // Fungsi untuk merestart halaman
+    function restart() {
+      if (confirm("Apakah kamu yakin ingin memulai ulang? Semua jawaban akan dihapus.")) {
+        location.reload();
+      }
+    }
+    
+    // Fungsi untuk kembali ke course
+    function backToCourse() {
+      if (confirm("Kembali ke halaman course? Perubahan yang belum disimpan akan hilang.")) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    // Fungsi untuk ke level berikutnya
+    function nextLevel() {
+      if (allCorrect) {
+        window.location.href = 'level25.html';
+      } else {
+        alert("Kamu harus menjawab semua pertanyaan dengan benar sebelum melanjutkan!");
+      }
+    }
+    
+    // Tambahkan event listener untuk input agar bisa submit dengan Enter
+    document.querySelectorAll('.answer-input').forEach(input => {
+      input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          checkAnswers();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

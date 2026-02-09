@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Coding Anak SD - 10 Level</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4CAF50;
+      --primary-light: #80e27e;
+      --secondary: #FF5252;
+      --accent: #FFC107;
+      --background: #f0f8ff;
+      --text: #333;
+      --cell-bg: #fff;
+      --obstacle: #795548;
+    }
+    
+    * {
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+    }
+    
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #e0f7fa 0%, #bbdefb 100%);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 10px;
+      color: var(--text);
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.3)" /></svg>');
+      background-size: 200px;
+      opacity: 0.3;
+      z-index: -1;
+    }
+    
+    .header {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 20px;
+      padding: 15px;
+      margin: 10px auto;
+      max-width: 500px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      border: 3px dashed var(--primary);
+    }
+    
+    h1 {
+      color: var(--primary);
+      margin: 0;
+      font-size: 2.2rem;
+      text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1);
+    }
+    
+    .subtitle {
+      color: #666;
+      margin: 5px 0 15px;
+      font-size: 1.1rem;
+    }
+    
+    .level-info {
+      background: var(--primary);
+      color: white;
+      padding: 8px 15px;
+      border-radius: 50px;
+      display: inline-block;
+      font-weight: bold;
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    #gameBoard {
+      width: 90vw;
+      max-width: 450px;
+      aspect-ratio: 1;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      margin: 20px auto;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      background: #e8f5e9;
+      border: 5px solid var(--primary);
+      position: relative;
+    }
+    
+    .cell {
+      background: var(--cell-bg);
+      border: 2px solid #c8e6c9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      position: relative;
+      transition: transform 0.2s;
+    }
+    
+    .cell:hover {
+      transform: scale(1.05);
+      z-index: 2;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .robot {
+      font-size: 32px;
+      animation: bounce 1s infinite alternate;
+    }
+    
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-5px); }
+    }
+    
+    .goal {
+      animation: pulse 1.5s infinite alternate;
+    }
+    
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.1); }
+    }
+    
+    .obstacle {
+      background: #d7ccc8;
+      border-radius: 5px;
+      animation: shake 0.5s infinite alternate;
+    }
+    
+    @keyframes shake {
+      from { transform: rotate(-3deg); }
+      to { transform: rotate(3deg); }
+    }
+    
+    #stats {
+      font-size: 18px;
+      margin: 10px auto;
+      padding: 10px 20px;
+      background: white;
+      border-radius: 50px;
+      display: inline-block;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      font-weight: bold;
+    }
+    
+    #message {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--secondary);
+      margin: 15px;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+    }
+    
+    .win-message {
+      animation: celebrate 1s infinite;
+      background: linear-gradient(135deg, #ffeb3b, #ff9800) !important;
+      color: white !important;
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    /* mobile controls */
+    #controls {
+      display: grid;
+      grid-template-columns: repeat(3, 70px);
+      grid-template-rows: repeat(3, 70px);
+      gap: 10px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    
+    .ctrl-btn {
+      background: var(--primary);
+      color: white;
+      font-size: 28px;
+      border: none;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #388e3c;
+      transition: all 0.1s;
+    }
+    
+    .ctrl-btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 0 0 #388e3c;
+    }
+    
+    #upBtn { grid-column: 2; grid-row: 1; }
+    #leftBtn { grid-column: 1; grid-row: 2; }
+    #rightBtn { grid-column: 3; grid-row: 2; }
+    #downBtn { grid-column: 2; grid-row: 3; }
+    
+    #centerBtn {
+      grid-column: 2;
+      grid-row: 2;
+      background: var(--accent);
+      box-shadow: 0 5px 0 #ff8f00;
+      font-size: 20px;
+    }
+    
+    #footer {
+      margin-top: auto;
+      background: rgba(51, 51, 51, 0.9);
+      color: #fff;
+      padding: 15px;
+      font-size: 14px;
+      border-radius: 15px 15px 0 0;
+    }
+    
+    button.back-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 10px 20px;
+      margin-top: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 3px 0 #ff8f00;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 10px auto;
+    }
+    
+    button.back-btn:hover {
+      background: #ffb300;
+      transform: translateY(-2px);
+    }
+    
+    button.back-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #ff8f00;
+    }
+    
+    .confetti {
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: #f00;
+      opacity: 0.7;
+      border-radius: 0;
+      animation: confetti-fall 5s linear forwards;
+      z-index: 100;
+    }
+    
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+    
+    @media (max-width: 500px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      #gameBoard {
+        width: 95vw;
+      }
+      
+      .cell {
+        font-size: 24px;
+      }
+      
+      #controls {
+        grid-template-columns: repeat(3, 60px);
+        grid-template-rows: repeat(3, 60px);
+      }
+      
+      .ctrl-btn {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🤖 Game Coding Anak SD</h1>
+    <div class="subtitle">Gerakkan robot menuju apel 🍎. Hati-hati rintangan 🚧</div>
+    <div class="level-info">Level: <span id="levelDisplay">1</span> / 10</div>
+  </div>
+
+  <div id="stats">
+    <i class="fas fa-shoe-prints"></i> Langkah: <span id="stepsDisplay">0</span>
+  </div>
+
+  <!-- papan permainan -->
+  <div id="gameBoard"></div>
+  <div id="message">Gerakkan robot dengan tombol atau keyboard!</div>
+
+  <!-- mobile controls -->
+  <div id="controls">
+    <div></div>
+    <button class="ctrl-btn" id="upBtn" onclick="move(0,-1)">⬆️</button>
+    <div></div>
+    <button class="ctrl-btn" id="leftBtn" onclick="move(-1,0)">⬅️</button>
+    <button class="ctrl-btn" id="centerBtn"><i class="fas fa-robot"></i></button>
+    <button class="ctrl-btn" id="rightBtn" onclick="move(1,0)">➡️</button>
+    <div></div>
+    <button class="ctrl-btn" id="downBtn" onclick="move(0,1)">⬇️</button>
+    <div></div>
+  </div>
+
+  <!-- footer -->
+  <div id="footer">
+    <div>🎮 Game Coding Anak SD - Belajar Coding dengan Menyenangkan!</div>
+    <button class="back-btn" onclick="window.location.href='../menu/game.html'">
+      <i class="fas fa-arrow-left"></i> Kembali ke Menu Utama
+    </button>
+  </div>
+
+  <script>
+    const boardSize = 5;
+    let robot, goal, obstacles = [];
+    let level = 1;
+    const maxLevel = 10;
+    let steps = 0;
+    const gameBoard = document.getElementById("gameBoard");
+    const message = document.getElementById("message");
+    const levelDisplay = document.getElementById("levelDisplay");
+    const stepsDisplay = document.getElementById("stepsDisplay");
+
+    function init() {
+      setLevel(level);
+      steps = 0;
+      stepsDisplay.textContent = steps;
+      message.textContent = "Gerakkan robot dengan tombol atau keyboard!";
+      message.classList.remove("win-message");
+      createBoard();
+    }
+
+    function setLevel(lv) {
+      level = lv;
+      if (lv === 1) {
+        robot = { x: 0, y: 4 }; goal = { x: 4, y: 0 }; obstacles = [];
+      } else if (lv === 2) {
+        robot = { x: 0, y: 0 }; goal = { x: 4, y: 4 }; obstacles = [];
+      } else if (lv === 3) {
+        robot = { x: 2, y: 4 }; goal = { x: 4, y: 0 }; obstacles = [{x:2,y:2}];
+      } else if (lv === 4) {
+        robot = { x: 0, y: 4 }; goal = { x: 4, y: 0 }; obstacles = [{x:1,y:2},{x:3,y:3}];
+      } else if (lv === 5) {
+        robot = { x: 0, y: 2 }; goal = { x: 4, y: 2 }; obstacles = [{x:1,y:1},{x:2,y:2},{x:3,y:1}];
+      } else if (lv === 6) {
+        robot = { x: 0, y: 4 }; goal = { x: 4, y: 1 }; obstacles = [{x:2,y:4},{x:2,y:3},{x:2,y:2}];
+      } else if (lv === 7) {
+        robot = { x: 4, y: 4 }; goal = { x: 0, y: 0 }; obstacles = [{x:3,y:1},{x:2,y:2},{x:1,y:3}];
+      } else if (lv === 8) {
+        robot = { x: 0, y: 0 }; goal = { x: 4, y: 4 }; obstacles = [{x:1,y:0},{x:2,y:1},{x:3,y:2},{x:4,y:3}];
+      } else if (lv === 9) {
+        robot = { x: 0, y: 4 }; goal = { x: 4, y: 0 }; obstacles = [{x:0,y:2},{x:1,y:2},{x:2,y:2},{x:3,y:2}];
+      } else if (lv === 10) {
+        robot = { x: 0, y: 0 }; goal = { x: 4, y: 4 };
+        obstacles = [{x:1,y:0},{x:1,y:1},{x:1,y:2},{x:3,y:2},{x:3,y:3},{x:3,y:4}];
+      }
+      levelDisplay.textContent = lv;
+    }
+
+    function createBoard() {
+      gameBoard.innerHTML = "";
+      for (let y = 0; y < boardSize; y++) {
+        for (let x = 0; x < boardSize; x++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          
+          if (obstacles.some(o => o.x === x && o.y === y)) {
+            cell.textContent = "🚧";
+            cell.classList.add("obstacle");
+          }
+          
+          if (x === goal.x && y === goal.y) {
+            cell.textContent = "🍎";
+            cell.classList.add("goal");
+          }
+          
+          if (x === robot.x && y === robot.y) {
+            cell.innerHTML = "<div class='robot'>🤖</div>";
+          }
+          
+          gameBoard.appendChild(cell);
+        }
+      }
+    }
+
+    function move(dx, dy) {
+      const newX = robot.x + dx;
+      const newY = robot.y + dy;
+      
+      if (newX >= 0 && newX < boardSize && newY >= 0 && newY < boardSize) {
+        if (!obstacles.some(o => o.x === newX && o.y === newY)) {
+          robot.x = newX; 
+          robot.y = newY;
+          steps++;
+          stepsDisplay.textContent = steps;
+          createBoard();
+          checkWin();
+        } else {
+          message.textContent = "🚧 Ada rintangan! Cari jalan lain.";
+          // Animasi getar untuk pesan error
+          message.style.animation = 'shake 0.5s';
+          setTimeout(() => { message.style.animation = ''; }, 500);
+        }
+      }
+    }
+
+    function checkWin() {
+      if (robot.x === goal.x && robot.y === goal.y) {
+        createConfetti();
+        message.classList.add("win-message");
+        
+        if (level < maxLevel) {
+          message.innerHTML = `🎉 Level ${level} selesai! <br>Langkah: ${steps}`;
+          setTimeout(() => {
+            level++;
+            init();
+          }, 2000);
+        } else {
+          message.innerHTML = "🏆 Hebat! Semua level selesai! <br>Total langkah: " + steps;
+          endGame('Game Coding Anak SD', steps, 0); // Menambahkan panggilan fungsi endGame
+        }
+      }
+    }
+
+    function createConfetti() {
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = (10 + Math.random() * 10) + 'px';
+        confetti.style.height = (10 + Math.random() * 10) + 'px';
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        document.body.appendChild(confetti);
+        
+        // Hapus confetti setelah animasi selesai
+        setTimeout(() => {
+          confetti.remove();
+        }, 5000);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") move(0, -1);
+      if (e.key === "ArrowDown") move(0, 1);
+      if (e.key === "ArrowLeft") move(-1, 0);
+      if (e.key === "ArrowRight") move(1, 0);
+    });
+
+    // Inisialisasi game
+    init();
+  </script>
+</body>
+</html>

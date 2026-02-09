@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 1 - Kelas 3 Coding</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", "Nunito", cursive, sans-serif;
+      background: linear-gradient(135deg, #bbdefb, #e3f2fd);
+      margin: 0; 
+      padding: 0;
+      min-height: 100vh;
+      display: flex; 
+      flex-direction: column;
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50' cy='50' r='5' fill='%23ffcc80' opacity='0.3'/%3E%3C/svg%3E");
+    }
+    
+    header { 
+      text-align: center; 
+      padding: 20px; 
+      background: #2196f3; 
+      color: white; 
+      border-bottom: 5px dashed #ffeb3b;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    h1 {
+      text-shadow: 2px 2px 0 #1976d2;
+      margin: 0;
+      font-size: 2.2rem;
+    }
+    
+    main { 
+      flex: 1; 
+      padding: 20px; 
+      max-width: 800px;
+      margin: 0 auto;
+      width: 90%;
+    }
+    
+    ol {
+      padding-left: 20px;
+      counter-reset: my-counter;
+    }
+    
+    ol li { 
+      margin-bottom: 15px; 
+      background: #fff;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border-left: 5px solid #ff9800;
+      position: relative;
+      list-style-type: none;
+    }
+    
+    ol li:before {
+      counter-increment: my-counter;
+      content: counter(my-counter);
+      background: #ff9800;
+      color: white;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      left: -12px;
+      top: 15px;
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    ol li span.icon { 
+      font-size: 24px; 
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    input[type="text"], 
+    input[type="number"],
+    select {
+      padding: 10px;
+      border: 2px solid #bbdefb;
+      border-radius: 8px;
+      font-family: "Comic Sans MS", cursive;
+      font-size: 16px;
+      margin-top: 5px;
+      width: calc(100% - 24px);
+      background-color: #e8f4fc;
+      transition: all 0.3s;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2196f3;
+      box-shadow: 0 0 8px rgba(33, 150, 243, 0.5);
+      background-color: #fff;
+    }
+    
+    button {
+      margin: 10px 5px;
+      padding: 12px 20px;
+      border: none; 
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .back { 
+      background: #ff7043; 
+      color: white; 
+    }
+    
+    .restart { 
+      background: #fdd835; 
+      color: #333;
+    }
+    
+    .next { 
+      background: #66bb6a; 
+      color: white; 
+    }
+    
+    #checkBtn {
+      background: #2196f3;
+      color: white;
+      padding: 15px 30px;
+      font-size: 18px;
+      display: block;
+      margin: 20px auto;
+      width: 80%;
+      max-width: 250px;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: #2196f3;
+      color: white;
+      margin-top: 20px;
+      border-top: 5px dashed #ffeb3b;
+    }
+    
+    #result {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background: #fff9c4;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .correct {
+      color: #4caf50;
+    }
+    
+    .incorrect {
+      color: #f44336;
+    }
+    
+    .character {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      font-size: 60px;
+      z-index: 100;
+      transition: transform 0.5s;
+    }
+    
+    .character.jumping {
+      transform: translateY(-20px);
+    }
+    
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background-color: #f44336;
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    @keyframes fall {
+      from { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+    
+    .progress-bar {
+      height: 20px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      margin: 20px 0;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, #4caf50, #8bc34a);
+      width: 0%;
+      transition: width 0.5s;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Level 1 - Kelas 3 Coding</h1>
+    <p>Jawab semua soal untuk membuka Level berikutnya 🎮</p>
+  </header>
+
+  <main>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <form id="quizForm">
+      <ol>
+        <li><span class="icon">💻</span>Apa singkatan dari <b>HTML</b>? 
+          <input type="text" name="q1" placeholder="Tulis jawabanmu di sini">
+        </li>
+        <li><span class="icon">🎨</span>Bahasa yang digunakan untuk menghias website adalah? 
+          <select name="q2">
+            <option value="">Pilih jawaban</option>
+            <option value="css">CSS</option>
+            <option value="html">HTML</option>
+            <option value="java">Java</option>
+          </select>
+        </li>
+        <li><span class="icon">➕</span>Simbol untuk <b>penjumlahan</b> di coding adalah? 
+          <input type="text" name="q3" placeholder="Masukkan simbol">
+        </li>
+        <li><span class="icon">🐍</span>Print teks di Python menggunakan perintah? 
+          <input type="text" name="q4" placeholder="Tulis perintahnya">
+        </li>
+        <li><span class="icon">📦</span>Variabel digunakan untuk menyimpan _____ ? 
+          <input type="text" name="q5" placeholder="Isi titik-titik">
+        </li>
+        <li><span class="icon">🔍</span>Apa hasil dari 5 > 3 ? 
+          <select name="q6">
+            <option value="">Pilih jawaban</option>
+            <option value="true">True</option>
+            <option value="false">False</option>
+          </select>
+        </li>
+        <li><span class="icon">🔄</span>Bahasa Inggris dari "ulang" dalam coding adalah? 
+          <select name="q7">
+            <option value="">Pilih jawaban</option>
+            <option value="loop">Loop</option>
+            <option value="print">Print</option>
+            <option value="variable">Variable</option>
+          </select>
+        </li>
+        <li><span class="icon">⚖️</span>Simbol untuk membandingkan sama dengan adalah? 
+          <input type="text" name="q8" placeholder="Masukkan simbol">
+        </li>
+        <li><span class="icon">✍️</span>Jika kita ingin memberi komentar di Python, kita memakai tanda? 
+          <input type="text" name="q9" placeholder="Tulis tandanya">
+        </li>
+        <li><span class="icon">➗</span>Apa hasil dari 10 % 3 ? 
+          <input type="number" name="q10" placeholder="0">
+        </li>
+        <li><span class="icon">🌐</span>Bahasa pemrograman untuk membuat halaman web dinamis? 
+          <select name="q11">
+            <option value="">Pilih jawaban</option>
+            <option value="javascript">JavaScript</option>
+            <option value="css">CSS</option>
+            <option value="html">HTML</option>
+          </select>
+        </li>
+        <li><span class="icon">📋</span>Algoritma adalah urutan _____ ? 
+          <input type="text" name="q12" placeholder="Isi titik-titik">
+        </li>
+        <li><span class="icon">🛑</span>Perintah untuk menghentikan kondisi berulang disebut? 
+          <input type="text" name="q13" placeholder="Tulis jawabanmu">
+        </li>
+        <li><span class="icon">📑</span>Bahasa untuk membuat struktur dasar web adalah? 
+          <input type="text" name="q14" placeholder="Tulis jawabanmu">
+        </li>
+        <li><span class="icon">🔀</span>Jika kondisi salah, bagian kode yang jalan adalah blok _____ ? 
+          <input type="text" name="q15" placeholder="Isi titik-titik">
+        </li>
+      </ol>
+      <button type="button" id="checkBtn" onclick="checkAnswers()">Cek Jawaban 🎯</button>
+    </form>
+    <p id="result"></p>
+
+    <div style="text-align: center;">
+      <button class="back" onclick="window.location.href='course.html'">⬅ Kembali</button>
+      <button class="restart" onclick="window.location.reload()">🔄 Mulai Ulang</button>
+      <button class="next" id="nextBtn" disabled>Lanjut ➡</button>
+    </div>
+  </main>
+
+  <div class="character" id="character">👨‍💻</div>
+
+  <footer>
+    <p>📘 Level 1 - Belajar Coding Dasar untuk Kelas 3 SD</p>
+  </footer>
+
+  <script>
+    const character = document.getElementById('character');
+    const progressBar = document.getElementById('progress');
+    
+    // Animasi karakter melompat
+    setInterval(() => {
+      character.classList.toggle('jumping');
+    }, 2000);
+    
+    function checkAnswers() {
+      const f = document.getElementById("quizForm");
+      let score = 0;
+      const answers = {
+        q1: "hyper text markup language",
+        q2: "css",
+        q3: "+",
+        q4: "print",
+        q5: "data",
+        q6: "true",
+        q7: "loop",
+        q8: "==",
+        q9: "#",
+        q10: "1",
+        q11: "javascript",
+        q12: "langkah",
+        q13: "break",
+        q14: "html",
+        q15: "else"
+      };
+
+      // Periksa setiap jawaban
+      for (const question in answers) {
+        const userAnswer = f[question].value.toLowerCase().trim();
+        const correctAnswer = answers[question];
+        
+        if (userAnswer === correctAnswer) {
+          score++;
+          // Beri efek visual pada jawaban benar
+          f[question].style.backgroundColor = "#e8f5e9";
+          f[question].style.borderColor = "#4caf50";
+        } else {
+          // Beri efek visual pada jawaban salah
+          f[question].style.backgroundColor = "#ffebee";
+          f[question].style.borderColor = "#f44336";
+        }
+      }
+
+      // Update progress bar
+      const progressPercentage = (score / 15) * 100;
+      progressBar.style.width = `${progressPercentage}%`;
+      
+      const result = document.getElementById("result");
+      result.innerHTML = `Skor kamu: <span class="${score === 15 ? 'correct' : 'incorrect'}">${score}/15</span>`;
+      
+      if (score === 15) {
+        result.innerHTML += "<br>🎉 Selamat! Semua jawaban benar. Level 1 selesai.";
+        createConfetti();
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("nextBtn").onclick = function() {
+          window.location.href = "level2.html";
+        };
+      } else {
+        result.innerHTML += "<br>❌ Masih ada yang salah. Coba lagi ya!";
+      }
+    }
+    
+    function createConfetti() {
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+        document.body.appendChild(confetti);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 14 - Mencocokkan Arti</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 120px;
+      height: 120px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ea580c"><path d="M12 2C13.1 2 14 2.9 14 4C14 5.1 13.1 6 12 6C10.9 6 10 5.1 10 4C10 2.9 10.9 2 12 2ZM21 9V7L15 5.5V7H9V5.5L3 7V9L10 11V13H8V15H10V21H12V15H14V13H12V11L21 9Z"/></svg>') no-repeat center;
+      background-size: contain;
+      opacity: 0.1;
+      transform: rotate(15deg);
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    h1 {
+      color: #9a3412;
+      font-size: 28px;
+      margin-bottom: 8px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .level-info {
+      color: #ea580c;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    
+    .instructions {
+      background: #ffedd5;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 2px solid #fdba74;
+    }
+    
+    .match-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    
+    .indonesian-words, .english-words {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .word-box {
+      padding: 15px;
+      background: #fff7ed;
+      border-radius: 12px;
+      border: 2px solid #fdba74;
+      cursor: grab;
+      user-select: none;
+      text-align: center;
+      font-weight: bold;
+      transition: all 0.3s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .word-box:active {
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+    
+    .match-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .match-pair {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px;
+      background: #ffedd5;
+      border-radius: 12px;
+      border: 2px dashed #ea580c;
+      min-height: 120px;
+    }
+    
+    .match-slot {
+      padding: 12px;
+      background: #fed7aa;
+      border-radius: 8px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    
+    .matched {
+      background: #dcfce7;
+      border-color: #22c55e;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0 20px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 10px;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-check {
+      background: #ea580c;
+      color: white;
+    }
+    
+    .btn-check:hover {
+      background: #c2410c;
+      transform: translateY(-2px);
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-restart:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+    }
+    
+    .btn-back {
+      background: #6b7280;
+      color: white;
+    }
+    
+    .btn-back:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-next:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #4b5563;
+      font-size: 16px;
+      padding-top: 15px;
+      border-top: 2px dashed #fdba74;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 18px 30px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s, top 0.5s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    .success {
+      background: #10b981;
+    }
+    
+    .error {
+      background: #ef4444;
+    }
+    
+    .progress-container {
+      height: 10px;
+      background: #ffedd5;
+      border-radius: 5px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: #ea580c;
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    @media (max-width: 768px) {
+      .match-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .match-area {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+        border-radius: 15px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .level-info {
+        font-size: 16px;
+      }
+      
+      .word-box {
+        padding: 12px;
+        font-size: 14px;
+      }
+      
+      button {
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+      
+      .buttons {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Level 14 - Mencocokkan Arti</h1>
+      <div class="level-info">Cocokkan kata Bahasa Indonesia dengan artinya dalam Bahasa Inggris!</div>
+      <div class="instructions">Seret kata-kata dari sisi kiri ke pasangannya di sisi kanan!</div>
+    </header>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="match-container">
+      <div class="indonesian-words">
+        <div class="word-box" draggable="true" data-word="merah" data-match="red">Merah</div>
+        <div class="word-box" draggable="true" data-word="hijau" data-match="green">Hijau</div>
+        <div class="word-box" draggable="true" data-word="biru" data-match="blue">Biru</div>
+        <div class="word-box" draggable="true" data-word="kuning" data-match="yellow">Kuning</div>
+        <div class="word-box" draggable="true" data-word="putih" data-match="white">Putih</div>
+        <div class="word-box" draggable="true" data-word="hitam" data-match="black">Hitam</div>
+        <div class="word-box" draggable="true" data-word="panas" data-match="hot">Panas</div>
+        <div class="word-box" draggable="true" data-word="dingin" data-match="cold">Dingin</div>
+        <div class="word-box" draggable="true" data-word="besar" data-match="big">Besar</div>
+        <div class="word-box" draggable="true" data-word="kecil" data-match="small">Kecil</div>
+      </div>
+      
+      <div class="english-words">
+        <div class="word-box" draggable="true" data-word="red" data-match="merah">Red</div>
+        <div class="word-box" draggable="true" data-word="green" data-match="hijau">Green</div>
+        <div class="word-box" draggable="true" data-word="blue" data-match="biru">Blue</div>
+        <div class="word-box" draggable="true" data-word="yellow" data-match="kuning">Yellow</div>
+        <div class="word-box" draggable="true" data-word="white" data-match="putih">White</div>
+        <div class="word-box" draggable="true" data-word="black" data-match="hitam">Black</div>
+        <div class="word-box" draggable="true" data-word="hot" data-match="panas">Hot</div>
+        <div class="word-box" draggable="true" data-word="cold" data-match="dingin">Cold</div>
+        <div class="word-box" draggable="true" data-word="big" data-match="besar">Big</div>
+        <div class="word-box" draggable="true" data-word="small" data-match="kecil">Small</div>
+      </div>
+    </div>
+    
+    <div class="match-area" id="matchArea">
+      <!-- Area untuk mencocokkan kata -->
+      <div class="match-pair">
+        <div class="match-slot" data-expected="merah">Kata Indonesia</div>
+        <div class="match-slot" data-expected="red">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="hijau">Kata Indonesia</div>
+        <div class="match-slot" data-expected="green">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="biru">Kata Indonesia</div>
+        <div class="match-slot" data-expected="blue">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="kuning">Kata Indonesia</div>
+        <div class="match-slot" data-expected="yellow">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="putih">Kata Indonesia</div>
+        <div class="match-slot" data-expected="white">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="hitam">Kata Indonesia</div>
+        <div class="match-slot" data-expected="black">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="panas">Kata Indonesia</div>
+        <div class="match-slot" data-expected="hot">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="dingin">Kata Indonesia</div>
+        <div class="match-slot" data-expected="cold">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="besar">Kata Indonesia</div>
+        <div class="match-slot" data-expected="big">Arti Inggris</div>
+      </div>
+      <div class="match-pair">
+        <div class="match-slot" data-expected="kecil">Kata Indonesia</div>
+        <div class="match-slot" data-expected="small">Arti Inggris</div>
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>✓</span> Periksa Jawaban
+      </button>
+      <button class="btn-restart" onclick="restart()">
+        <span>🔄</span> Mulai Ulang
+      </button>
+      <button class="btn-back" onclick="back()">
+        <span>⬅️</span> Kembali ke Course
+      </button>
+      <button class="btn-next" id="nextBtn" disabled onclick="next()">
+        <span>➡️</span> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 14 - Aplikasi Pembelajaran Bahasa untuk SD</p>
+      <p>© 2023 Aplikasi Pendidikan Anak</p>
+    </footer>
+  </div>
+  
+  <div class="notification" id="notification"></div>
+  
+  <script>
+    // Data pasangan kata yang benar
+    const correctPairs = {
+      "merah": "red",
+      "hijau": "green",
+      "biru": "blue",
+      "kuning": "yellow",
+      "putih": "white",
+      "hitam": "black",
+      "panas": "hot",
+      "dingin": "cold",
+      "besar": "big",
+      "kecil": "small"
+    };
+    
+    let answeredCorrectly = false;
+    let correctCount = 0;
+    let matchedPairs = {};
+    
+    // Fungsi untuk mengatur drag and drop
+    function setupDragAndDrop() {
+      const words = document.querySelectorAll('.word-box');
+      const slots = document.querySelectorAll('.match-slot');
+      
+      words.forEach(word => {
+        word.addEventListener('dragstart', dragStart);
+      });
+      
+      slots.forEach(slot => {
+        slot.addEventListener('dragover', dragOver);
+        slot.addEventListener('drop', drop);
+        slot.addEventListener('dragenter', dragEnter);
+        slot.addEventListener('dragleave', dragLeave);
+      });
+    }
+    
+    function dragStart(e) {
+      e.dataTransfer.setData('text/plain', JSON.stringify({
+        word: e.target.dataset.word,
+        text: e.target.textContent,
+        type: e.target.parentElement.classList.contains('indonesian-words') ? 'indonesian' : 'english'
+      }));
+      
+      setTimeout(() => {
+        e.target.style.opacity = '0.5';
+      }, 0);
+    }
+    
+    function dragOver(e) {
+      e.preventDefault();
+    }
+    
+    function drop(e) {
+      e.preventDefault();
+      const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+      
+      // Jika slot sudah terisi, kembalikan kata sebelumnya ke bank kata
+      if (e.target.textContent !== "Kata Indonesia" && e.target.textContent !== "Arti Inggris") {
+        returnToWordBank(e.target.textContent, e.target.dataset.type);
+      }
+      
+      e.target.textContent = data.text;
+      e.target.dataset.filled = data.word;
+      e.target.dataset.type = data.type;
+      
+      // Reset opacity kata yang didrag
+      const words = document.querySelectorAll('.word-box');
+      words.forEach(word => {
+        if (word.dataset.word === data.word) {
+          word.style.opacity = '1';
+        }
+      });
+      
+      // Periksa apakah sudah ada pasangan
+      checkPair(e.target);
+    }
+    
+    function dragEnter(e) {
+      e.preventDefault();
+      e.target.style.background = '#fdba74';
+    }
+    
+    function dragLeave(e) {
+      e.preventDefault();
+      e.target.style.background = '#fed7aa';
+    }
+    
+    function returnToWordBank(word, type) {
+      const wordBanks = document.querySelectorAll('.word-box');
+      
+      wordBanks.forEach(w => {
+        if (w.textContent === word && w.style.opacity !== '0.5') {
+          w.style.opacity = '1';
+        }
+      });
+    }
+    
+    function checkPair(slot) {
+      const pairElement = slot.closest('.match-pair');
+      const indonesianSlot = pairElement.querySelector('.match-slot[data-expected]');
+      const englishSlot = pairElement.querySelector('.match-slot:not([data-expected])');
+      
+      if (indonesianSlot.dataset.filled && englishSlot.dataset.filled) {
+        const indonesianWord = indonesianSlot.dataset.filled;
+        const englishWord = englishSlot.dataset.filled;
+        
+        if (correctPairs[indonesianWord] === englishWord) {
+          pairElement.classList.add('matched');
+          matchedPairs[indonesianWord] = englishWord;
+        } else {
+          pairElement.classList.remove('matched');
+          delete matchedPairs[indonesianWord];
+        }
+      }
+    }
+    
+    // Fungsi untuk memeriksa jawaban
+    function checkAnswers() {
+      correctCount = Object.keys(matchedPairs).length;
+      
+      // Perbarui progress bar
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      if (correctCount === Object.keys(correctPairs).length) {
+        notification.textContent = 'Selamat! Kamu berhasil mencocokkan semua kata dengan benar!';
+        notification.className = 'notification success';
+        answeredCorrectly = true;
+        document.getElementById('nextBtn').disabled = false;
+        
+        // Tampilkan konfeti
+        showConfetti();
+      } else {
+        notification.textContent = `Kamu berhasil mencocokkan ${correctCount} dari ${Object.keys(correctPairs).length} pasangan kata. Coba lagi!`;
+        notification.className = 'notification error';
+        answeredCorrectly = false;
+        document.getElementById('nextBtn').disabled = true;
+      }
+      
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      // Sembunyikan notifikasi setelah 4 detik
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 4000);
+    }
+    
+    // Fungsi untuk memperbarui progress bar
+    function updateProgressBar() {
+      const progressBar = document.getElementById('progressBar');
+      const progress = (correctCount / Object.keys(correctPairs).length) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+    
+    // Fungsi untuk mereset semua jawaban
+    function restart() {
+      const slots = document.querySelectorAll('.match-slot');
+      slots.forEach(slot => {
+        slot.textContent = slot.dataset.expected ? "Kata Indonesia" : "Arti Inggris";
+        slot.style.background = '#fed7aa';
+        delete slot.dataset.filled;
+        delete slot.dataset.type;
+      });
+      
+      const pairs = document.querySelectorAll('.match-pair');
+      pairs.forEach(pair => {
+        pair.classList.remove('matched');
+      });
+      
+      const words = document.querySelectorAll('.word-box');
+      words.forEach(word => {
+        word.style.opacity = '1';
+      });
+      
+      answeredCorrectly = false;
+      correctCount = 0;
+      matchedPairs = {};
+      document.getElementById('nextBtn').disabled = true;
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      notification.textContent = 'Silakan coba lagi! Kamu pasti bisa!';
+      notification.className = 'notification';
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 2000);
+    }
+    
+    // Fungsi untuk navigasi
+    function back() {
+      if (confirm('Apakah kamu yakin ingin kembali ke halaman course? Jawaban yang sudah diisi akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function next() {
+      if (answeredCorrectly) {
+        window.location.href = 'level15.html';
+      } else {
+        const notification = document.getElementById('notification');
+        notification.textContent = 'Cocokkan semua pasangan kata dengan benar terlebih dahulu!';
+        notification.className = 'notification error';
+        notification.style.opacity = '1';
+        notification.style.top = '20px';
+        
+        setTimeout(() => {
+          notification.style.opacity = '0';
+          notification.style.top = '0';
+        }, 2000);
+      }
+    }
+    
+    // Fungsi untuk efek konfeti sederhana
+    function showConfetti() {
+      const colors = ['#ea580c', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+      const container = document.querySelector('.container');
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'absolute';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = '50%';
+        confetti.style.top = '0';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.opacity = '0';
+        confetti.style.zIndex = '9999';
+        
+        container.appendChild(confetti);
+        
+        // Animasi konfeti
+        const animation = confetti.animate([
+          { opacity: 0, top: '0', transform: 'rotate(0deg)' },
+          { opacity: 1, top: '50%', transform: 'rotate(360deg)' },
+          { opacity: 0, top: '100%', transform: 'rotate(720deg)' }
+        ], {
+          duration: 1500 + Math.random() * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+        });
+        
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    window.onload = function() {
+      setupDragAndDrop();
+    };
+  </script>
+</body>
+</html>

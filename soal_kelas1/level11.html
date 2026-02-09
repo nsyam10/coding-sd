@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Petualangan Klik Urut — 10 Level</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+
+  :root{
+    --ink:#1f2a44;
+    --bg1:#ffe7d1; --bg2:#c9e4ff;
+    --card:#ffffffee;
+
+    --brand:#5e7cff; --brand2:#0044ff;
+    --ok:#10b981; --warn:#ff4d6d; --amber:#ffd166;
+
+    --r:22px; --tap:56px;
+    --shadow:0 16px 36px rgba(0,0,0,.14);
+    --soft:0 10px 22px rgba(0,0,0,.12);
+
+    /* Baru: kontrol grid agar rapi di mobile */
+    --gap:clamp(6px, 2.5vw, 12px);
+    --cell-border:clamp(3px, 1vw, 5px);
+  }
+
+  *{ box-sizing:border-box }
+  html,body{ height:100% }
+  html, body { overflow-x:hidden; } /* cegah melebar horizontal */
+  body{
+    margin:0; min-height:100svh; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; padding:14px;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    background-size:200% 200%; animation:bg 18s ease infinite;
+    font-family:'Comic Neue', system-ui, -apple-system, Segoe UI, sans-serif;
+    padding-left:max(14px, env(safe-area-inset-left));
+    padding-right:max(14px, env(safe-area-inset-right));
+    padding-bottom:max(14px, env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent;
+  }
+  @keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+  @media (prefers-reduced-motion:reduce){ body{ animation:none } }
+
+  body::before{
+    content:""; position:absolute; inset:0; z-index:-1; opacity:.14;
+    background-image:radial-gradient(#ffd166 2px,transparent 2px), radial-gradient(#ff6b6b 2px,transparent 2px);
+    background-size:40px 40px; background-position:0 0, 20px 20px;
+  }
+
+  .wrap{ width:100%; max-width:980px; display:flex; flex-direction:column; gap:12px }
+
+  /* TOPBAR */
+  .topbar{
+    display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center;
+    background:var(--card); border-radius:var(--r); padding:10px 12px; box-shadow:var(--shadow);
+  }
+  .brand{ text-align:center }
+  .brand h1{ margin:0; font-size:clamp(1.3rem,5.8vw,2rem); color:#2b2d42 }
+  .brand small{ color:#6675a4 }
+
+  .btn{
+    border:none; border-radius:999px; color:#fff; font-weight:900; letter-spacing:.2px; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:10px;
+    min-height:var(--tap); padding:12px 18px; box-shadow:var(--soft);
+    transition:transform .16s, box-shadow .16s, filter .16s;
+    text-shadow:0 1px 0 rgba(0,0,0,.2);
+  }
+  .btn:hover{ transform:translateY(-2px) }
+  .btn:active{ transform:translateY(1px) }
+  .btn-back{ background:linear-gradient(145deg,#ffb703,#ff6f3d,#ff2d8d) }
+  .btn-reset{ background:linear-gradient(145deg,#7dd3fc,#60a5fa,#3b82f6) }
+  .btn-next{
+    background:linear-gradient(145deg,#22c55e,#16a34a,#0ea5e9);
+    display:none; /* muncul setelah semua level selesai */
+  }
+
+  /* FAB Sound */
+  .sound-fab{
+    --size:48px; width:var(--size); height:var(--size);
+    border:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
+    color:#fff; position:relative; isolation:isolate; box-shadow:0 12px 24px rgba(0,0,0,.18);
+    transition:transform .16s, filter .16s, background .2s ease;
+    text-shadow:0 1px 0 rgba(0,0,0,.25);
+  }
+  .sound-fab svg{ width:20px; height:20px; z-index:2 }
+  .sound-fab:active{ transform:translateY(1px) }
+  .sound-fab.is-on{ background:linear-gradient(135deg,#00eaff 0%, #00b3ff 50%, #0072ff 100%) }
+  .sound-fab.is-off{ background:linear-gradient(135deg,#d6e0f0,#a8b4c9); filter:saturate(.9) }
+  .ring,.ring2{ position:absolute; inset:0; border-radius:50%; border:2px solid rgba(255,255,255,.85); transform:scale(.6); animation:ping 1.4s ease-out infinite }
+  .ring2{ animation-delay:.35s; opacity:.6 }
+  .sound-fab.is-off .ring,.sound-fab.is-off .ring2{ display:none }
+  @keyframes ping{ to{ transform:scale(1.55); opacity:0 } }
+
+  /* PROGRESS */
+  .progress-card{
+    background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); padding:12px 14px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .progress-head{ display:flex; justify-content:space-between; align-items:center; font-weight:900 }
+  .progress-rail{ height:18px; background:#eef2ff; border-radius:999px; overflow:hidden; position:relative }
+  .progress-fill{ height:100%; width:0%; background:linear-gradient(90deg,#00f5a0,#00d692); transition:width .45s ease }
+  .progress-text{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:900; color:#223 }
+
+  /* KARTU LEVEL */
+  .card{
+    background:var(--card); border-radius:var(--r); box-shadow:var(--shadow);
+    padding:16px; display:flex; flex-direction:column; gap:12px; animation:fade .45s;
+  }
+  @keyframes fade{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
+  .title{ color:var(--brand2); font-size:clamp(1.1rem,4.8vw,1.6rem); margin:2px 0 0; font-weight:900 }
+  .instruction{ background:#fff6da; border:3px dashed var(--amber); border-radius:16px; padding:12px 14px; font-weight:900 }
+  .seq{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap }
+  .chip{
+    min-width:36px; height:36px; border-radius:10px; display:grid; place-items:center; color:#fff; font-weight:900;
+    box-shadow:0 6px 12px rgba(0,0,0,.12)
+  }
+  .cr{ background:linear-gradient(145deg,#ff5e5e,#ff0000) }
+  .cb{ background:linear-gradient(145deg,#5e7cff,#0044ff) }
+  .cg{ background:linear-gradient(145deg,#4caf50,#2e7d32) }
+  .cy{ background:linear-gradient(145deg,#ffeb3b,#ffc107); color:#333 }
+  .cp{ background:linear-gradient(145deg,#9c27b0,#6a1b9a) }
+  .co{ background:linear-gradient(145deg,#ff9800,#ef6c00) }
+
+  /* GRID KOTAK WARNA — dijaga rapi, tidak melebar */
+  .grid{
+    display:grid;
+    gap:var(--gap);
+    margin:10px auto 2px;
+    justify-items:stretch;
+    /* penting: batasi lebar maksimal terhadap viewport agar tidak melebar */
+    width:100%;
+    padding:0 6px;
+  }
+  .grid.cols-3{ grid-template-columns:repeat(3, 1fr); max-width:min(420px, 100%); }
+  .grid.cols-4{ grid-template-columns:repeat(4, 1fr); max-width:min(520px, 100%); }
+  .grid.cols-5{ grid-template-columns:repeat(5, 1fr); max-width:min(640px, 100%); }
+  /* Tekan sedikit ukuran konten agar muat di layar kecil */
+  .grid .box{
+    font-size:clamp(.8rem, 3.1vw, 1.05rem);
+    border-width:var(--cell-border);
+  }
+  .grid.cols-5 .box{ font-size:clamp(.75rem, 2.8vw, .95rem); }
+  .grid.cols-4 .box{ font-size:clamp(.78rem, 3vw, 1rem); }
+
+  .box{
+    aspect-ratio:1/1; border-radius:18px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    color:#fff; font-weight:900; text-shadow:2px 2px 0 rgba(0,0,0,.25);
+    box-shadow:0 10px 18px rgba(0,0,0,.18); transition:transform .16s ease;
+    outline:3px solid transparent; outline-offset:3px;
+    padding:0 4px; /* cegah teks ‘melebar’ keluar */
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .box:hover{ transform:translateY(-3px) scale(1.03) }
+  .box:active{ transform:translateY(1px) scale(.98) }
+  .box:focus-visible{ outline:3px solid #222 }
+  .red{ background:linear-gradient(145deg,#ff5e5e,#ff0000) }
+  .blue{ background:linear-gradient(145deg,#5e7cff,#0044ff) }
+  .green{ background:linear-gradient(145deg,#4caf50,#2e7d32) }
+  .yellow{ background:linear-gradient(145deg,#ffeb3b,#ffc107); color:#333; text-shadow:0 1px 0 #fff }
+  .purple{ background:linear-gradient(145deg,#9c27b0,#6a1b9a) }
+  .orange{ background:linear-gradient(145deg,#ff9800,#ef6c00) }
+
+  /* FEEDBACK */
+  .feedback{ min-height:40px; text-align:center; font-weight:900; border-radius:12px; padding:10px }
+  .ok{ color:var(--ok); background:rgba(16,185,129,.12); border:2px solid var(--ok); animation:pop .35s }
+  .bad{ color:var(--warn); background:rgba(255,77,109,.12); border:2px solid var(--warn); animation:shake .35s }
+  @keyframes pop{0%{transform:scale(.75);opacity:.3}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-10px)}}
+
+  /* TOAST */
+  .toast{
+    position:fixed; left:50%; top:14px; transform:translate(-50%,-140%);
+    padding:12px 18px; border-radius:12px; color:#fff; font-weight:900; z-index:99;
+    box-shadow:0 10px 24px rgba(0,0,0,.2); transition:transform .32s; background:linear-gradient(145deg,#00d4ff,#0072ff)
+  }
+  .toast.show{ transform:translate(-50%,0) }
+
+  /* FOOTER */
+  footer{
+    width:100%; max-width:980px; color:#2b2d42; text-align:center;
+    background:#ffffffea; border-radius:14px; padding:12px; border:1px solid #ffffff60; box-shadow:var(--soft)
+  }
+
+  /* CONFETTI */
+  @keyframes confetti{0%{transform:translateY(0) rotate(0); opacity:1} 100%{transform:translateY(100vh) rotate(720deg); opacity:0}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <button class="btn btn-back" id="btnBack" type="button">⬅️ Back</button>
+
+      <div class="brand">
+        <h1>Petualangan Klik Urut</h1>
+        <small>Latih fokus & memori visual</small>
+      </div>
+
+      <!-- Toggle Suara -->
+      <button id="soundBtn" class="sound-fab is-on" aria-label="Suara On/Off" aria-pressed="false" title="Suara">
+        <span class="ring" aria-hidden="true"></span><span class="ring2" aria-hidden="true"></span>
+        <!-- icon speaker -->
+        <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 010 6"/><path d="M17.5 7a7 7 0 010 10"/>
+        </svg>
+        <svg id="soundIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+          <path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 8l5 5m0-5l-5 5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- PROGRESS -->
+    <section class="progress-card" aria-live="polite">
+      <div class="progress-head">
+        <span><b>Progres</b></span>
+        <span id="progressCount"><b>0</b>/10</span>
+      </div>
+      <div class="progress-rail" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+        <div class="progress-text" id="progressText">0% Selesai</div>
+      </div>
+    </section>
+
+    <!-- KARTU LEVEL -->
+    <main class="card" id="card" aria-live="polite">
+      <h2 class="title" id="levelTitle">Level 1: Klik Merah → Biru → Hijau</h2>
+      <div class="instruction" id="instruction"><p>Klik kotak sesuai urutan di bawah ini:</p></div>
+      <div class="seq" id="sequenceRow" aria-hidden="false"></div>
+
+      <div class="grid cols-3" id="grid"></div>
+
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+    </main>
+
+    <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-reset" id="btnReset" type="button">🔄 Restart Level</button>
+      <button class="btn btn-next" id="btnNextPack" type="button">Next Level ➜</button>
+    </div>
+
+    <footer>Seru kan? Selesaikan semua level untuk menang 🎉</footer>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ======== KONFIG NEXT LEVEL ======== */
+const NEXT_LEVEL_URL = 'level12.html';
+
+/* ========= DATA LEVEL ========= */
+const levels = [
+  { id:1,  seq:['red','blue','green'],                  pool:['red','blue','green'] },
+  { id:2,  seq:['blue','green','red'],                  pool:['red','blue','green'] },
+  { id:3,  seq:['green','red','blue'],                  pool:['red','blue','green'] },
+  { id:4,  seq:['red','green','blue'],                  pool:['red','blue','green'] },
+  { id:5,  seq:['blue','red','green'],                  pool:['red','blue','green'] },
+  { id:6,  seq:['red','yellow','blue'],                 pool:['red','blue','yellow'] },
+  { id:7,  seq:['purple','green','orange'],             pool:['green','purple','orange'] },
+  { id:8,  seq:['red','blue','green','yellow'],         pool:['red','blue','green','yellow'] },
+  { id:9,  seq:['blue','yellow','red','green'],         pool:['red','blue','green','yellow'] },
+  { id:10, seq:['red','purple','blue','orange','green'],pool:['red','blue','green','purple','orange'] }
+];
+const totalLevels = levels.length;
+
+/* ========= STATE ========= */
+let currentLevel = 1;
+let step = 0;
+let completed = new Set();
+
+/* ========= ELEMENTS ========= */
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const progressCount = document.getElementById('progressCount');
+const levelTitle   = document.getElementById('levelTitle');
+const instruction  = document.getElementById('instruction');
+const sequenceRow  = document.getElementById('sequenceRow');
+const grid         = document.getElementById('grid');
+const feedbackBox  = document.getElementById('feedback');
+const toast        = document.getElementById('toast');
+const btnBack      = document.getElementById('btnBack');
+const btnReset     = document.getElementById('btnReset');
+const btnNextPack  = document.getElementById('btnNextPack');
+
+/* ========= SOUND ========= */
+class Sound {
+  constructor(){ this.enabled=(localStorage.getItem('soundEnabled')??'1')==='1'; this.ctx=null }
+  _init(){ if(!this.ctx){ this.ctx=new (window.AudioContext||window.webkitAudioContext)() } if(this.ctx?.state==='suspended'){ this.ctx.resume() } }
+  toggle(){ this.enabled=!this.enabled; localStorage.setItem('soundEnabled', this.enabled?'1':'0'); return this.enabled }
+  tone({f=600,d=.12,v=.16,type='sine'}={}){ if(!this.enabled) return; this._init(); const t=this.ctx.currentTime;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t+d);
+  }
+  click(){ this.tone({f:520,d:.05,v:.12,type:'square'}) }
+  correct(){ this.tone({f:560,d:.08,v:.18,type:'triangle'}); setTimeout(()=>this.tone({f:760,d:.08,v:.18,type:'triangle'}),110); setTimeout(()=>this.tone({f:980,d:.1,v:.18,type:'triangle'}),220) }
+  wrong(){ this.tone({f:240,d:.12,v:.2,type:'square'}); setTimeout(()=>this.tone({f:180,d:.14,v:.18,type:'square'}),140) }
+  win(){ this.tone({f:700,d:.08,v:.16}); setTimeout(()=>this.tone({f:880,d:.1,v:.16}),100); setTimeout(()=>this.tone({f:1040,d:.12,v:.16}),210) }
+}
+const sound = new Sound();
+
+const soundBtn = document.getElementById('soundBtn');
+const iconOn   = document.getElementById('soundIconOn');
+const iconOff  = document.getElementById('soundIconOff');
+function syncSoundUI(){
+  const on = sound.enabled;
+  soundBtn.classList.toggle('is-on', on);
+  soundBtn.classList.toggle('is-off', !on);
+  iconOn.style.display = on ? '' : 'none';
+  iconOff.style.display = on ? 'none' : '';
+  soundBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+}
+soundBtn.addEventListener('click', ()=>{
+  const st = sound.toggle(); syncSoundUI(); if(st){ try{ sound._init(); sound.click(); }catch{} }
+  navigator.vibrate?.(12);
+});
+['pointerdown','touchstart','keydown'].forEach(e => document.addEventListener(e, ()=>{ try{ sound._init(); }catch{} }, {once:true}));
+syncSoundUI();
+
+/* ========= HELPERS ========= */
+function chip(color, i){
+  const el = document.createElement('div');
+  el.className = 'chip ' + (color==='red'?'cr':color==='blue'?'cb':color==='green'?'cg':color==='yellow'?'cy':color==='purple'?'cp':'co');
+  el.textContent = (i+1);
+  el.setAttribute('aria-label', `Langkah ${i+1}: ${color}`);
+  return el;
+}
+function label(color){
+  return color==='red'?'MERAH':color==='blue'?'BIRU':color==='green'?'HIJAU':color==='yellow'?'KUNING':color==='purple'?'UNGU':'JINGGA';
+}
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a; }
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(()=> toast.classList.remove('show'), 1600);
+}
+function confettiBurst(n=60){
+  const cols=['#ff4d6d','#00e5a8','#ffd166','#0072ff','#7c3aed'];
+  for(let i=0;i<n;i++){
+    const c=document.createElement('div');
+    c.style.position='fixed';
+    c.style.width=(Math.random()*10+6)+'px';
+    c.style.height=(Math.random()*10+6)+'px';
+    c.style.left=Math.random()*100+'vw';
+    c.style.top='-12px';
+    c.style.backgroundColor=cols[(Math.random()*cols.length)|0];
+    c.style.borderRadius=Math.random()>.5?'50%':'6%';
+    c.style.zIndex=1000; c.style.pointerEvents='none';
+    c.style.animation=`confetti ${2.6+Math.random()*2.4}s linear forwards`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 5200);
+  }
+}
+
+/* ========= STORAGE ========= */
+const KEY = 'klikurut_v2_progress';
+function save(){ localStorage.setItem(KEY, JSON.stringify({ completed:[...completed], currentLevel })) }
+function load(){ try{ const d=JSON.parse(localStorage.getItem(KEY)||'{}'); if(d?.completed) completed=new Set(d.completed); if(d?.currentLevel) currentLevel=d.currentLevel }catch{} }
+function resetAll(){ localStorage.removeItem(KEY); completed.clear(); currentLevel=1; step=0; }
+
+/* ========= UI ========= */
+function updateProgress(){
+  const done = completed.size;
+  const pct  = Math.round((done/totalLevels)*100);
+  progressFill.style.width = pct + '%';
+  progressText.textContent = `${pct}% Selesai`;
+  progressCount.innerHTML = `<b>${done}</b>/${totalLevels}`;
+
+  // Tampilkan tombol Next Level (pack berikutnya) setelah semua selesai
+  if(done === totalLevels){
+    btnNextPack.style.display = 'inline-flex';
+  }else{
+    btnNextPack.style.display = 'none';
+  }
+}
+
+function applyGridCols(count){
+  grid.classList.remove('cols-3','cols-4','cols-5');
+  const cols = Math.min(Math.max(count,3),5);
+  grid.classList.add('cols-'+cols);
+}
+
+function renderLevel(){
+  step = 0;
+  const lv = levels[currentLevel-1];
+  levelTitle.textContent = `Level ${lv.id}: ` + lv.seq.map(c=>label(c)).join(' \u2192 ');
+  instruction.innerHTML  = `<p>Klik kotak sesuai urutan di bawah ini:</p>`;
+
+  // urutan (chip)
+  sequenceRow.innerHTML = '';
+  lv.seq.forEach((c,i)=> sequenceRow.appendChild(chip(c,i)));
+
+  // grid opsi — rapi 3/4/5 kolom mengikuti jumlah opsi (tidak melebar)
+  applyGridCols(lv.pool.length);
+  grid.innerHTML = '';
+  shuffle(lv.pool).forEach(color=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className=`box ${color}`; b.textContent=label(color);
+    b.setAttribute('aria-label', `Kotak ${label(color)}`);
+    b.addEventListener('pointerdown', ()=>{ if(sound.enabled){ sound.click(); } });
+    b.addEventListener('click', ()=> onPick(color, b));
+    grid.appendChild(b);
+  });
+
+  feedbackBox.textContent=''; feedbackBox.className='feedback';
+  updateProgress();
+  save();
+  setTimeout(()=> grid.querySelector('.box')?.focus(), 0);
+}
+
+/* ========= LOGIC ========= */
+function onPick(color, btn){
+  const lv = levels[currentLevel-1];
+  const expect = lv.seq[step];
+
+  if(color === expect){
+    step++;
+    btn.style.transform='scale(0.94)';
+    setTimeout(()=> btn.style.transform='', 140);
+    feedbackBox.textContent = step===lv.seq.length ? '✅ Hebat! Urutan lengkap.' : `✅ Benar langkah ${step}!`;
+    feedbackBox.className='feedback ok';
+    navigator.vibrate?.(10);
+    sound.correct();
+
+    if(step === lv.seq.length){
+      completed.add(lv.id);
+      updateProgress(); save();
+
+      if(completed.size === totalLevels){
+        showToast('🎉 Semua level selesai!');
+        confettiBurst(90); sound.win();
+        btnNextPack.focus();
+        return;
+      }
+
+      showToast(`Level ${lv.id} selesai!`);
+      setTimeout(()=>{
+        currentLevel = Math.min(totalLevels, lv.id + 1);
+        renderLevel();
+      }, 800);
+    }
+  }else{
+    feedbackBox.textContent = '❌ Ups, urutan salah. Mulai dari awal level ini ya!';
+    feedbackBox.className='feedback bad';
+    navigator.vibrate?.(30);
+    sound.wrong();
+    step = 0;
+    setTimeout(()=> renderLevel(), 700);
+  }
+}
+
+/* ========= NAV ========= */
+btnBack.addEventListener('click', ()=>{ window.location.href='course.html' });
+btnReset.addEventListener('click', ()=>{
+  const ok = confirm('Mulai ulang semua progres dari Level 1?');
+  if(!ok) return;
+  resetAll(); renderLevel(); showToast('Progres direset'); sound.correct();
+});
+btnNextPack.addEventListener('click', ()=>{ window.location.href = NEXT_LEVEL_URL; });
+
+/* ========= START ========= */
+load();
+if(currentLevel<1 || currentLevel>totalLevels) currentLevel=1;
+renderLevel();
+</script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 10 - Kalimat Sederhana</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #ecfccb 0%, #d9f99d 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    h1 {
+      color: #4d7c0f;
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+    
+    .level-info {
+      color: #65a30d;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+    
+    .question-container {
+      margin-bottom: 25px;
+    }
+    
+    .question {
+      margin: 15px 0;
+      padding: 15px;
+      background: #f7fee7;
+      border-radius: 12px;
+      border: 2px dashed #84cc16;
+      position: relative;
+    }
+    
+    .question-number {
+      position: absolute;
+      top: -12px;
+      left: 15px;
+      background: #84cc16;
+      color: white;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+    
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+      padding: 10px;
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    
+    .word {
+      background: #e9f5c9;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s;
+    }
+    
+    .word:active {
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+    
+    .answer-slot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+      min-height: 50px;
+      border: 2px dotted #a3e635;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    
+    .slot {
+      background: #d9f99d;
+      padding: 8px 15px;
+      border-radius: 20px;
+      min-width: 80px;
+      min-height: 36px;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .btn-check {
+      background: #84cc16;
+      color: white;
+    }
+    
+    .btn-check:hover {
+      background: #65a30d;
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-restart:hover {
+      background: #d97706;
+    }
+    
+    .btn-back {
+      background: #6b7280;
+      color: white;
+    }
+    
+    .btn-back:hover {
+      background: #4b5563;
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-next:hover {
+      background: #059669;
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #4b5563;
+      font-size: 14px;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px 25px;
+      border-radius: 10px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .success {
+      background: #10b981;
+    }
+    
+    .error {
+      background: #ef4444;
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 15px;
+      }
+      
+      h1 {
+        font-size: 20px;
+      }
+      
+      .question {
+        padding: 15px 10px;
+      }
+      
+      button {
+        padding: 10px 15px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Level 10 - Kalimat Sederhana</h1>
+      <div class="level-info">Susun kata-kata berikut menjadi kalimat yang benar!</div>
+    </header>
+    
+    <div class="question-container">
+      <div class="question">
+        <div class="question-number">1</div>
+        <p>Susun kalimat: "ke – sekolah – pergi – Ani"</p>
+        <div class="word-bank">
+          <div class="word" draggable="true">ke</div>
+          <div class="word" draggable="true">sekolah</div>
+          <div class="word" draggable="true">pergi</div>
+          <div class="word" draggable="true">Ani</div>
+        </div>
+        <div class="answer-slot">
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">2</div>
+        <p>Susun kalimat: "bola – bermain – Budi"</p>
+        <div class="word-bank">
+          <div class="word" draggable="true">bola</div>
+          <div class="word" draggable="true">bermain</div>
+          <div class="word" draggable="true">Budi</div>
+        </div>
+        <div class="answer-slot">
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">3</div>
+        <p>Susun kalimat: "ikan – memelihara – di – akuarium – Rani"</p>
+        <div class="word-bank">
+          <div class="word" draggable="true">ikan</div>
+          <div class="word" draggable="true">memelihara</div>
+          <div class="word" draggable="true">di</div>
+          <div class="word" draggable="true">akuarium</div>
+          <div class="word" draggable="true">Rani</div>
+        </div>
+        <div class="answer-slot">
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">4</div>
+        <p>Susun kalimat: "ayah – kantor – ke – pergi"</p>
+        <div class="word-bank">
+          <div class="word" draggable="true">ayah</div>
+          <div class="word" draggable="true">kantor</div>
+          <div class="word" draggable="true">ke</div>
+          <div class="word" draggable="true">pergi</div>
+        </div>
+        <div class="answer-slot">
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">5</div>
+        <p>Susun kalimat: "buku – membaca – saya"</p>
+        <div class="word-bank">
+          <div class="word" draggable="true">buku</div>
+          <div class="word" draggable="true">membaca</div>
+          <div class="word" draggable="true">saya</div>
+        </div>
+        <div class="answer-slot">
+          <div class="slot"></div>
+          <div class="slot"></div>
+          <div class="slot"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>✓</span> Periksa Jawaban
+      </button>
+      <button class="btn-restart" onclick="restart()">
+        <span>🔄</span> Mulai Ulang
+      </button>
+      <button class="btn-back" onclick="back()">
+        <span>⬅️</span> Kembali ke Course
+      </button>
+      <button class="btn-next" id="nextBtn" disabled onclick="next()">
+        <span>➡️</span> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 10 - Aplikasi Pembelajaran Bahasa Indonesia untuk SD</p>
+      <p>© 2023 Aplikasi Pendidikan Anak</p>
+    </footer>
+  </div>
+  
+  <div class="notification" id="notification"></div>
+  
+  <script>
+    // Jawaban yang benar untuk setiap soal
+    const correctAnswers = [
+      ["Ani", "pergi", "ke", "sekolah"],
+      ["Budi", "bermain", "bola"],
+      ["Rani", "memelihara", "ikan", "di", "akuarium"],
+      ["ayah", "pergi", "ke", "kantor"],
+      ["saya", "membaca", "buku"]
+    ];
+    
+    let answeredCorrectly = false;
+    
+    // Fungsi untuk mengatur drag and drop
+    function setupDragAndDrop() {
+      const words = document.querySelectorAll('.word');
+      const slots = document.querySelectorAll('.slot');
+      
+      words.forEach(word => {
+        word.addEventListener('dragstart', dragStart);
+      });
+      
+      slots.forEach(slot => {
+        slot.addEventListener('dragover', dragOver);
+        slot.addEventListener('drop', drop);
+        slot.addEventListener('dragenter', dragEnter);
+        slot.addEventListener('dragleave', dragLeave);
+      });
+    }
+    
+    function dragStart(e) {
+      e.dataTransfer.setData('text/plain', e.target.textContent);
+      setTimeout(() => {
+        e.target.style.opacity = '0.5';
+      }, 0);
+    }
+    
+    function dragOver(e) {
+      e.preventDefault();
+    }
+    
+    function drop(e) {
+      e.preventDefault();
+      const data = e.dataTransfer.getData('text/plain');
+      
+      // Jika slot sudah terisi, kembalikan kata sebelumnya ke bank kata
+      if (e.target.textContent !== "") {
+        returnToWordBank(e.target.textContent);
+      }
+      
+      e.target.textContent = data;
+      e.target.style.background = '#bef264';
+      
+      // Reset opacity kata yang didrag
+      const words = document.querySelectorAll('.word');
+      words.forEach(word => {
+        if (word.textContent === data) {
+          word.style.opacity = '1';
+        }
+      });
+    }
+    
+    function dragEnter(e) {
+      e.preventDefault();
+      e.target.style.background = '#a3e635';
+    }
+    
+    function dragLeave(e) {
+      e.preventDefault();
+      e.target.style.background = '#d9f99d';
+    }
+    
+    function returnToWordBank(word) {
+      const wordBanks = document.querySelectorAll('.word-bank');
+      
+      wordBanks.forEach(bank => {
+        const words = bank.querySelectorAll('.word');
+        words.forEach(w => {
+          if (w.textContent === word && w.style.opacity !== '0.5') {
+            w.style.opacity = '1';
+          }
+        });
+      });
+    }
+    
+    // Fungsi untuk memeriksa jawaban
+    function checkAnswers() {
+      const answerSlots = document.querySelectorAll('.answer-slot');
+      let allCorrect = true;
+      
+      answerSlots.forEach((slot, index) => {
+        const userAnswer = Array.from(slot.querySelectorAll('.slot')).map(s => s.textContent.trim());
+        const correctAnswer = correctAnswers[index];
+        
+        // Periksa apakah jawaban benar (urutan tepat)
+        let isCorrect = true;
+        for (let i = 0; i < correctAnswer.length; i++) {
+          if (userAnswer[i] !== correctAnswer[i]) {
+            isCorrect = false;
+            break;
+          }
+        }
+        
+        // Tandai slot dengan warna sesuai benar/salah
+        const slots = slot.querySelectorAll('.slot');
+        slots.forEach(s => {
+          if (isCorrect) {
+            s.style.background = '#86efac'; // Hijau untuk benar
+          } else {
+            s.style.background = '#fca5a5'; // Merah untuk salah
+            allCorrect = false;
+          }
+        });
+      });
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      if (allCorrect) {
+        notification.textContent = 'Selamat! Kamu menjawab semua pertanyaan dengan benar!';
+        notification.className = 'notification success';
+        answeredCorrectly = true;
+        document.getElementById('nextBtn').disabled = false;
+      } else {
+        notification.textContent = 'Masih ada jawaban yang salah. Coba lagi!';
+        notification.className = 'notification error';
+        answeredCorrectly = false;
+        document.getElementById('nextBtn').disabled = true;
+      }
+      
+      notification.style.opacity = '1';
+      
+      // Sembunyikan notifikasi setelah 3 detik
+      setTimeout(() => {
+        notification.style.opacity = '0';
+      }, 3000);
+    }
+    
+    // Fungsi untuk mereset semua jawaban
+    function restart() {
+      const slots = document.querySelectorAll('.slot');
+      slots.forEach(slot => {
+        slot.textContent = '';
+        slot.style.background = '#d9f99d';
+      });
+      
+      const words = document.querySelectorAll('.word');
+      words.forEach(word => {
+        word.style.opacity = '1';
+      });
+      
+      answeredCorrectly = false;
+      document.getElementById('nextBtn').disabled = true;
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      notification.textContent = 'Silakan coba lagi!';
+      notification.className = 'notification';
+      notification.style.opacity = '1';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+      }, 2000);
+    }
+    
+    // Fungsi untuk navigasi
+    function back() {
+      if (confirm('Apakah kamu yakin ingin kembali? Jawaban yang sudah diisi akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function next() {
+      if (answeredCorrectly) {
+        window.location.href = 'level11.html';
+      } else {
+        const notification = document.getElementById('notification');
+        notification.textContent = 'Jawab semua pertanyaan dengan benar terlebih dahulu!';
+        notification.className = 'notification error';
+        notification.style.opacity = '1';
+        
+        setTimeout(() => {
+          notification.style.opacity = '0';
+        }, 2000);
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    window.onload = function() {
+      setupDragAndDrop();
+    };
+  </script>
+</body>
+</html>

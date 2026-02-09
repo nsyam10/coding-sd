@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petualangan Pola Bentuk</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 25px;
+      border-radius: 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      transform: rotate(30deg);
+      pointer-events: none;
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 15px;
+      color: #ff6b6b;
+      text-shadow: 2px 2px 0 #ffd166;
+    }
+    
+    .subtitle {
+      color: #555;
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+    }
+    
+    .level-info {
+      background: linear-gradient(to right, #4ecdc4, #1a936f);
+      padding: 12px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      color: white;
+      font-weight: bold;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .pattern-container {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 20px;
+      margin-bottom: 25px;
+      box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.1);
+      min-height: 120px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+    }
+    
+    .shape {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 15px;
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s;
+    }
+    
+    .shape:hover {
+      transform: scale(1.1);
+    }
+    
+    .lingkaran { 
+      background: #ff6b6b; 
+      border-radius: 50%;
+    }
+    
+    .persegi { 
+      background: #4ecdc4; 
+    }
+    
+    .segitiga {
+      width: 0; 
+      height: 0;
+      border-left: 30px solid transparent;
+      border-right: 30px solid transparent;
+      border-bottom: 52px solid #ffe66d;
+      background: transparent !important;
+    }
+    
+    .bintang {
+      background: #ff9f43;
+      position: relative;
+      text-align: center;
+    }
+    
+    .bintang::before {
+      content: "★";
+      font-size: 40px;
+      color: #ffd700;
+      line-height: 60px;
+    }
+    
+    .question {
+      font-size: 1.3rem;
+      color: #333;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    
+    .options-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    
+    .option-btn {
+      padding: 15px;
+      border: none;
+      border-radius: 15px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .option-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+    
+    .option-btn:active {
+      transform: translateY(0);
+    }
+    
+    .lingkaran-btn { background: linear-gradient(to right, #ff6b6b, #ff9e9e); }
+    .persegi-btn { background: linear-gradient(to right, #4ecdc4, #1a936f); }
+    .segitiga-btn { background: linear-gradient(to right, #ffe66d, #f9a826); }
+    .bintang-btn { background: linear-gradient(to right, #ff9f43, #ff7c00); }
+    
+    .feedback {
+      padding: 15px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.5s;
+    }
+    
+    .benar {
+      background: rgba(46, 204, 113, 0.2);
+      color: #27ae60;
+      border: 2px solid #27ae60;
+    }
+    
+    .salah {
+      background: rgba(231, 76, 60, 0.2);
+      color: #c0392b;
+      border: 2px solid #c0392b;
+    }
+    
+    .next-btn {
+      padding: 15px 30px;
+      border: none;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      color: white;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      width: 100%;
+    }
+    
+    .next-btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(to right, #2575fc, #6a11cb);
+    }
+    
+    .next-btn:active {
+      transform: translateY(0);
+    }
+    
+    .progress-container {
+      width: 100%;
+      height: 15px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      margin: 20px 0;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(to right, #4ecdc4, #1a936f);
+      border-radius: 10px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    .score-display {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.5);
+      padding: 12px;
+      border-radius: 15px;
+    }
+    
+    .score-item {
+      flex: 1;
+      text-align: center;
+      font-weight: bold;
+      color: #333;
+    }
+    
+    .score-value {
+      font-size: 1.5rem;
+      color: #ff6b6b;
+    }
+    
+    @media (max-width: 500px) {
+      .container {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .shape {
+        width: 50px;
+        height: 50px;
+      }
+      
+      .segitiga {
+        border-left: 25px solid transparent;
+        border-right: 25px solid transparent;
+        border-bottom: 43px solid #ffe66d;
+      }
+      
+      .options-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .option-btn {
+        padding: 12px;
+      }
+    }
+    
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background-color: #ff6b6b;
+      opacity: 0.7;
+      z-index: 1000;
+      animation: fall linear forwards;
+    }
+    
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="fas fa-shapes"></i> Petualangan Pola Bentuk</h1>
+    <p class="subtitle">Amati polanya, lalu pilih bentuk yang tepat untuk melanjutkan!</p>
+    
+    <div class="score-display">
+      <div class="score-item">
+        <div>Level</div>
+        <div class="score-value" id="level">1/10</div>
+      </div>
+      <div class="score-item">
+        <div>Benar</div>
+        <div class="score-value" id="correct">0</div>
+      </div>
+      <div class="score-item">
+        <div>Salah</div>
+        <div class="score-value" id="wrong">0</div>
+      </div>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progress"></div>
+    </div>
+    
+    <div class="pattern-container" id="pattern"></div>
+    
+    <div class="question" id="question">Bentuk apa yang selanjutnya?</div>
+    
+    <div class="options-container" id="options"></div>
+    
+    <div class="feedback" id="feedback"></div>
+    
+    <button class="next-btn" onclick="nextLevel()">
+      <i class="fas fa-arrow-right"></i> Level Berikutnya
+    </button>
+  </div>
+  <div class="footer">
+    <p>Dibuat dengan ❤️ untuk edukasi anak Indonesia</p>
+    <p>© 2023 Game Pola Warna | <a href="strategi-pola.html">Back</a></p>
+  </div>
+
+
+  <script>
+    const levels = [
+      {
+        pattern: ["lingkaran", "persegi", "lingkaran", "persegi"], 
+        answer: "lingkaran", 
+        explain: "Pola: lingkaran, persegi, lingkaran, persegi... selanjutnya lingkaran"
+      },
+      {
+        pattern: ["segitiga", "lingkaran", "segitiga", "lingkaran"], 
+        answer: "segitiga", 
+        explain: "Pola: segitiga, lingkaran, segitiga, lingkaran... selanjutnya segitiga"
+      },
+      {
+        pattern: ["persegi", "segitiga", "persegi", "segitiga"], 
+        answer: "persegi", 
+        explain: "Pola: persegi, segitiga... ulangi lagi persegi"
+      },
+      {
+        pattern: ["lingkaran", "lingkaran", "persegi", "lingkaran", "lingkaran", "persegi"], 
+        answer: "lingkaran", 
+        explain: "Pola: 2 lingkaran lalu 1 persegi, ulangi lagi 2 lingkaran"
+      },
+      {
+        pattern: ["segitiga", "segitiga", "lingkaran", "segitiga", "segitiga", "lingkaran"], 
+        answer: "segitiga", 
+        explain: "Pola: 2 segitiga lalu 1 lingkaran, ulangi lagi 2 segitiga"
+      },
+      {
+        pattern: ["bintang", "lingkaran", "bintang", "lingkaran"], 
+        answer: "bintang", 
+        explain: "Pola: bintang, lingkaran, bintang, lingkaran... selanjutnya bintang"
+      },
+      {
+        pattern: ["persegi", "persegi", "segitiga", "segitiga", "persegi", "persegi"], 
+        answer: "segitiga", 
+        explain: "Pola: 2 persegi, 2 segitiga... selanjutnya 2 segitiga"
+      },
+      {
+        pattern: ["lingkaran", "segitiga", "persegi", "lingkaran", "segitiga"], 
+        answer: "persegi", 
+        explain: "Pola: lingkaran, segitiga, persegi... diulang lagi"
+      },
+      {
+        pattern: ["bintang", "bintang", "lingkaran", "bintang", "bintang", "lingkaran"], 
+        answer: "bintang", 
+        explain: "Pola: 2 bintang, 1 lingkaran, diulang... selanjutnya bintang"
+      },
+      {
+        pattern: ["segitiga", "lingkaran", "persegi", "segitiga", "lingkaran"], 
+        answer: "persegi", 
+        explain: "Pola: segitiga, lingkaran, persegi... ulangi lagi"
+      }
+    ];
+
+    let currentLevel = 0;
+    let correctAnswers = 0;
+    let wrongAnswers = 0;
+
+    function renderLevel() {
+      // Update progress
+      document.getElementById("progress").style.width = `${((currentLevel + 1) / levels.length) * 100}%`;
+      document.getElementById("level").textContent = `${currentLevel + 1}/${levels.length}`;
+      
+      // Render pattern
+      const patternContainer = document.getElementById("pattern");
+      patternContainer.innerHTML = "";
+      
+      levels[currentLevel].pattern.forEach(shape => {
+        const shapeEl = document.createElement("div");
+        shapeEl.className = `shape ${shape}`;
+        
+        // Add icon for star
+        if (shape === "bintang") {
+          const starIcon = document.createElement("i");
+          starIcon.className = "fas fa-star";
+          starIcon.style.color = "#ffd700";
+          starIcon.style.fontSize = "24px";
+          shapeEl.appendChild(starIcon);
+        }
+        
+        patternContainer.appendChild(shapeEl);
+      });
+      
+      // Add question mark for the next item
+      const questionMark = document.createElement("div");
+      questionMark.className = "shape";
+      questionMark.style.background = "#ddd";
+      questionMark.innerHTML = "<span style='font-size:24px; color:#555;'>?</span>";
+      patternContainer.appendChild(questionMark);
+      
+      // Render options
+      const optionsContainer = document.getElementById("options");
+      optionsContainer.innerHTML = "";
+      
+      const shapes = [
+        { id: "lingkaran", name: "Lingkaran", icon: "fas fa-circle" },
+        { id: "persegi", name: "Persegi", icon: "fas fa-square" },
+        { id: "segitiga", name: "Segitiga", icon: "fas fa-play", style: "transform: rotate(-90deg)" },
+        { id: "bintang", name: "Bintang", icon: "fas fa-star" }
+      ];
+      
+      shapes.forEach(shape => {
+        const button = document.createElement("button");
+        button.className = `option-btn ${shape.id}-btn`;
+        button.innerHTML = `<i class="${shape.icon}" style="${shape.style || ''}"></i> ${shape.name}`;
+        button.onclick = () => checkAnswer(shape.id);
+        optionsContainer.appendChild(button);
+      });
+      
+      // Clear feedback
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("feedback").innerHTML = "";
+    }
+
+    function checkAnswer(answer) {
+      const feedback = document.getElementById("feedback");
+      
+      if (answer === levels[currentLevel].answer) {
+        // Correct answer
+        feedback.className = "feedback benar";
+        feedback.innerHTML = `<i class="fas fa-check-circle"></i> Benar! 🎉 ${levels[currentLevel].explain}`;
+        correctAnswers++;
+        document.getElementById("correct").textContent = correctAnswers;
+        
+        // Create confetti effect
+        createConfetti();
+      } else {
+        // Wrong answer
+        feedback.className = "feedback salah";
+        feedback.innerHTML = `<i class="fas fa-times-circle"></i> Salah! ❌ ${levels[currentLevel].explain}`;
+        wrongAnswers++;
+        document.getElementById("wrong").textContent = wrongAnswers;
+      }
+    }
+
+    function nextLevel() {
+      currentLevel++;
+      
+      if (currentLevel >= levels.length) {
+        // Game completed
+        alert(`Selamat! 🎉\nKamu telah menyelesaikan semua level.\nSkor akhir: ${correctAnswers} benar, ${wrongAnswers} salah`);
+        
+        // Reset game
+        currentLevel = 0;
+        correctAnswers = 0;
+        wrongAnswers = 0;
+        document.getElementById("correct").textContent = "0";
+        document.getElementById("wrong").textContent = "0";
+      }
+      
+      renderLevel();
+    }
+
+    function createConfetti() {
+      const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#6a11cb', '#2575fc'];
+      
+      for (let i = 0; i < 30; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = Math.random() * 15 + 5 + 'px';
+        confetti.style.height = Math.random() * 15 + 5 + 'px';
+        confetti.style.opacity = Math.random() * 0.5 + 0.5;
+        document.body.appendChild(confetti);
+        
+        // Remove confetti after animation completes
+        setTimeout(() => {
+          confetti.remove();
+        }, 3000);
+      }
+    }
+
+    // Initialize the game
+    renderLevel();
+  </script>
+</body>
+</html>

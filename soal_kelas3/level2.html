@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 2 - Problem Solving Coding</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", "Nunito", cursive, sans-serif;
+      background: linear-gradient(135deg, #ffecb3, #ffe082);
+      margin: 0; 
+      padding: 0;
+      min-height: 100vh;
+      display: flex; 
+      flex-direction: column;
+      background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20,20 L80,20 L80,80 L20,80 Z' fill='%23ffb74d' opacity='0.2'/%3E%3C/svg%3E");
+    }
+    
+    header { 
+      text-align: center; 
+      padding: 20px; 
+      background: #f57c00; 
+      color: white; 
+      border-bottom: 5px dashed #ffd54f;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "🚀🌟";
+      position: absolute;
+      font-size: 40px;
+      opacity: 0.2;
+      top: 10px;
+      left: 20px;
+      transform: rotate(-20deg);
+    }
+    
+    header::after {
+      content: "💡🔍";
+      position: absolute;
+      font-size: 40px;
+      opacity: 0.2;
+      bottom: 10px;
+      right: 20px;
+      transform: rotate(15deg);
+    }
+    
+    h1 {
+      text-shadow: 2px 2px 0 #e65100;
+      margin: 0;
+      font-size: 2.2rem;
+    }
+    
+    main { 
+      flex: 1; 
+      padding: 20px; 
+      max-width: 800px;
+      margin: 0 auto;
+      width: 90%;
+    }
+    
+    ol {
+      padding-left: 20px;
+      counter-reset: my-counter;
+    }
+    
+    ol li { 
+      margin-bottom: 15px; 
+      background: #fff8e1;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      border-left: 5px solid #ffa000;
+      position: relative;
+      list-style-type: none;
+      transition: transform 0.3s;
+    }
+    
+    ol li:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+    
+    ol li:before {
+      counter-increment: my-counter;
+      content: counter(my-counter);
+      background: #ffa000;
+      color: white;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      left: -12px;
+      top: 15px;
+      font-weight: bold;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    ol li span.icon { 
+      font-size: 24px; 
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    input[type="text"], 
+    input[type="number"],
+    select {
+      padding: 10px;
+      border: 2px solid #ffd54f;
+      border-radius: 8px;
+      font-family: "Comic Sans MS", cursive;
+      font-size: 16px;
+      margin-top: 8px;
+      width: calc(100% - 24px);
+      background-color: #fffde7;
+      transition: all 0.3s;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: #f57c00;
+      box-shadow: 0 0 8px rgba(245, 124, 0, 0.5);
+      background-color: #fff;
+    }
+    
+    button {
+      margin: 10px 5px;
+      padding: 12px 20px;
+      border: none; 
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .back { 
+      background: #e53935; 
+      color: white; 
+    }
+    
+    .restart { 
+      background: #fbc02d; 
+      color: #333;
+    }
+    
+    .next { 
+      background: #43a047; 
+      color: white; 
+    }
+    
+    #checkBtn {
+      background: #f57c00;
+      color: white;
+      padding: 15px 30px;
+      font-size: 18px;
+      display: block;
+      margin: 20px auto;
+      width: 80%;
+      max-width: 250px;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 15px;
+      background: #f57c00;
+      color: white;
+      margin-top: 20px;
+      border-top: 5px dashed #ffd54f;
+    }
+    
+    #result {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background: #fff9c4;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .correct {
+      color: #4caf50;
+    }
+    
+    .incorrect {
+      color: #f44336;
+    }
+    
+    .character {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      font-size: 60px;
+      z-index: 100;
+      transition: transform 0.5s;
+      filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.3));
+    }
+    
+    .character.jumping {
+      transform: translateY(-20px);
+    }
+    
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background-color: #f44336;
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    @keyframes fall {
+      from { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+    
+    .progress-bar {
+      height: 20px;
+      background: #ffe0b2;
+      border-radius: 10px;
+      margin: 20px 0;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+      border: 2px solid #ffb74d;
+    }
+    
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, #f57c00, #ffb300);
+      width: 0%;
+      transition: width 0.5s;
+      border-radius: 8px;
+    }
+    
+    .question-icon {
+      font-size: 20px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    
+    .question-hint {
+      display: block;
+      font-size: 14px;
+      color: #f57c00;
+      margin-top: 5px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Level 2 - Problem Solving Coding</h1>
+    <p>Jawab semua soal untuk membuka Level berikutnya 🚀</p>
+  </header>
+
+  <main>
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <form id="quizForm">
+      <ol>
+        <li><span class="question-icon">☕</span>Apa urutan membuat teh manis yang benar? 
+          <span class="question-hint">Pilih jawaban yang paling tepat</span>
+          <select name="q1">
+            <option value="">Pilih jawaban</option>
+            <option value="b">Masukkan air panas → Tuang gula → Aduk</option>
+            <option value="a">Tuang gula → Aduk → Masukkan air panas</option>
+            <option value="c">Aduk dulu → Tuang gula → Masukkan air panas</option>
+          </select>
+        </li>
+        <li><span class="question-icon">🏫</span>Urutan pergi ke sekolah yang benar?
+          <span class="question-hint">Pilih jawaban yang paling tepat</span>
+          <select name="q2">
+            <option value="">Pilih jawaban</option>
+            <option value="b">Bangun tidur → Sarapan → Berangkat</option>
+            <option value="a">Berangkat → Bangun tidur → Sarapan</option>
+            <option value="c">Sarapan → Bangun tidur → Berangkat</option>
+          </select>
+        </li>
+        <li><span class="question-icon">🤔</span>Jika "jika lapar → makan", apa yang dilakukan jika tidak lapar?
+          <span class="question-hint">Jawaban singkat</span>
+          <input type="text" name="q3" placeholder="Tulis jawabanmu di sini">
+        </li>
+        <li><span class="question-icon">🧼</span>Urutan mencuci tangan yang benar adalah?
+          <span class="question-hint">Jawaban singkat (contoh: basahi tangan, sabun, ...)</span>
+          <input type="text" name="q4" placeholder="Tulis urutannya">
+        </li>
+        <li><span class="question-icon">🔁</span>Dalam algoritma, "ulang 3 kali" artinya?
+          <span class="question-hint">Isi dengan angka</span>
+          <input type="number" name="q5" placeholder="0">
+        </li>
+        <li><span class="question-icon">🍳</span>Langkah pertama membuat nasi goreng adalah?
+          <span class="question-hint">Jawaban singkat</span>
+          <input type="text" name="q6" placeholder="Tulis langkah pertamanya">
+        </li>
+        <li><span class="question-icon">🌧️</span>Jika kondisi hujan benar, maka bawa apa?
+          <span class="question-hint">Jawaban singkat</span>
+          <input type="text" name="q7" placeholder="Tulis jawabanmu">
+        </li>
+        <li><span class="question-icon">📚</span>Menyusun buku dari kecil ke besar adalah algoritma?
+          <span class="question-hint">Jawaban singkat (contoh: pengurutan)</span>
+          <input type="text" name="q8" placeholder="Tulis jenis algoritmanya">
+        </li>
+        <li><span class="question-icon">🚦</span>"Lampu merah → berhenti, lampu hijau → jalan" adalah algoritma?
+          <span class="question-hint">Jawaban singkat (contoh: percabangan)</span>
+          <input type="text" name="q9" placeholder="Tulis jenis algoritmanya">
+        </li>
+        <li><span class="question-icon">💡</span>Urutan menyalakan lampu di rumah yang benar?
+          <span class="question-hint">Jawaban singkat</span>
+          <input type="text" name="q10" placeholder="Tulis urutannya">
+        </li>
+      </ol>
+      <button type="button" id="checkBtn" onclick="checkAnswers()">Cek Jawaban 🎯</button>
+    </form>
+    <p id="result"></p>
+
+    <div style="text-align: center;">
+      <button class="back" onclick="window.location.href='course.html'">⬅ Kembali</button>
+      <button class="restart" onclick="window.location.reload()">🔄 Mulai Ulang</button>
+      <button class="next" id="nextBtn" disabled>Lanjut ➡</button>
+    </div>
+  </main>
+
+  <div class="character" id="character">🧠</div>
+
+  <footer>
+    <p>📘 Level 2 - Problem Solving & Algoritma Sehari-hari</p>
+  </footer>
+
+  <script>
+    const character = document.getElementById('character');
+    const progressBar = document.getElementById('progress');
+    
+    // Animasi karakter melompat
+    setInterval(() => {
+      character.classList.toggle('jumping');
+    }, 2000);
+    
+    function checkAnswers() {
+      const f = document.getElementById("quizForm");
+      let score = 0;
+      const answers = {
+        q1: "b",
+        q2: "b",
+        q3: "tidak makan",
+        q4: "basahi",
+        q5: "3",
+        q6: "bahan",
+        q7: "payung",
+        q8: "urut",
+        q9: "cabang",
+        q10: "saklar"
+      };
+
+      // Periksa setiap jawaban
+      for (const question in answers) {
+        const userAnswer = f[question].value.toLowerCase().trim();
+        const correctAnswer = answers[question];
+        
+        // Untuk input teks, periksa apakah jawaban mengandung kata kunci
+        if (question === 'q3' || question === 'q4' || question === 'q6' || 
+            question === 'q7' || question === 'q8' || question === 'q9' || question === 'q10') {
+          if (userAnswer.includes(correctAnswer)) {
+            score++;
+            f[question].style.backgroundColor = "#e8f5e9";
+            f[question].style.borderColor = "#4caf50";
+          } else {
+            f[question].style.backgroundColor = "#ffebee";
+            f[question].style.borderColor = "#f44336";
+          }
+        } else {
+          // Untuk select dan number
+          if (userAnswer === correctAnswer) {
+            score++;
+            f[question].style.backgroundColor = "#e8f5e9";
+            f[question].style.borderColor = "#4caf50";
+          } else {
+            f[question].style.backgroundColor = "#ffebee";
+            f[question].style.borderColor = "#f44336";
+          }
+        }
+      }
+
+      // Update progress bar
+      const progressPercentage = (score / 10) * 100;
+      progressBar.style.width = `${progressPercentage}%`;
+      
+      const result = document.getElementById("result");
+      result.innerHTML = `Skor kamu: <span class="${score === 10 ? 'correct' : 'incorrect'}">${score}/10</span>`;
+      
+      if (score === 10) {
+        result.innerHTML += "<br>🎉 Selamat! Semua jawaban benar. Lanjut ke Level 3.";
+        createConfetti();
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("nextBtn").onclick = function() {
+          window.location.href = "level3.html";
+        };
+      } else {
+        result.innerHTML += "<br>❌ Masih ada yang salah. Coba lagi ya!";
+      }
+    }
+    
+    function createConfetti() {
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+        document.body.appendChild(confetti);
+      }
+    }
+  </script>
+</body>
+</html>

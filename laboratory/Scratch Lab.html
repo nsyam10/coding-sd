@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scratch Lab Interaktif</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --primary: #2196F3; 
+  --secondary: #4CAF50; 
+  --accent: #FF9800;
+  --light: #f0f0f0; 
+  --dark: #333; 
+  --danger: #f44336;
+  --workspace-bg: #fff; 
+  --nested-bg: #e0f7fa;
+  --button-hover: #1976D2;
+  --button-active: #0D47A1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+
+header {
+  background: var(--primary);
+  color: #fff;
+  padding: 12px 20px;
+  font-weight: bold;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.main-container {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+}
+
+.blocks-container {
+  width: 100%;
+  background: var(--light);
+  border-bottom: 2px solid #ccc;
+  overflow-x: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.blocks-category {
+  margin: 10px 0 5px;
+  padding: 0 10px 5px;
+  font-weight: bold;
+  color: var(--dark);
+  border-bottom: 1px solid #ccc;
+  font-size: 0.9rem;
+}
+
+.blocks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.block {
+  background: var(--secondary);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: grab;
+  text-align: center;
+  font-size: 0.85rem;
+  min-width: 120px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+  user-select: none;
+}
+
+.block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+}
+
+.block:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.block.loop {
+  background: var(--accent);
+}
+
+.block.control {
+  background: #9C27B0;
+}
+
+.block.custom {
+  background: #607D8B;
+}
+
+.workspace-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.workspace {
+  flex: 1;
+  background: var(--workspace-bg);
+  padding: 15px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.workspace .block {
+  margin-bottom: 8px;
+  padding: 8px 30px 8px 12px;
+  border-left: 4px solid var(--primary);
+  background: #E3F2FD;
+  color: var(--dark);
+  position: relative;
+  min-width: auto;
+  width: auto;
+  display: inline-block;
+}
+
+.workspace .block .delete-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: var(--danger);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.nested-workspace {
+  background: var(--nested-bg);
+  border: 1px dashed #81D4FA;
+  border-radius: 4px;
+  padding: 10px;
+  min-height: 40px;
+  margin: 8px 0;
+}
+
+#output {
+  height: 120px;
+  border-top: 2px solid #ccc;
+  padding: 10px;
+  font-family: monospace;
+  overflow-y: auto;
+  background: #fafafa;
+  font-size: 0.9rem;
+}
+
+.custom-block-creator {
+  padding: 10px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+
+.custom-block-creator input {
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.custom-block-creator button {
+  width: 100%;
+  padding: 8px;
+  background: #607D8B;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.custom-block-creator button:hover {
+  background: #546E7A;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
+.controls button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background-color 0.2s;
+}
+
+#runButton {
+  background: var(--primary);
+}
+
+#runButton:hover {
+  background: var(--button-hover);
+}
+
+#clearButton {
+  background: var(--danger);
+}
+
+#clearButton:hover {
+  background: #D32F2F;
+}
+
+#resetButton {
+  background: #9C27B0;
+}
+
+#resetButton:hover {
+  background: #7B1FA2;
+}
+
+#backButton {
+  background: #795548;
+}
+
+#backButton:hover {
+  background: #5D4037;
+}
+
+.empty-message {
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  padding: 20px;
+}
+
+/* Responsive design */
+@media (min-width: 768px) {
+  .main-container {
+    flex-direction: row;
+  }
+  
+  .blocks-container {
+    width: 280px;
+    border-right: 2px solid #ccc;
+    border-bottom: none;
+    overflow-y: auto;
+  }
+  
+  .blocks-row {
+    flex-direction: column;
+  }
+  
+  .block {
+    min-width: auto;
+    width: 100%;
+  }
+  
+  header {
+    font-size: 1.4rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .controls button {
+    min-width: calc(50% - 10px);
+  }
+  
+  .block {
+    min-width: 100px;
+    font-size: 0.8rem;
+    padding: 6px 8px;
+  }
+  
+  header {
+    font-size: 1.1rem;
+    padding: 10px 15px;
+  }
+}
+
+/* Animasi untuk feedback visual */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.pulse {
+  animation: pulse 0.5s;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+</style>
+</head>
+<body>
+
+<header><i class="fas fa-puzzle-piece"></i> Scratch Lab Interaktif</header>
+
+<div class="main-container">
+  <div class="blocks-container" id="blocksContainer">
+    
+    <div class="blocks-category">Tampilan</div>
+    <div class="blocks-row">
+      <div class="block" draggable="true" data-action="sayHello">
+        <i class="fas fa-comment"></i> Tampilkan "Halo!"
+      </div>
+      <div class="block" draggable="true" data-action="sayBye">
+        <i class="fas fa-comment-slash"></i> Tampilkan "Sampai jumpa!"
+      </div>
+      <div class="block" draggable="true" data-action="showTime">
+        <i class="fas fa-clock"></i> Tampilkan Waktu
+      </div>
+    </div>
+
+    <div class="custom-block-creator">
+      <input type="text" id="customText" placeholder="Masukkan teks kustom...">
+      <button id="createBlock">
+        <i class="fas fa-plus-circle"></i> Buat Blok Baru
+      </button>
+    </div>
+
+    <div class="blocks-category">Kontrol</div>
+    <div class="blocks-row">
+      <div class="block loop" draggable="true" data-action="loop">
+        <i class="fas fa-redo"></i> Ulang 3x
+      </div>
+      <div class="block control" draggable="true" data-action="wait">
+        <i class="fas fa-hourglass-half"></i> Tunggu 1 detik
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="runButton">
+        <i class="fas fa-play"></i> Jalankan
+      </button>
+      <button id="clearButton">
+        <i class="fas fa-broom"></i> Bersihkan
+      </button>
+      <button id="resetButton">
+        <i class="fas fa-trash"></i> Reset Kustom
+      </button>
+      <button id="backButton" onclick="window.location.href='../menu/laboratory.html'">
+        <i class="fas fa-arrow-left"></i> Kembali
+      </button>
+    </div>
+  </div>
+
+  <div class="workspace-container">
+    <div class="workspace" id="workspace">
+      <p class="empty-message">Tarik blok ke sini untuk memulai...</p>
+    </div>
+    <div id="output">Output akan ditampilkan di sini...</div>
+  </div>
+</div>
+
+<script>
+const workspace = document.getElementById('workspace');
+const output = document.getElementById('output');
+const customTextInput = document.getElementById('customText');
+const createBlockBtn = document.getElementById('createBlock');
+const runButton = document.getElementById('runButton');
+const clearButton = document.getElementById('clearButton');
+const resetButton = document.getElementById('resetButton');
+
+// Setup drag events for all blocks
+function setupBlockDragEvents(b) {
+  b.addEventListener('dragstart', e => {
+    e.dataTransfer.setData('action', b.dataset.action);
+    if (b.dataset.text) e.dataTransfer.setData('text', b.dataset.text);
+    e.target.style.opacity = '0.5';
+  });
+  
+  b.addEventListener('dragend', e => {
+    e.target.style.opacity = '1';
+  });
+}
+
+// Initialize all existing blocks
+document.querySelectorAll('.block').forEach(setupBlockDragEvents);
+
+// Workspace drop zone
+workspace.addEventListener('dragover', e => {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+});
+
+workspace.addEventListener('drop', e => {
+  e.preventDefault();
+  const action = e.dataTransfer.getData('action');
+  const text = e.dataTransfer.getData('text');
+  
+  // Remove empty message if it exists
+  const emptyMsg = workspace.querySelector('.empty-message');
+  if (emptyMsg) emptyMsg.remove();
+  
+  if (action) {
+    let newBlock = (action === "custom") ? createCustomBlock(text, true) : createBlock(action, true);
+    workspace.appendChild(newBlock);
+    newBlock.classList.add('pulse');
+  }
+});
+
+// Create a block element
+function createBlock(action, isInWorkspace = false) {
+  const block = document.createElement('div');
+  block.className = 'block';
+  block.dataset.action = action;
+  block.draggable = true;
+  setupBlockDragEvents(block);
+  
+  // Add delete button for workspace blocks
+  if (isInWorkspace) {
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.textContent = '×';
+    deleteBtn.onclick = () => {
+      block.remove();
+      // Show empty message if workspace is empty
+      if (workspace.children.length === 0) {
+        workspace.innerHTML = '<p class="empty-message">Tarik blok ke sini untuk memulai...</p>';
+      }
+    };
+    block.appendChild(deleteBtn);
+  }
+  
+  // Set block content based on action
+  switch(action) {
+    case "sayHello":
+      block.innerHTML = (isInWorkspace ? '' : '<i class="fas fa-comment"></i> ') + 'Tampilkan "Halo!"';
+      break;
+    case "sayBye":
+      block.innerHTML = (isInWorkspace ? '' : '<i class="fas fa-comment-slash"></i> ') + 'Tampilkan "Sampai jumpa!"';
+      break;
+    case "showTime":
+      block.innerHTML = (isInWorkspace ? '' : '<i class="fas fa-clock"></i> ') + 'Tampilkan Waktu';
+      break;
+    case "loop":
+      block.innerHTML = (isInWorkspace ? '' : '<i class="fas fa-redo"></i> ') + 'Ulang 3x';
+      block.classList.add('loop');
+      
+      // Create nested workspace for loop
+      const nested = document.createElement('div');
+      nested.className = 'nested-workspace';
+      nested.innerHTML = '<p class="empty-message" style="font-size:0.8rem;margin:0;">Tarik blok ke dalam loop</p>';
+      
+      // Setup nested drop zone
+      nested.addEventListener('dragover', e => e.preventDefault());
+      nested.addEventListener('drop', e => {
+        e.preventDefault();
+        const nestedAction = e.dataTransfer.getData('action');
+        const nestedText = e.dataTransfer.getData('text');
+        
+        // Remove empty message if it exists
+        const nestedEmptyMsg = nested.querySelector('.empty-message');
+        if (nestedEmptyMsg) nestedEmptyMsg.remove();
+        
+        if (nestedAction) {
+          let newNestedBlock = (nestedAction === "custom") ? 
+            createCustomBlock(nestedText, true) : createBlock(nestedAction, true);
+          nested.appendChild(newNestedBlock);
+          newNestedBlock.classList.add('pulse');
+        }
+      });
+      
+      block.appendChild(nested);
+      break;
+    case "wait":
+      block.innerHTML = (isInWorkspace ? '' : '<i class="fas fa-hourglass-half"></i> ') + 'Tunggu 1 detik';
+      block.classList.add('control');
+      break;
+  }
+  
+  return block;
+}
+
+// Create custom block
+function createCustomBlock(text, isInWorkspace = false) {
+  const block = document.createElement('div');
+  block.className = 'block custom';
+  block.dataset.action = "custom";
+  block.dataset.text = text;
+  block.innerHTML = (isInWorkspace ? '' : '<i class="fas fa-star"></i> ') + `Tampilkan "${text}"`;
+  block.draggable = true;
+  setupBlockDragEvents(block);
+  
+  if (isInWorkspace) {
+    const deleteBtn = document.createElement('button');
+    deleteBtn.className = 'delete-btn';
+    deleteBtn.textContent = '×';
+    deleteBtn.onclick = () => {
+      block.remove();
+      // Show empty message if workspace is empty
+      if (workspace.children.length === 0) {
+        workspace.innerHTML = '<p class="empty-message">Tarik blok ke sini untuk memulai...</p>';
+      }
+    };
+    block.appendChild(deleteBtn);
+  }
+  
+  return block;
+}
+
+// Create custom block button
+createBlockBtn.onclick = () => {
+  const text = customTextInput.value.trim();
+  if (!text) return alert("Masukkan teks dulu!");
+  
+  const newBlock = createCustomBlock(text);
+  const blocksContainer = document.getElementById('blocksContainer');
+  const displayCategory = document.querySelector('.blocks-category');
+  
+  // Insert after the display category
+  displayCategory.parentNode.insertBefore(newBlock, displayCategory.nextSibling.nextSibling);
+  customTextInput.value = "";
+  newBlock.classList.add('pulse');
+};
+
+// Execute blocks
+async function executeBlocks(blocks) {
+  for (const block of blocks) {
+    const action = block.dataset.action;
+    const text = block.dataset.text;
+    
+    switch(action) {
+      case "sayHello":
+        output.innerHTML += "Halo!<br>";
+        break;
+      case "sayBye":
+        output.innerHTML += "Sampai jumpa!<br>";
+        break;
+      case "showTime":
+        output.innerHTML += "Waktu: " + new Date().toLocaleTimeString() + "<br>";
+        break;
+      case "wait":
+        output.innerHTML += "(tunggu 1 detik)<br>";
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        break;
+      case "custom":
+        output.innerHTML += text + "<br>";
+        break;
+      case "loop":
+        const nested = block.querySelector('.nested-workspace');
+        const nestedBlocks = [...nested.children].filter(el => el.classList.contains('block'));
+        
+        for (let i = 0; i < 3; i++) {
+          output.innerHTML += `Loop ke-${i+1}<br>`;
+          await executeBlocks(nestedBlocks);
+        }
+        break;
+    }
+    
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
+}
+
+// Run button
+runButton.onclick = () => {
+  output.innerHTML = "";
+  const blocks = [...workspace.children].filter(el => el.classList.contains('block'));
+  if (blocks.length === 0) {
+    output.innerHTML = "Tidak ada blok untuk dijalankan!";
+    return;
+  }
+  executeBlocks(blocks);
+};
+
+// Clear button
+clearButton.onclick = () => {
+  workspace.innerHTML = '<p class="empty-message">Tarik blok ke sini untuk memulai...</p>';
+  output.innerHTML = "Output akan ditampilkan di sini...";
+};
+
+// Reset button
+resetButton.onclick = () => {
+  document.querySelectorAll('.block.custom').forEach(el => {
+    if (!el.closest('.workspace') && !el.closest('.nested-workspace')) {
+      el.remove();
+    }
+  });
+  output.innerHTML = "Blok kustom direset! (Blok di workspace tidak terpengaruh)";
+};
+
+// Load default program
+function loadDefaultProgram() {
+  // Clear workspace first
+  workspace.innerHTML = '';
+  
+  // Create loop block
+  const loopBlock = createBlock("loop", true);
+  
+  // Create custom block
+  const customBlock = createCustomBlock("Belajar Coding Asik!", true);
+  
+  // Create wait block
+  const waitBlock = createBlock("wait", true);
+  
+  // Add to nested workspace
+  const nested = loopBlock.querySelector('.nested-workspace');
+  nested.innerHTML = '';
+  nested.appendChild(customBlock);
+  nested.appendChild(waitBlock);
+  
+  // Add to main workspace
+  workspace.appendChild(loopBlock);
+}
+
+// Initialize with default program
+loadDefaultProgram();
+</script>
+</body>
+</html>

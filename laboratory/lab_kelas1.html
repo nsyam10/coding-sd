@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laboratorium Kelas 1</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --primary: #25c2a0;
+      --secondary: #ffcc00;
+      --accent: #ff6b6b;
+      --blue: #4dabf7;
+      --card: #ffffff;
+      --shadow: 0 6px 15px rgba(0,0,0,.1);
+      --radius: 16px;
+    }
+    body {
+      font-family: 'Baloo 2', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(180deg, #e0f7fa, #fffde7);
+      color: #1e293b;
+    }
+    header {
+      background: linear-gradient(90deg, var(--primary), var(--blue));
+      color: white;
+      text-align: center;
+      padding: 20px;
+      font-size: 1.5rem;
+      font-weight: bold;
+      box-shadow: var(--shadow);
+    }
+    main {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      animation: pop .3s ease;
+    }
+    @keyframes pop {
+      from { transform: scale(.95); opacity: .5; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    h2 { margin-top: 0; color: var(--primary); }
+    .question { font-size: 1.2rem; margin-bottom: 15px; }
+    .options { display: grid; gap: 10px; }
+    .option-btn {
+      background: var(--secondary);
+      border: none;
+      padding: 12px;
+      border-radius: var(--radius);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 3px 0 #d4b100;
+    }
+    .option-btn:hover { transform: translateY(-2px); }
+    .option-btn:active { transform: translateY(2px); }
+    .correct { background: #4caf50 !important; color: white; }
+    .wrong { background: var(--accent) !important; color: white; }
+    .nav-btns { text-align: center; margin-top: 20px; }
+    .nav-btns button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 20px;
+      margin: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: 0.2s;
+    }
+    .nav-btns button:hover { background: var(--blue); }
+    #scoreBox {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: var(--radius);
+      font-size: 1.3rem;
+      font-weight: bold;
+      background: #fff3cd;
+      color: #856404;
+      box-shadow: var(--shadow);
+    }
+    #scoreBox.good { background: #d4edda; color: #155724; }
+    #scoreBox.bad { background: #f8d7da; color: #721c24; }
+    footer {
+      text-align: center;
+      background: #eee;
+      padding: 15px;
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+  <header>🧪 Laboratorium Coding - Level 1</header>
+
+  <main>
+    <!-- 10 pertanyaan -->
+    <div class="card">
+      <h2>Pertanyaan 1</h2>
+      <div class="question">Apa arti perintah <b>"Maju 1 langkah"</b>?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,true)">Robot maju ke depan</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Robot mundur</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Robot berhenti</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 2</h2>
+      <div class="question">Perintah <b>"Ulangi 3 kali"</b> berarti?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,false)">Kerjakan 1 kali</button>
+        <button class="option-btn" onclick="checkAnswer(this,true)">Kerjakan 3 kali</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Kerjakan tanpa henti</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 3</h2>
+      <div class="question">Jika ada perintah <b>"Jika tombol hijau ditekan"</b>, artinya?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,true)">Program akan mulai</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Program berhenti</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Program rusak</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 4</h2>
+      <div class="question">Apa fungsi perintah <b>"Belok kanan"</b>?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,false)">Maju ke depan</button>
+        <button class="option-btn" onclick="checkAnswer(this,true)">Putar ke kanan</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Putar ke kiri</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 5</h2>
+      <div class="question">Jika ada perintah <b>"Belok kiri"</b>, maka robot akan?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,false)">Mundur</button>
+        <button class="option-btn" onclick="checkAnswer(this,true)">Berbelok ke kiri</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Tetap diam</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 6</h2>
+      <div class="question">Perintah <b>"Hentikan"</b> berarti?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,true)">Robot berhenti</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Robot maju</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Robot belok</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 7</h2>
+      <div class="question">Jika ada perintah <b>"Ulangi selamanya"</b>, artinya?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,false)">Berhenti otomatis</button>
+        <button class="option-btn" onclick="checkAnswer(this,true)">Terus berjalan tanpa henti</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Hanya sekali</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 8</h2>
+      <div class="question">Perintah <b>"Putar 360°"</b> akan membuat robot?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,true)">Berputar satu lingkaran penuh</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Mundur ke belakang</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Tidur</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 9</h2>
+      <div class="question">Jika robot diberi perintah <b>"Maju 5 langkah"</b>, maka?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,false)">Maju 1 langkah</button>
+        <button class="option-btn" onclick="checkAnswer(this,true)">Maju 5 langkah ke depan</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Mundur 5 langkah</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pertanyaan 10</h2>
+      <div class="question">Apa tujuan belajar coding dasar?</div>
+      <div class="options">
+        <button class="option-btn" onclick="checkAnswer(this,false)">Supaya robot bisa makan</button>
+        <button class="option-btn" onclick="checkAnswer(this,true)">Melatih logika dan cara berpikir</button>
+        <button class="option-btn" onclick="checkAnswer(this,false)">Supaya komputer rusak</button>
+      </div>
+    </div>
+
+    <!-- Skor akhir -->
+    <div id="scoreBox"></div>
+
+    <div class="nav-btns">
+      <button onclick="goBack()">⬅️ Kembali ke Menu</button>
+    </div>
+  </main>
+
+  <footer>
+    🎮 Lab Kelas 1 - 10 Pertanyaan Coding Dasar | Untuk Anak SD
+  </footer>
+
+  <script>
+    let totalQuestions = 10;
+    let answered = 0;
+    let score = 0;
+
+    function checkAnswer(btn, correct) {
+      if (btn.disabled) return;
+      if (correct) {
+        btn.classList.add("correct");
+        btn.textContent += " ✅";
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        btn.textContent += " ❌";
+      }
+      // kunci semua opsi di soal ini
+      const siblings = btn.parentElement.querySelectorAll(".option-btn");
+      siblings.forEach(b => b.disabled = true);
+
+      answered++;
+      if (answered === totalQuestions) {
+        showScore();
+      }
+    }
+
+    function showScore() {
+      const scoreBox = document.getElementById("scoreBox");
+      scoreBox.style.display = "block";
+      scoreBox.textContent = `Skor Akhir: ${score} dari ${totalQuestions} pertanyaan`;
+      if (score >= 7) {
+        scoreBox.classList.add("good");
+        scoreBox.textContent += " 🎉 Hebat sekali!";
+      } else {
+        scoreBox.classList.add("bad");
+        scoreBox.textContent += " 🙂 Terus semangat belajar ya!";
+      }
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function goBack() {
+      window.location.href = "../menu/laboratory.html";
+    }
+  </script>
+</body>
+</html>

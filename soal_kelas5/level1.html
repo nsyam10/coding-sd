@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 1 – Decomposition</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', Arial, sans-serif;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #ff6f61;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .question {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f0f8ff;
+    }
+    .question h3 { margin: 0 0 10px; }
+    .options label {
+      display: block;
+      margin-bottom: 8px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+    .options label:hover {
+      background: #ffeaa7;
+    }
+    .notif {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    footer {
+      background: #ff6f61;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      font-size: 14px;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-back { background: #ff7675; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-next { background: #55efc4; color: #000; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>Level 1 – Decomposition</header>
+  <div class="container">
+    <form id="quizForm"></form>
+
+    <div class="buttons">
+      <a href="course.html"><button type="button" class="btn-back">⬅ Back</button></a>
+      <button type="button" class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <a href="level2.html"><button id="nextBtn" type="button" class="btn-next" disabled>➡ Next Level</button></a>
+    </div>
+  </div>
+  <footer>
+    📘 Level 1 – Materi Decomposition | Jawab semua soal untuk lanjut ke Level 2
+  </footer>
+
+  <script>
+    const questions = [
+      {
+        q: "Apa tujuan utama dari decomposition dalam coding?",
+        options: [
+          "Membuat masalah lebih rumit",
+          "Membagi masalah besar jadi langkah sederhana",
+          "Menggabungkan semua masalah jadi satu",
+          "Menghapus masalah tanpa dikerjakan"
+        ],
+        answer: 1 //Jawaban benar adalah opsi ke-2
+      },
+      {
+        q: "Jika ingin membuat jus jeruk, langkah besar yang harus dilakukan adalah…",
+        options: [
+          "Kupas jeruk – masukkan blender – tuang ke gelas",
+          "Tidur siang – main bola – nonton TV",
+          "Beli sepatu – pakai tas – pergi sekolah",
+          "Main game – makan mie – tidur"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Dari langkah 'kupas jeruk', uraikan menjadi kegiatan kecil…",
+        options: [
+          "Ambil jeruk – kupas kulitnya – buang bijinya",
+          "Ambil sepeda – naik sepeda – parkir di sekolah",
+          "Ambil buku – baca komik – tidur",
+          "Ambil sepatu – lari – lompat"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Mengapa seorang anak SD perlu belajar memecah masalah jadi langkah kecil?",
+        options: [
+          "Supaya cepat menghafal buku",
+          "Supaya tidak bingung saat mengerjakan sesuatu",
+          "Supaya bisa main game lebih lama",
+          "Supaya PR makin sulit"
+        ],
+        answer: 1 //Jawaban benar adalah opsi ke-2
+      },
+      {
+        q: "Contoh kegiatan yang bisa diuraikan jadi langkah-langkah kecil adalah…",
+        options: [
+          "Menyapu lantai",
+          "Tidur siang",
+          "Menonton film",
+          "Bermain petak umpet"
+        ],
+        answer: 0 //jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Robot ingin pergi ke taman bermain. Langkah besar yang benar adalah…",
+        options: [
+          "Bangun pagi – siap-siap – jalan ke taman",
+          "Nonton TV – main gitar – tidur",
+          "Makan siang – mandi – tidur",
+          "Jalan-jalan ke mall – belanja – pulang"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Dari langkah 'main di taman', uraikan jadi kegiatan kecil…",
+        options: [
+          "Naik ayunan – meluncur di perosotan – main jungkat-jungkit",
+          "Makan bakso – main game – tidur",
+          "Membaca buku – menulis – berhitung",
+          "Nonton film – beli popcorn – pulang"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Urutan robot di taman dalam bentuk kode sederhana yang benar adalah…",
+        options: [
+          "START – Bangun pagi – Nonton TV – Tidur – END",
+          "START – Bangun pagi – Sikat gigi – Ambil tas – Jalan ke taman – END",
+          "START – Bangun pagi – Pakai sepatu – Jalan ke taman – Naik ayunan – END",
+          "START – Lari – Lompat – Balik rumah – END"
+        ],
+        answer: 2 //Jawaban benar adalah opsi ke-3
+      },
+      {
+        q: "Jika robotmu haus di taman, langkah tambahan yang tepat adalah…",
+        options: [
+          "Minum air di botol",
+          "Main bola di jalan",
+          "Tidur di rumput",
+          "Pulang langsung"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Bagaimana cara menjelaskan masalah 'robot ingin tidur malam' jadi 5 kegiatan kecil?",
+        options: [
+          "Jalan ke sekolah – ambil tas – cuci tangan – makan siang – tidur",
+          "Sikat gigi – ganti baju tidur – baca doa – matikan lampu – tidur",
+          "Main bola – mandi – nonton TV – makan – tidur siang",
+          "Makan bakso – belanja – main gitar – pulang – tidur"
+        ],
+        answer: 1 //Jawaban benar adalah opsi ke-2
+      }
+    ];
+
+    const form = document.getElementById("quizForm");
+
+    questions.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.innerHTML = `<h3>${index+1}. ${item.q}</h3>`;
+      const optDiv = document.createElement("div");
+      optDiv.className = "options";
+
+      item.options.forEach((opt, i) => {
+        optDiv.innerHTML += `
+          <label>
+            <input type="radio" name="q${index}" value="${i}" onchange="checkAnswer(${index}, ${i})"> ${opt}
+          </label>`;
+      });
+
+      const notif = document.createElement("div");
+      notif.id = `notif${index}`;
+      notif.className = "notif";
+
+      div.appendChild(optDiv);
+      div.appendChild(notif);
+      form.appendChild(div);
+    });
+
+    let correctAnswers = Array(questions.length).fill(false);
+
+    function checkAnswer(qIndex, selected) {
+      const notif = document.getElementById(`notif${qIndex}`);
+      if (selected === questions[qIndex].answer) {
+        notif.style.color = "green";
+        notif.textContent = "✅ Selamat kamu benar!";
+        correctAnswers[qIndex] = true;
+      } else {
+        notif.style.color = "red";
+        notif.textContent = "❌ Jawaban salah, coba lagi!";
+        correctAnswers[qIndex] = false;
+      }
+      checkAllCorrect();
+    }
+
+    function checkAllCorrect() {
+      const nextBtn = document.getElementById("nextBtn");
+      if (correctAnswers.every(val => val === true)) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

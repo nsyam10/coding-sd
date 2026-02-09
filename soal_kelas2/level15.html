@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Level 15 — Kuis Coding (Input, Output, Variabel)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{
+  --bg1:#0f172a;
+  --bg2:#1e293b;
+  --accent:#22d3ee;
+  --text:#f1f5f9;
+}
+*{box-sizing:border-box;transition:0.3s ease}
+body{
+  margin:0;
+  font-family:"Poppins",sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+h1{
+  font-size:28px;
+  margin-bottom:5px;
+  text-shadow:0 0 10px var(--accent);
+}
+p{
+  text-align:center;
+  max-width:650px;
+  font-size:15px;
+  margin-top:0;
+  margin-bottom:25px;
+}
+.card{
+  background:#1e293b;
+  border-radius:16px;
+  padding:20px;
+  margin-bottom:15px;
+  box-shadow:0 0 10px #0005;
+  width:100%;
+  max-width:700px;
+  border:2px solid transparent;
+}
+.card.correct{
+  border-color:lime;
+  box-shadow:0 0 20px lime;
+}
+.card.wrong{
+  border-color:red;
+  box-shadow:0 0 20px red;
+}
+.options{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:10px;
+}
+.options button{
+  padding:10px 12px;
+  border:none;
+  border-radius:8px;
+  background:#334155;
+  color:white;
+  cursor:pointer;
+  text-align:left;
+  width:100%;
+}
+.options button:hover{background:#475569}
+.options button.correct{background:limegreen;color:#000;}
+.options button.wrong{background:red;}
+.buttons{
+  margin-top:30px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.buttons button{
+  background:var(--accent);
+  color:#000;
+  border:none;
+  border-radius:8px;
+  padding:10px 16px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.buttons button:hover{background:#67e8f9;}
+#nextLevelBtn{display:none;background:#4ade80;}
+#notif{
+  margin-top:10px;
+  padding:10px 15px;
+  border-radius:8px;
+  font-weight:bold;
+  text-align:center;
+  display:none;
+}
+#notif.success{background:#022c22;color:#4ade80;border:1px solid #4ade80;}
+#notif.error{background:#3f1f1f;color:#f87171;border:1px solid #f87171;}
+</style>
+</head>
+<body>
+
+<h1><i class="fas fa-laptop-code"></i> Level 15 — Kuis Coding</h1>
+<p>Jawablah semua pertanyaan tentang <b>Input, Output, dan Variabel</b>. Jika semua benar, kamu bisa lanjut ke Level 16 🎉</p>
+
+<div id="quizContainer"></div>
+
+<div id="notif"></div>
+
+<div class="buttons">
+  <button onclick="goBack()">⬅️ Back</button>
+  <button onclick="restartQuiz()">🔄 Restart Level</button>
+  <button id="nextLevelBtn" onclick="nextLevel()">➡️ Next Level</button>
+</div>
+
+<audio id="benar" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_017dddf5f0.mp3"></audio>
+<audio id="salah" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3c05b4a62d.mp3"></audio>
+
+<script>
+const quizData = [
+  {q:"1. Fungsi perintah print() dalam Python adalah…",
+   options:["Menampilkan output di layar","Menghapus variabel","Membuat komentar","Menginput data dari pengguna"], answer:"Menampilkan output di layar"},
+  {q:"2. Fungsi input() digunakan untuk…",
+   options:["Menulis teks ke layar","Mengambil data dari pengguna","Menghapus file","Mengulang program"], answer:"Mengambil data dari pengguna"},
+  {q:"3. Variabel berfungsi untuk…",
+   options:["Menyimpan data sementara","Menjalankan perintah sistem","Menampilkan hasil program","Menghapus data"], answer:"Menyimpan data sementara"},
+  {q:"4. Dalam perintah print('Halo Dunia'), teks di dalam tanda kutip disebut…",
+   options:["Komentar","Variabel","String","Angka"], answer:"String"},
+  {q:"5. Jika nama = 'Rina', maka print(nama) akan menampilkan…",
+   options:["nama","Rina","'nama'","Error"], answer:"Rina"},
+  {q:"6. Tanda sama dengan (=) dalam pemrograman berarti…",
+   options:["Sama dengan dalam matematika","Operator pembanding","Operator penugasan","Operator perbandingan"], answer:"Operator penugasan"},
+  {q:"7. Manakah di bawah ini contoh variabel yang benar?",
+   options:["2nama","_usia","@kelas","!alamat"], answer:"_usia"},
+  {q:"8. Hasil dari kode berikut: x = 5; y = 3; print(x + y) adalah…",
+   options:["53","8","5+3","Error"], answer:"8"},
+  {q:"9. Jika kita ingin menampilkan teks dan angka, contoh yang benar adalah…",
+   options:["print('Umur saya ' + 15)","print('Umur saya', 15)","print(Umur saya 15)","print(15 'Umur saya')"], answer:"print('Umur saya', 15)"},
+  {q:"10. Jika kita ingin membuat variabel nama_sekolah berisi 'SMKN 71 Jakarta', maka penulisannya adalah…",
+   options:["nama_sekolah = SMKN 71 Jakarta","nama_sekolah = 'SMKN 71 Jakarta'","nama_sekolah == 'SMKN 71 Jakarta'","nama_sekolah : 'SMKN 71 Jakarta'"], answer:"nama_sekolah = 'SMKN 71 Jakarta'"}
+];
+
+const quizContainer = document.getElementById("quizContainer");
+const benarSound = document.getElementById("benar");
+const salahSound = document.getElementById("salah");
+
+function loadQuiz(){
+  quizContainer.innerHTML="";
+  quizData.forEach((q,i)=>{
+    const card=document.createElement("div");
+    card.className="card";
+    let html=`<h3>${q.q}</h3><div class='options'>`;
+    q.options.forEach(opt=>{
+      // gunakan backtick untuk menghindari error tanda kutip
+      html+=`<button onclick="checkAnswer(this,\`${opt}\`,\`${q.answer}\`,${i})">${opt}</button>`;
+    });
+    html+=`</div>`;
+    card.innerHTML=html;
+    quizContainer.appendChild(card);
+  });
+}
+
+function checkAnswer(btn, chosen, correct, index){
+  const card=document.getElementsByClassName("card")[index];
+  const buttons=card.querySelectorAll("button");
+  buttons.forEach(b=>b.disabled=true);
+  if(chosen===correct){
+    btn.classList.add("correct");
+    card.classList.add("correct");
+    benarSound.play();
+  } else {
+    btn.classList.add("wrong");
+    card.classList.add("wrong");
+    salahSound.play();
+  }
+  checkProgress();
+}
+
+function checkProgress(){
+  const total=quizData.length;
+  const benar=document.querySelectorAll(".card.correct").length;
+  const notif=document.getElementById("notif");
+  notif.style.display="block";
+  if(benar===total){
+    notif.className="success";
+    notif.innerHTML="🎉 Semua jawaban benar! Kamu siap ke Level 16!";
+    document.getElementById("nextLevelBtn").style.display="inline-block";
+  } else {
+    notif.className="error";
+    notif.innerHTML=`${benar}/${total} jawaban benar. Coba lagi!`;
+  }
+}
+
+function goBack(){window.location.href="course.html";}
+function restartQuiz(){loadQuiz();document.getElementById("nextLevelBtn").style.display="none";document.getElementById("notif").style.display="none";}
+function nextLevel(){window.location.href="level16.html";}
+
+loadQuiz();
+</script>
+</body>
+</html>

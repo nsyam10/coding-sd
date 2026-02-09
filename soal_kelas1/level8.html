@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>Klik Warna — 10 Level Interaktif</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+/* ===== Tokens ===== */
+:root{
+  --ink:#233142; --card:#fff;
+  --bg-1:#ffe0e6; --bg-2:#fdebd5; --bg-3:#d7ecff; --bg-4:#e6dcff;
+  --primary:#7b61ff; --primary-2:#5b8dff;
+  --success:#2ecc71; --warning:#ff9f43; --info:#54a0ff; --yellow:#ffd166;
+  --r-xl:24px; --r-lg:20px; --r-md:16px; --shadow:0 14px 28px rgba(0,0,0,.18);
+  --s-1:8px; --s-2:12px; --s-3:16px; --s-4:20px; --tap:52px;
+  --speed-f:.18s; --speed:.24s;
+}
+
+/* ===== Base ===== */
+*{ box-sizing:border-box }
+html,body{ height:100% }
+body{ margin:0; -webkit-text-size-adjust:100%; text-size-adjust:100% }
+@import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+
+.app{
+  min-height:100dvh; display:flex; flex-direction:column; align-items:center; gap:var(--s-3);
+  background:linear-gradient(135deg,var(--bg-1),var(--bg-2),var(--bg-3),var(--bg-4));
+  background-size:400% 400%; animation:bg 18s ease infinite;
+  padding:var(--s-3); color:var(--ink); font-family:'Comic Neue',cursive; text-align:center;
+}
+@keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+@media (prefers-reduced-motion:reduce){ .app{ animation:none } }
+
+.app__container{ width:100%; max-width:880px; display:flex; flex-direction:column; gap:var(--s-3) }
+
+/* ===== Header ===== */
+.header__title{
+  margin:0; font-family:'Fredoka One',cursive; color:#6a11cb;
+  font-size:clamp(1.6rem,6.2vw,2.8rem); letter-spacing:.4px;
+  background:rgba(255,255,255,.95); border-radius:var(--r-lg); padding:14px 16px; box-shadow:var(--shadow);
+}
+.header__controls{ width:100%; display:flex; justify-content:flex-end; margin-top:10px }
+
+/* ===== Sound button (compact) ===== */
+.sound{
+  --glow:#89b4ff;
+  position:relative; border:0; border-radius:999px; display:inline-flex; align-items:center; gap:8px;
+  cursor:pointer; color:#fff; font-weight:900; background:linear-gradient(135deg,var(--primary),var(--primary-2));
+  box-shadow:0 8px 18px rgba(0,0,0,.15); isolation:isolate; transition:transform var(--speed-f), filter var(--speed-f);
+}
+.sound:active{ transform:translateY(1px) }
+.sound::before{ content:""; position:absolute; inset:-2px; border-radius:inherit; background:conic-gradient(from 90deg, rgba(255,255,255,.35), transparent 30%, rgba(255,255,255,.2) 60%, transparent 100%); z-index:0; filter:blur(6px); opacity:.35; pointer-events:none }
+.sound__glow{ position:absolute; inset:-30%; z-index:0; border-radius:40%; background:radial-gradient(circle at 30% 30%, var(--glow), transparent 60%); opacity:0; transition:opacity .25s }
+.sound.is-on .sound__glow{ opacity:.35 }
+.sound__icon{ z-index:1; display:grid; place-items:center }
+.sound__eq{ z-index:1; display:inline-flex; gap:2px; align-items:flex-end; padding-left:2px }
+.sound__eq span{ width:2px; height:10px; border-radius:2px; background:rgba(255,255,255,.95); transform-origin:bottom; animation:eq 1s ease-in-out infinite }
+.sound.is-off .sound__eq span{ animation-play-state:paused; transform:scaleY(.35) }
+.sound.is-off{ filter:saturate(.65) }
+@keyframes eq{ 0%,100%{transform:scaleY(.35)} 25%{transform:scaleY(1)} 50%{transform:scaleY(.55)} 75%{transform:scaleY(.9)} }
+.sound--xs{ padding:6px 10px; min-height:32px; font-size:.85rem }
+.sound--xs .sound__icon{ width:18px; height:18px; font-size:16px }
+
+/* ===== Progress ===== */
+.progress{
+  width:100%; background:rgba(255,255,255,.97); border:5px solid var(--yellow);
+  border-radius:var(--r-lg); box-shadow:var(--shadow); padding:12px 14px;
+}
+.progress__head{ display:flex; justify-content:space-between; align-items:center; gap:var(--s-2); font-weight:900 }
+.progress__bar{ width:100%; height:12px; background:#f1f2f6; border-radius:999px; overflow:hidden; margin-top:8px }
+.progress__fill{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--yellow),var(--warning)); transition:width .35s }
+.progress__dots{ display:flex; gap:6px; justify-content:center; margin-top:10px; flex-wrap:wrap }
+.progress__dot{ width:10px; height:10px; border-radius:50%; background:#e2e3e9; box-shadow:inset 0 0 0 2px rgba(0,0,0,.05) }
+.progress__dot--on{ background:linear-gradient(135deg,#ffd166,#ff9f43) }
+
+/* ===== Card ===== */
+.card{
+  background:rgba(255,255,255,.98); border-radius:var(--r-xl); box-shadow:var(--shadow);
+  padding:var(--s-4); width:100%; border:5px solid #cfe3ff; position:relative; overflow:hidden;
+}
+.card__level{ font-size:1.05rem; color:var(--primary); font-weight:900; margin-bottom:6px }
+.card__title{
+  font-size:clamp(1.2rem,4.6vw,1.8rem); font-family:'Fredoka One',cursive; margin:6px 0 10px;
+  background:linear-gradient(90deg,var(--primary),var(--info)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.card__info{ background:#fffae6; padding:14px; border-radius:var(--r-md); margin:14px 0; border:3px dashed #ffa502; font-size:clamp(1rem,4vw,1.16rem) }
+
+/* ===== Grid 2 opsi (fixed 2 kolom) ===== */
+.grid{ width:100%; display:grid; gap:16px; justify-items:center; margin:20px 0; grid-template-columns:repeat(2, minmax(120px,1fr)) }
+
+/* ===== Option Buttons ===== */
+.btn{
+  width:140px; aspect-ratio:1/1; border:none; border-radius:50%; color:#fff; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
+  position:relative; overflow:hidden; text-shadow:1px 1px 2px rgba(0,0,0,.45);
+  box-shadow:0 10px 18px rgba(0,0,0,.2), inset 0 -6px 12px rgba(0,0,0,.1);
+  transition:transform var(--speed) ease, box-shadow var(--speed) ease; min-height:var(--tap); touch-action:manipulation;
+}
+.btn:hover{ transform:translateY(-3px) scale(1.03) }
+.btn:active{ transform:scale(.96) }
+.btn::after{ content:""; position:absolute; inset:0; background:radial-gradient(80% 60% at 30% 25%, rgba(255,255,255,.85) 0%, rgba(255,255,255,.2) 40%, rgba(255,255,255,0) 60%); mix-blend-mode:soft-light; pointer-events:none }
+.ripple{ position:absolute; width:200px; height:200px; border-radius:50%; background:rgba(255,255,255,.6); pointer-events:none; transform:scale(0); opacity:.9; animation:ripple .6s ease-out }
+@keyframes ripple{ to { transform:scale(1); opacity:0 } }
+
+/* Swatch & label */
+.swatch{ width:46%; aspect-ratio:1/1; border-radius:50%; border:3px solid rgba(255,255,255,.78); box-shadow:inset 0 0 0 2px rgba(255,255,255,.15); background:var(--swatch-color,#fff); position:relative; overflow:hidden }
+.label{ font-size:clamp(.92rem,3.4vw,1.12rem); letter-spacing:.3px; font-weight:900 }
+.swatch::before{ content:""; position:absolute; inset:0; opacity:.35; pointer-events:none; background-size:16px 16px }
+.pattern--stripe::before{ background-image:linear-gradient(45deg, #fff 25%, transparent 25%, transparent 50%, #fff 50%, #fff 75%, transparent 75%, transparent) }
+.pattern--dots::before{ background-image:radial-gradient(#fff 22%, transparent 24%); background-size:14px 14px; background-position:0 0, 7px 7px }
+.pattern--grid::before{ background-image:linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size:10px 10px }
+.pattern--diag::before{ background-image:repeating-linear-gradient(135deg, #fff, #fff 2px, transparent 2px, transparent 8px) }
+
+/* Colors */
+.red{    background:linear-gradient(135deg,#ff7373,#ff3b3b) }  .red    .swatch{ --swatch-color:#ff4d4f }
+.blue{   background:linear-gradient(135deg,#58a6ff,#377dff) }  .blue   .swatch{ --swatch-color:#3498db }
+.green{  background:linear-gradient(135deg,#48e7a9,#2ecc71) }  .green  .swatch{ --swatch-color:#28c76f }
+.yellow{ background:linear-gradient(135deg,#ffd166,#f6c431); color:#333 } .yellow .swatch{ --swatch-color:#f1c40f }
+.purple{ background:linear-gradient(135deg,#b07bff,#8e44ad) }  .purple .swatch{ --swatch-color:#9b59b6 }
+
+/* Feedback & Nav */
+.feedback{ font-weight:900; margin-top:var(--s-2); font-size:clamp(1rem,3.8vw,1.16rem); padding:12px; border-radius:var(--r-md); min-height:48px; display:grid; place-items:center }
+.success{ color:var(--success); background:rgba(46,204,113,.12); border:2px solid var(--success); animation:pop .35s ease }
+.wrong{ color:#ff4757; background:rgba(255,71,87,.1); border:2px solid #ff4757; animation:shake .35s ease }
+@keyframes pop{0%{transform:scale(.75);opacity:.2}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-10px)}}
+
+.nav{ display:flex; gap:var(--s-2); justify-content:center; flex-wrap:wrap; width:100% }
+.nav__btn{ padding:13px 22px; border:none; border-radius:999px; font-size:1rem; font-weight:900; cursor:pointer; display:flex; align-items:center; gap:10px; color:#fff; box-shadow:0 8px 18px rgba(0,0,0,.18); transition:transform var(--speed-f); min-height:var(--tap) }
+.nav__btn:hover{ transform:translateY(-3px) }
+.nav__btn--back { background:linear-gradient(135deg,#95a5b0,#7f8c8d) }
+.nav__btn--reset{ background:linear-gradient(135deg,#ffb04d,#ff9f43) }
+.nav__btn--next { background:linear-gradient(135deg,#6cb5ff,#54a0ff); opacity:.55; cursor:not-allowed }
+.nav__btn--next.active{ opacity:1; cursor:pointer }
+
+.confetti{ position:fixed; inset:0; pointer-events:none; z-index:1000; display:none }
+.footer{ margin-top:auto; width:100%; background:rgba(255,255,255,.95); border-radius:var(--r-md); padding:var(--s-2); font-size:1rem; color:var(--ink); box-shadow:var(--shadow) }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="confetti" id="confetti"></div>
+
+    <div class="app__container">
+      <header>
+        <h1 class="header__title">🎨 Klik Warna — 10 Level Interaktif</h1>
+        <div class="header__controls">
+          <!-- tombol suara: kanan bawah judul -->
+          <button class="sound sound--xs is-on" id="soundBtn" aria-label="Toggle suara" aria-pressed="false" title="Sound On/Off">
+            <span class="sound__glow" aria-hidden="true"></span>
+            <span class="sound__icon"><i class="fa-solid fa-volume-high" id="soundIcon"></i></span>
+            <span class="sound__eq" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Progress -->
+      <section class="progress" role="status" aria-live="polite">
+        <div class="progress__head">
+          <span><i class="fa-solid fa-flag-checkered"></i> Progres</span>
+          <span><b><span id="progressNow">0</span>/10</b> • <span id="progressPct">0%</span></span>
+        </div>
+        <div class="progress__bar" aria-hidden="true"><span class="progress__fill" id="barFill"></span></div>
+        <div class="progress__dots" id="progressDots" aria-hidden="true"></div>
+      </section>
+
+      <main class="card" id="quiz">
+        <div class="card__level" id="levelIndicator">Level 1 dari 10</div>
+        <h2 class="card__title" id="levelTitle">Level 1: Klik Tombol Merah</h2>
+        <div class="card__info" id="instruction">Klik tombol merah untuk menjawab.</div>
+
+        <div class="grid" id="buttons" role="group" aria-label="Pilihan warna"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      </main>
+
+      <nav class="nav">
+        <button class="nav__btn nav__btn--back" onclick="window.location.href='course.html'"><i class="fas fa-arrow-left"></i> Back</button>
+        <button class="nav__btn nav__btn--reset" id="btnReset"><i class="fas fa-rotate-right"></i> Restart Level</button>
+        <button id="nextBtn" class="nav__btn nav__btn--next"><i class="fas fa-arrow-right"></i> Next Level</button>
+      </nav>
+
+      <footer class="footer">Klik warna sesuai instruksi. Selesaikan semua level untuk menang! 🌈</footer>
+    </div>
+  </div>
+
+<script>
+/* ===== Level: 2 opsi di setiap soal ===== */
+const levels = [
+  { title:"Level 1: Klik Tombol Merah",   instr:"Klik tombol merah untuk menjawab.",  correct:"merah",  options:["merah","biru"] },
+  { title:"Level 2: Klik Tombol Biru",    instr:"Klik tombol biru untuk menjawab.",   correct:"biru",   options:["biru","hijau"] },
+  { title:"Level 3: Klik Tombol Hijau",   instr:"Klik tombol hijau untuk menjawab.",  correct:"hijau",  options:["hijau","kuning"] },
+  { title:"Level 4: Klik Tombol Kuning",  instr:"Klik tombol kuning untuk menjawab.", correct:"kuning", options:["kuning","ungu"] },
+  { title:"Level 5: Klik Tombol Ungu",    instr:"Klik tombol ungu untuk menjawab.",   correct:"ungu",   options:["ungu","merah"] },
+  { title:"Level 6: Klik Tombol Biru",    instr:"Klik tombol biru untuk menjawab.",   correct:"biru",   options:["biru","merah"] },
+  { title:"Level 7: Klik Tombol Hijau",   instr:"Klik tombol hijau untuk menjawab.",  correct:"hijau",  options:["hijau","biru"] },
+  { title:"Level 8: Klik Tombol Merah",   instr:"Klik tombol merah untuk menjawab.",  correct:"merah",  options:["merah","ungu"] },
+  { title:"Level 9: Klik Tombol Kuning",  instr:"Klik tombol kuning untuk menjawab.", correct:"kuning", options:["kuning","hijau"] },
+  { title:"Level 10: Klik Tombol Ungu",   instr:"Klik tombol ungu untuk menjawab.",   correct:"ungu",   options:["ungu","biru"] },
+];
+const classMap = { merah:'red pattern--stripe', biru:'blue pattern--dots', hijau:'green pattern--grid', kuning:'yellow pattern--diag', ungu:'purple pattern--dots' };
+
+/* ===== Sound ===== */
+class Sound {
+  constructor(){ this.enabled=(localStorage.getItem('soundEnabled')??'1')==='1'; this.ctx=null }
+  _init(){ if(!this.ctx){ this.ctx=new (window.AudioContext||window.webkitAudioContext)() } if(this.ctx.state==='suspended'){ this.ctx.resume() } }
+  toggle(){ this.enabled=!this.enabled; localStorage.setItem('soundEnabled', this.enabled?'1':'0'); return this.enabled }
+  tone({f=600,d=.12,v=.15,type='sine'}={}){ if(!this.enabled) return; this._init(); const t=this.ctx.currentTime;
+    const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t+d);
+  }
+  click(){ this.tone({f:450,d:.06,v:.12,type:'square'}) }
+  correct(){ this.tone({f:520,d:.09,v:.18,type:'triangle'}); setTimeout(()=>this.tone({f:700,d:.09,v:.18,type:'triangle'}),110); setTimeout(()=>this.tone({f:880,d:.12,v:.18,type:'triangle'}),220) }
+  wrong(){ this.tone({f:220,d:.12,v:.18,type:'square'}); setTimeout(()=>this.tone({f:170,d:.14,v:.18,type:'square'}),140) }
+  levelUp(){ this.tone({f:620,d:.08,v:.16}); setTimeout(()=>this.tone({f:820,d:.1,v:.16}),90) }
+  reset(){ this.tone({f:360,d:.1,v:.14}); setTimeout(()=>this.tone({f:300,d:.1,v:.14}),100) }
+}
+const sound=new Sound();
+const soundBtn=document.getElementById('soundBtn');
+const soundIcon=document.getElementById('soundIcon');
+
+function syncSoundBtnUI(){
+  const on = sound.enabled;
+  soundBtn.classList.toggle('is-on', on);
+  soundBtn.classList.toggle('is-off', !on);
+  soundBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+  soundIcon.className = on ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+}
+soundBtn.addEventListener('click', ()=>{
+  const st=sound.toggle();
+  syncSoundBtnUI();
+  if(st){ sound._init(); sound.click(); }
+  navigator.vibrate?.(20);
+});
+soundBtn.addEventListener('pointerdown', ()=>{ try{ sound._init(); }catch(e){} });
+document.addEventListener('pointerdown', ()=>{ try{ sound._init(); if(sound.enabled) sound.click(); }catch(e){} }, {once:true});
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && sound.ctx && sound.ctx.state==='suspended'){ sound.ctx.resume(); }});
+syncSoundBtnUI();
+
+/* ===== State & Elements ===== */
+const titleEl = document.getElementById("levelTitle");
+const levelIndicator = document.getElementById("levelIndicator");
+const instrEl = document.getElementById("instruction");
+const btnContainer = document.getElementById("buttons");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+const confetti = document.getElementById("confetti");
+const btnReset = document.getElementById("btnReset");
+
+const progressNow = document.getElementById('progressNow');
+const progressPct = document.getElementById('progressPct');
+const barFill = document.getElementById('barFill');
+const progressDots = document.getElementById('progressDots');
+
+let currentLevel = 0;
+
+/* ===== Helpers ===== */
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]] } return arr; }
+
+function makeRipple(e, btn){
+  const r=document.createElement('span'); r.className='ripple';
+  const rect=btn.getBoundingClientRect(); const size=Math.max(rect.width,rect.height)*1.2;
+  r.style.width=r.style.height=size+'px';
+  const cx=(e.clientX ?? (e.touches?.[0]?.clientX||0)) - rect.left - size/2;
+  const cy=(e.clientY ?? (e.touches?.[0]?.clientY||0)) - rect.top - size/2;
+  r.style.left=cx+'px'; r.style.top=cy+'px';
+  btn.appendChild(r); r.addEventListener('animationend',()=>r.remove());
+}
+
+function buildDots(completed=currentLevel){
+  progressDots.innerHTML='';
+  for(let i=0;i<levels.length;i++){
+    const d=document.createElement('span');
+    d.className='progress__dot'+(i < completed ? ' progress__dot--on' : '');
+    progressDots.appendChild(d);
+  }
+}
+function updateProgressUI(completed=currentLevel){
+  progressNow.textContent = completed; // mulai 0/10
+  const pct = Math.round((completed / levels.length) * 100);
+  progressPct.textContent = pct + '%';
+  barFill.style.width = pct + '%';
+  buildDots(completed);
+}
+
+/* ===== Render Level ===== */
+function loadLevel(index){
+  const level = levels[index];
+  titleEl.textContent = level.title;
+  levelIndicator.textContent = `Level ${index+1} dari ${levels.length}`;
+  instrEl.textContent = level.instr;
+  feedbackEl.textContent = "";
+  feedbackEl.className = "feedback";
+  btnContainer.innerHTML = "";
+  updateProgressUI();
+  nextBtn.classList.remove("active");
+  nextBtn.onclick = null;
+
+  const opts = shuffle([...level.options]);
+  opts.forEach(nama=>{
+    const btn = document.createElement("button");
+    btn.className = `btn ${classMap[nama].split(' ')[0]}`;
+    btn.setAttribute("aria-label", `Pilih warna ${nama}`);
+    const patternClass = classMap[nama].split(' ')[1] || '';
+    btn.innerHTML = `<span class="swatch ${patternClass}" aria-hidden="true"></span><span class="label">${nama.toUpperCase()}</span>`;
+    btn.addEventListener('pointerdown', ev => { sound._init(); if(sound.enabled) sound.click(); makeRipple(ev, btn); });
+    btn.addEventListener('click', () => { navigator.vibrate?.(10); checkAnswer(nama, level.correct); });
+    btnContainer.appendChild(btn);
+  });
+}
+
+/* ===== Game Logic ===== */
+function checkAnswer(choice, correct){
+  if(choice === correct){
+    feedbackEl.textContent = "✅ Benar! Hebat!";
+    feedbackEl.className = "feedback success";
+    sound.correct();
+
+    if(currentLevel < levels.length-1){
+      setTimeout(()=>{ currentLevel++; sound.levelUp(); loadLevel(currentLevel); }, 800);
+    }else{
+      updateProgressUI(levels.length); // 10/10
+      feedbackEl.textContent = "🎉 Selamat! Kamu telah menyelesaikan semua level!";
+      showConfetti();
+      nextBtn.classList.add("active");
+      nextBtn.onclick = ()=>{ sound._init(); if(sound.enabled) sound.click(); navigator.vibrate?.([10,20,10]); window.location.href='level9.html' };
+    }
+  }else{
+    feedbackEl.textContent = "❌ Masih salah, coba lagi ya!";
+    feedbackEl.className = "feedback wrong";
+    sound.wrong();
+  }
+}
+
+document.getElementById("btnReset").addEventListener('click', ()=>{
+  currentLevel = 0; loadLevel(currentLevel);
+  const quiz = document.getElementById("quiz");
+  feedbackEl.textContent = "Permainan direset. Semangat!";
+  feedbackEl.className = "feedback";
+  quiz.style.animation = "pop .5s ease"; setTimeout(()=>quiz.style.animation="", 500);
+  sound.reset(); navigator.vibrate?.(18);
+});
+
+/* ===== Confetti ===== */
+function showConfetti(){
+  const box=document.getElementById('confetti');
+  box.style.display='block';
+  for(let i=0;i<120;i++){
+    const p=document.createElement('div');
+    p.style.position='absolute'; p.style.width='14px'; p.style.height='14px';
+    p.style.background=['#ff6b6b','#1dd1a1','#ff9f43','#54a0ff','#ffd166'][Math.floor(Math.random()*5)];
+    p.style.borderRadius=Math.random()>.5?'50%':'8%';
+    p.style.top='-20px'; p.style.left=`${Math.random()*100}%`; p.style.opacity='0';
+    box.appendChild(p);
+    const anim=p.animate(
+      [{top:'-20px',opacity:0,transform:'rotate(0deg)'},
+       {top:`${Math.random()*80+10}%`,opacity:1,transform:`rotate(${Math.random()*720}deg)`},
+       {top:'100%',opacity:0,transform:`rotate(${Math.random()*1080}deg)`}],
+      {duration:2200+Math.random()*2600,easing:'cubic-bezier(.1,.8,.3,1)'}
+    );
+    anim.onfinish=()=>p.remove();
+  }
+  setTimeout(()=>{ box.style.display='none'; box.innerHTML=''; }, 3200);
+}
+
+/* Init */
+buildDots(0);
+loadLevel(0);
+</script>
+</body>
+</html>

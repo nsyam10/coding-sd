@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Puzzle - Sliding Puzzle 15</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stats {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .game-container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .difficulty {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .difficulty button {
+            margin: 0 5px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .difficulty button.active {
+            background: linear-gradient(145deg, #ffa726, #ff9800);
+        }
+
+        .difficulty button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .puzzle-board {
+            display: grid;
+            gap: 5px;
+            margin-bottom: 30px;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            aspect-ratio: 1;
+        }
+
+        .puzzle-tile {
+            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            user-select: none;
+        }
+
+        .puzzle-tile:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .puzzle-tile.movable {
+            background: linear-gradient(145deg, #4facfe, #00f2fe);
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .puzzle-tile.empty {
+            background: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .puzzle-tile.empty:hover {
+            transform: none;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #ff6b6b, #ee5a52);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(145deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(145deg, #95e1d3, #5cb3a8);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(145deg, #feca57, #ff9ff3);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .win-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(145deg, #56ab2f, #a8e6cf);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            display: none;
+        }
+
+        .win-message h2 {
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .instructions {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .preview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            max-width: 150px;
+            margin: 10px auto;
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .preview-tile {
+            background: rgba(255,255,255,0.3);
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            border-radius: 3px;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .puzzle-tile {
+                font-size: 1.2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 200px;
+            }
+        }
+
+        .solving-animation {
+            animation: glow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(255,255,255,0.5); }
+            to { box-shadow: 0 0 20px rgba(255,255,255,0.8); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧩 Game Puzzle</h1>
+        <div class="stats">
+            <div class="stat-item">
+                <span>Langkah: <span id="moves">0</span></span>
+            </div>
+            <div class="stat-item">
+                <span>Waktu: <span id="time">00:00</span></span>
+            </div>
+            <div class="stat-item">
+                <span>Terbaik: <span id="bestTime">--:--</span></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="instructions">
+            <p>🎯 Susun angka 1-15 secara berurutan dengan menggeser ke kotak kosong</p>
+            <div class="preview" id="preview"></div>
+        </div>
+
+        <div class="difficulty">
+            <button onclick="setDifficulty(3)">Mudah (3x3)</button>
+            <button class="active" onclick="setDifficulty(4)">Sedang (4x4)</button>
+            <button onclick="setDifficulty(5)">Sulit (5x5)</button>
+        </div>
+
+        <div class="puzzle-board" id="puzzleBoard"></div>
+
+        <div class="controls">
+            <button class="btn-primary" onclick="newGame()">🎮 Game Baru</button>
+            <button class="btn-secondary" onclick="shufflePuzzle()">🔄 Acak</button>
+            <button class="btn-warning" onclick="solvePuzzle()" id="solveBtn">⚡ Auto Solve</button>
+            <button class="btn-success" onclick="showHint()">💡 Hint</button>
+            <button class="btn-back" onclick="window.location.href='../menu/game.html'">⬅️ Kembali ke Menu</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="win-message" id="winMessage">
+        <h2>🎉 Selamat!</h2>
+        <p id="winText"></p>
+        <button class="btn-primary" onclick="hideWinMessage(); newGame();">Main Lagi</button>
+    </div>
+
+    <script>
+        class PuzzleGame {
+            constructor() {
+                this.size = 4;
+                this.board = [];
+                this.emptyPos = { row: 0, col: 0 };
+                this.moves = 0;
+                this.timer = 0;
+                this.timerInterval = null;
+                this.gameStarted = false;
+                this.isAutoSolving = false;
+                this.bestTimes = this.loadBestTimes();
+                
+                this.initGame();
+            }
+
+            initGame() {
+                this.createSolvedBoard();
+                this.renderBoard();
+                this.renderPreview();
+                this.updateDisplay();
+                this.shufflePuzzle();
+            }
+
+            createSolvedBoard() {
+                this.board = [];
+                for (let row = 0; row < this.size; row++) {
+                    this.board[row] = [];
+                    for (let col = 0; col < this.size; col++) {
+                        const value = row * this.size + col + 1;
+                        this.board[row][col] = value <= this.size * this.size - 1 ? value : 0;
+                    }
+                }
+                this.emptyPos = { row: this.size - 1, col: this.size - 1 };
+            }
+
+            renderBoard() {
+                const puzzleBoard = document.getElementById('puzzleBoard');
+                puzzleBoard.innerHTML = '';
+                puzzleBoard.style.gridTemplateColumns = `repeat(${this.size}, 1fr)`;
+
+                for (let row = 0; row < this.size; row++) {
+                    for (let col = 0; col < this.size; col++) {
+                        const tile = document.createElement('div');
+                        tile.className = 'puzzle-tile';
+                        tile.onclick = () => this.moveTile(row, col);
+
+                        const value = this.board[row][col];
+                        if (value === 0) {
+                            tile.classList.add('empty');
+                        } else {
+                            tile.textContent = value;
+                            if (this.canMoveTile(row, col)) {
+                                tile.classList.add('movable');
+                            }
+                        }
+
+                        puzzleBoard.appendChild(tile);
+                    }
+                }
+            }
+
+            renderPreview() {
+                const preview = document.getElementById('preview');
+                preview.innerHTML = '';
+                preview.style.gridTemplateColumns = `repeat(${this.size}, 1fr)`;
+
+                for (let i = 1; i < this.size * this.size; i++) {
+                    const tile = document.createElement('div');
+                    tile.className = 'preview-tile';
+                    tile.textContent = i;
+                    preview.appendChild(tile);
+                }
+
+                const emptyTile = document.createElement('div');
+                emptyTile.className = 'preview-tile';
+                emptyTile.style.background = 'transparent';
+                preview.appendChild(emptyTile);
+            }
+
+            canMoveTile(row, col) {
+                const rowDiff = Math.abs(row - this.emptyPos.row);
+                const colDiff = Math.abs(col - this.emptyPos.col);
+                return (rowDiff === 1 && colDiff === 0) || (rowDiff === 0 && colDiff === 1);
+            }
+
+            moveTile(row, col) {
+                if (this.isAutoSolving || !this.canMoveTile(row, col)) return;
+
+                if (!this.gameStarted) {
+                    this.startTimer();
+                    this.gameStarted = true;
+                }
+
+                // Swap tile with empty space
+                this.board[this.emptyPos.row][this.emptyPos.col] = this.board[row][col];
+                this.board[row][col] = 0;
+                this.emptyPos = { row, col };
+
+                this.moves++;
+                this.renderBoard();
+                this.updateDisplay();
+
+                if (this.isSolved()) {
+                    setTimeout(() => this.gameWon(), 300);
+                }
+            }
+
+            shufflePuzzle() {
+                this.resetStats();
+                
+                // Perform random valid moves
+                const shuffleMoves = this.size * this.size * 50;
+                for (let i = 0; i < shuffleMoves; i++) {
+                    const possibleMoves = this.getPossibleMoves();
+                    const randomMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                    
+                    // Make the move without counting it
+                    this.board[this.emptyPos.row][this.emptyPos.col] = this.board[randomMove.row][randomMove.col];
+                    this.board[randomMove.row][randomMove.col] = 0;
+                    this.emptyPos = randomMove;
+                }
+
+                this.renderBoard();
+            }
+
+            getPossibleMoves() {
+                const moves = [];
+                const directions = [
+                    { row: -1, col: 0 }, { row: 1, col: 0 },
+                    { row: 0, col: -1 }, { row: 0, col: 1 }
+                ];
+
+                directions.forEach(dir => {
+                    const newRow = this.emptyPos.row + dir.row;
+                    const newCol = this.emptyPos.col + dir.col;
+                    
+                    if (newRow >= 0 && newRow < this.size && newCol >= 0 && newCol < this.size) {
+                        moves.push({ row: newRow, col: newCol });
+                    }
+                });
+
+                return moves;
+            }
+
+            isSolved() {
+                for (let row = 0; row < this.size; row++) {
+                    for (let col = 0; col < this.size; col++) {
+                        const expectedValue = row * this.size + col + 1;
+                        const actualValue = this.board[row][col];
+                        
+                        if (row === this.size - 1 && col === this.size - 1) {
+                            // Last cell should be empty (0)
+                            if (actualValue !== 0) return false;
+                        } else {
+                            if (actualValue !== expectedValue) return false;
+                        }
+                    }
+                }
+                return true;
+            }
+
+            async solvePuzzle() {
+                if (this.isAutoSolving) return;
+                
+                this.isAutoSolving = true;
+                document.getElementById('solveBtn').disabled = true;
+                document.getElementById('solveBtn').textContent = '🤖 Menyelesaikan...';
+
+                // Simple solving animation - move tiles towards solution
+                const solution = this.findSimpleSolution();
+                
+                for (const move of solution) {
+                    await this.animateMove(move);
+                    await this.sleep(200);
+                }
+
+                this.isAutoSolving = false;
+                document.getElementById('solveBtn').disabled = false;
+                document.getElementById('solveBtn').textContent = '⚡ Auto Solve';
+            }
+
+            findSimpleSolution() {
+                // Simple greedy approach - not optimal but works
+                const moves = [];
+                let attempts = 0;
+                const maxAttempts = 1000;
+
+                while (!this.isSolved() && attempts < maxAttempts) {
+                    const possibleMoves = this.getPossibleMoves();
+                    
+                    // Try to find a move that improves the puzzle state
+                    let bestMove = null;
+                    let bestScore = -1;
+
+                    for (const move of possibleMoves) {
+                        const score = this.evaluateMove(move);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = move;
+                        }
+                    }
+
+                    if (bestMove) {
+                        moves.push(bestMove);
+                        // Apply the move
+                        this.board[this.emptyPos.row][this.emptyPos.col] = this.board[bestMove.row][bestMove.col];
+                        this.board[bestMove.row][bestMove.col] = 0;
+                        this.emptyPos = bestMove;
+                    } else {
+                        // Random move if no good move found
+                        const randomMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+                        moves.push(randomMove);
+                        this.board[this.emptyPos.row][this.emptyPos.col] = this.board[randomMove.row][randomMove.col];
+                        this.board[randomMove.row][randomMove.col] = 0;
+                        this.emptyPos = randomMove;
+                    }
+
+                    attempts++;
+                }
+
+                return moves;
+            }
+
+            evaluateMove(move) {
+                // Calculate how many tiles would be in correct position after this move
+                const value = this.board[move.row][move.col];
+                const targetRow = Math.floor((value - 1) / this.size);
+                const targetCol = (value - 1) % this.size;
+                
+                // Distance from current position to target position
+                const currentDistance = Math.abs(move.row - targetRow) + Math.abs(move.col - targetCol);
+                const newDistance = Math.abs(this.emptyPos.row - targetRow) + Math.abs(this.emptyPos.col - targetCol);
+                
+                return currentDistance - newDistance;
+            }
+
+            async animateMove(move) {
+                // Visual feedback for auto-solve
+                const tiles = document.querySelectorAll('.puzzle-tile');
+                const tileIndex = move.row * this.size + move.col;
+                tiles[tileIndex].classList.add('solving-animation');
+
+                // Make the move
+                this.board[this.emptyPos.row][this.emptyPos.col] = this.board[move.row][move.col];
+                this.board[move.row][move.col] = 0;
+                this.emptyPos = move;
+
+                this.moves++;
+                this.renderBoard();
+                this.updateDisplay();
+            }
+
+            showHint() {
+                const possibleMoves = this.getPossibleMoves();
+                if (possibleMoves.length === 0) return;
+
+                // Highlight movable tiles
+                const tiles = document.querySelectorAll('.puzzle-tile');
+                possibleMoves.forEach(move => {
+                    const tileIndex = move.row * this.size + move.col;
+                    tiles[tileIndex].style.border = '3px solid #FFD700';
+                    tiles[tileIndex].style.animation = 'glow 1s ease-in-out infinite alternate';
+                });
+
+                setTimeout(() => {
+                    possibleMoves.forEach(move => {
+                        const tileIndex = move.row * this.size + move.col;
+                        tiles[tileIndex].style.border = '';
+                        tiles[tileIndex].style.animation = '';
+                    });
+                }, 2000);
+            }
+
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            startTimer() {
+                this.timerInterval = setInterval(() => {
+                    this.timer++;
+                    this.updateDisplay();
+                }, 1000);
+            }
+
+            clearTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            resetStats() {
+                this.moves = 0;
+                this.timer = 0;
+                this.gameStarted = false;
+                this.clearTimer();
+                this.updateDisplay();
+            }
+
+            formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            updateDisplay() {
+                document.getElementById('moves').textContent = this.moves;
+                document.getElementById('time').textContent = this.formatTime(this.timer);
+                document.getElementById('bestTime').textContent = this.bestTimes[this.size] || '--:--';
+            }
+
+            loadBestTimes() {
+                const saved = JSON.parse(localStorage.getItem('puzzleBestTimes') || '{}');
+                return saved;
+            }
+
+            saveBestTime() {
+                if (!this.bestTimes[this.size] || this.timer < parseInt(this.bestTimes[this.size].replace(':', '') * 60 + this.bestTimes[this.size].split(':')[1])) {
+                    this.bestTimes[this.size] = this.formatTime(this.timer);
+                    localStorage.setItem('puzzleBestTimes', JSON.stringify(this.bestTimes));
+                }
+            }
+
+            gameWon() {
+                this.clearTimer();
+                this.saveBestTime();
+                
+                const winText = `Puzzle selesai dalam ${this.moves} langkah dan ${this.formatTime(this.timer)}!`;
+                document.getElementById('winText').textContent = winText;
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('winMessage').style.display = 'block';
+                this.updateDisplay();
+            }
+
+            newGame() {
+                this.resetStats();
+                this.shufflePuzzle();
+            }
+
+            setSize(newSize) {
+                this.size = newSize;
+                this.resetStats();
+                this.createSolvedBoard();
+                this.renderBoard();
+                this.renderPreview();
+                this.shufflePuzzle();
+            }
+        }
+
+        let game = new PuzzleGame();
+
+        function newGame() {
+            game.newGame();
+        }
+
+        function shufflePuzzle() {
+            game.shufflePuzzle();
+        }
+
+        function solvePuzzle() {
+            game.solvePuzzle();
+        }
+
+        function showHint() {
+            game.showHint();
+        }
+
+        function setDifficulty(size) {
+            // Update active button
+            document.querySelectorAll('.difficulty button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            game.setSize(size);
+        }
+
+        function hideWinMessage() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('winMessage').style.display = 'none';
+        }
+
+        // Close win message when clicking overlay
+        document.getElementById('overlay').onclick = hideWinMessage;
+    </script>
+</body>
+</html>

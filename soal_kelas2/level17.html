@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐠 Level 17 — Koordinat Hewan Laut</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --text: #f8fafc;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+  }
+
+  body {
+    font-family: "Poppins", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: start;
+    min-height: 100vh;
+    margin: 0;
+    padding: 80px 20px 20px; /* ruang atas agar tidak tertutup tombol back */
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 1.8rem;
+    margin-bottom: 10px;
+    color: var(--accent);
+  }
+
+  p {
+    text-align: center;
+    max-width: 400px;
+    margin: 6px auto 25px;
+    line-height: 1.4;
+    color: #cbd5e1;
+  }
+
+  /* === TOMBOL BACK FIXED === */
+  #back-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #64748b;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    transition: 0.3s;
+  }
+
+  #back-btn:hover {
+    background: #475569;
+  }
+
+  /* === TABEL KOORDINAT === */
+  table {
+    border-collapse: collapse;
+    margin-bottom: 30px;
+    box-shadow: 0 0 10px #0005;
+  }
+
+  th, td {
+    border: 2px solid #334155;
+    width: 90px;
+    height: 90px;
+    text-align: center;
+    font-size: 1.8rem;
+  }
+
+  th {
+    background: #1e293b;
+    color: var(--accent);
+    font-size: 1.1rem;
+  }
+
+  td {
+    background: #0f172a;
+    color: var(--text);
+  }
+
+  /* === GRID HEWAN === */
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    justify-content: center;
+    margin: 10px auto;
+    max-width: 400px;
+  }
+
+  .quiz-item {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px;
+    text-align: center;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 0 8px #0006;
+  }
+
+  .quiz-item span {
+    font-size: 2.2rem;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .quiz-item input {
+    width: 70px;
+    text-align: center;
+    font-size: 1rem;
+    padding: 6px;
+    border-radius: 6px;
+    background: #334155;
+    color: var(--text);
+    border: 2px solid transparent;
+  }
+
+  .quiz-item input:focus {
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  /* === BUTTON STYLE === */
+  .btn {
+    margin-top: 15px;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  #cek-btn {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  #cek-btn:hover {
+    background: #0ea5e9;
+  }
+
+  #next-level {
+    background: #22c55e;
+    color: white;
+    display: none;
+  }
+
+  #next-level:hover {
+    background: #16a34a;
+  }
+
+  #restart-level {
+    background: #f59e0b;
+    color: #0f172a;
+    display: none;
+  }
+
+  #restart-level:hover {
+    background: #d97706;
+  }
+
+  #notif {
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+
+  /* RESPONSIF */
+  @media (max-width: 480px) {
+    th, td {
+      width: 60px;
+      height: 60px;
+      font-size: 1.2rem;
+    }
+    table {
+      margin-bottom: 25px;
+    }
+    .quiz-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      max-width: 300px;
+    }
+    .quiz-item {
+      width: 100px;
+      height: 100px;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- 🔙 Tombol Back -->
+  <button id="back-btn" onclick="goBack()">⬅️ Back</button>
+
+  <h1>🐠 Level 17 — Koordinat Hewan Laut</h1>
+  <p>Tulis koordinat hewan berikut:<br><small>Contoh penulisan: <b>3C</b> atau <b>5E</b></small></p>
+
+  <!-- 🧭 TABEL KOORDINAT -->
+  <table>
+    <tr>
+      <th></th>
+      <th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th>
+    </tr>
+    <tr><th>1</th><td></td><td></td><td></td><td>🐟</td><td></td><td></td></tr>
+    <tr><th>2</th><td>⭐</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>3</th><td></td><td></td><td>🦀</td><td></td><td></td><td></td></tr>
+    <tr><th>4</th><td></td><td></td><td></td><td></td><td>🐙</td><td></td></tr>
+    <tr><th>5</th><td></td><td>🐡</td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>6</th><td></td><td></td><td></td><td></td><td></td><td>🎣</td></tr>
+  </table>
+
+  <!-- 🐚 HEWAN & INPUT -->
+  <div class="quiz-grid">
+    <div class="quiz-item">
+      <span>🦀</span>
+      <input type="text" id="crab" placeholder="..">
+    </div>
+    <div class="quiz-item">
+      <span>🐙</span>
+      <input type="text" id="octo" placeholder="..">
+    </div>
+    <div class="quiz-item">
+      <span>⭐</span>
+      <input type="text" id="star" placeholder="..">
+    </div>
+    <div class="quiz-item">
+      <span>🐡</span>
+      <input type="text" id="puff" placeholder="..">
+    </div>
+    <div class="quiz-item">
+      <span>🐟</span>
+      <input type="text" id="fish" placeholder="..">
+    </div>
+    <div class="quiz-item">
+      <span>🎣</span>
+      <input type="text" id="bait" placeholder="..">
+    </div>
+  </div>
+
+  <!-- 🔘 Tombol Utama -->
+  <button id="cek-btn" class="btn" onclick="cekJawaban()">Cek Jawaban</button>
+  <div id="notif"></div>
+
+  <!-- Tombol Next & Restart -->
+  <button id="next-level" class="btn" onclick="nextLevel()">Next Level ➡️</button>
+  <button id="restart-level" class="btn" onclick="restartLevel()">🔄 Restart Level</button>
+
+  <script>
+    function cekJawaban() {
+      const kunci = {
+        crab: "3C",
+        octo: "4E",
+        star: "2A",
+        puff: "5B",
+        fish: "1D",
+        bait: "6F"
+      };
+
+      let benar = 0;
+      for (const id in kunci) {
+        const input = document.getElementById(id);
+        if (input.value.trim().toUpperCase() === kunci[id]) {
+          input.style.borderColor = "var(--correct)";
+          benar++;
+        } else {
+          input.style.borderColor = "var(--wrong)";
+        }
+      }
+
+      const notif = document.getElementById("notif");
+      const nextBtn = document.getElementById("next-level");
+      const restartBtn = document.getElementById("restart-level");
+
+      if (benar === Object.keys(kunci).length) {
+        notif.textContent = "🎉 Semua benar! Hebat sekali!";
+        notif.style.color = "var(--correct)";
+        nextBtn.style.display = "inline-block";
+        restartBtn.style.display = "inline-block";
+      } else {
+        notif.textContent = `Masih ada yang salah, coba lagi! (${benar}/6 benar)`;
+        notif.style.color = "var(--wrong)";
+        nextBtn.style.display = "none";
+        restartBtn.style.display = "none";
+      }
+    }
+
+    function nextLevel() {
+      alert("🌊 Kamu akan lanjut ke Level 18!");
+      // window.location.href = "level18.html";
+    }
+
+    function restartLevel() {
+      document.querySelectorAll("input").forEach(input => {
+        input.value = "";
+        input.style.borderColor = "transparent";
+      });
+      document.getElementById("notif").textContent = "";
+      document.getElementById("next-level").style.display = "none";
+      document.getElementById("restart-level").style.display = "none";
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+  </script>
+</body>
+</html>

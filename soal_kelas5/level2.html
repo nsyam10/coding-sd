@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 2 – Decomposition</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', Arial, sans-serif;
+      background: linear-gradient(135deg, #c9ffbf, #ffafbd);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #6a0572;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .question {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f0f8ff;
+    }
+    .question h3 { margin: 0 0 10px; }
+    .options label {
+      display: block;
+      margin-bottom: 8px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+    .options label:hover {
+      background: #ffeaa7;
+    }
+    .notif {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    footer {
+      background: #6a0572;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      font-size: 14px;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-back { background: #ff7675; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-next { background: #55efc4; color: #000; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>Level 2 – Decomposition</header>
+  <div class="container">
+    <form id="quizForm"></form>
+
+    <div class="buttons">
+      <a href="course.html"><button type="button" class="btn-back">⬅ Back</button></a>
+      <button type="button" class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <a href="level3.html"><button id="nextBtn" type="button" class="btn-next" disabled>➡ Next Level</button></a>
+    </div>
+  </div>
+  <footer>
+    📘 Level 2 – Materi Decomposition | Jawab semua soal untuk lanjut ke Level 3
+  </footer>
+
+  <script>
+    const questions = [
+      {
+        q: "Apa manfaat utama decomposition dalam membuat program besar?",
+        options: [
+          "Membuat program jadi lebih panjang",
+          "Membuat program mudah dipahami dan dikerjakan",
+          "Membuat program jadi membingungkan",
+          "Membuat program jadi lebih berwarna"
+        ],
+        answer: 1 //Jawaban benar adalah opsi ke-2
+      },
+      {
+        q: "Jika ingin membuat kue bolu, langkah besar yang benar adalah…",
+        options: [
+          "Pecahkan telur – campur bahan – panggang di oven",
+          "Tidur – main game – makan permen",
+          "Ambil bola – main sepak bola – pulang",
+          "Baca buku – nyanyi – tidur"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Dari langkah 'campur bahan', uraikan menjadi kegiatan kecil yang tepat…",
+        options: [
+          "Masukkan telur – masukkan tepung – aduk rata",
+          "Ambil sepeda – naik sepeda – belanja ke toko",
+          "Minum air – duduk – tidur",
+          "Ambil buku – baca komik – makan"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Kenapa penting menulis langkah kecil dalam urutan yang benar?",
+        options: [
+          "Supaya hasilnya sesuai yang diharapkan",
+          "Supaya lebih lama mengerjakan tugas",
+          "Supaya bisa diacak sesuka hati",
+          "Supaya terlihat lebih rumit"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Contoh kegiatan olahraga pagi yang bisa diuraikan jadi langkah kecil adalah…",
+        options: [
+          "Lari pagi – push up – stretching – minum air",
+          "Baca komik – makan kue – tidur",
+          "Main gitar – nyanyi – nonton TV",
+          "Belanja – makan bakso – main game"
+        ],
+        answer: 0 //jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Robot ingin pergi ke pasar untuk membeli sayur. Langkah besar yang benar adalah…",
+        options: [
+          "Bangun pagi – siap-siap – berangkat ke pasar",
+          "Main bola – mandi – tidur",
+          "Makan permen – tidur – main game",
+          "Jalan-jalan ke mall – belanja baju – pulang"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Dari langkah 'belanja sayur', uraikan jadi kegiatan kecil…",
+        options: [
+          "Pilih sayur – bayar di kasir – masukkan ke tas",
+          "Main layangan – makan nasi – tidur",
+          "Nonton TV – baca buku – nyanyi",
+          "Ambil sepatu – lari – push up"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Urutan jadwal belajar yang benar dalam bentuk kode sederhana adalah…",
+        options: [
+          "START – Main bola – Tidur – END",
+          "START – Siapkan buku – Belajar 30 menit – Istirahat – Lanjut belajar – END",
+          "START – Nonton TV – Makan kue – Main game – END",
+          "START – Baca komik – Tidur – END"
+        ],
+        answer: 1 //Jawaban benar adalah opsi ke-2
+      },
+      {
+        q: "Jika robot sedang perjalanan wisata lalu ban mobil kempes, langkah tambahan yang tepat adalah…",
+        options: [
+          "Ganti ban atau pompa ban dulu sebelum melanjutkan",
+          "Tidur di mobil",
+          "Main gitar di pinggir jalan",
+          "Pulang tanpa melanjutkan perjalanan"
+        ],
+        answer: 0 //Jawaban benar adalah opsi ke-1
+      },
+      {
+        q: "Bagaimana cara menjelaskan masalah 'siap mengikuti lomba lari' jadi 5 kegiatan kecil?",
+        options: [
+          "Sarapan – main game – tidur – makan – tidur lagi",
+          "Bangun pagi – pakai baju olahraga – pemanasan – minum air – mulai lari",
+          "Baca buku – nyanyi – main gitar – jalan-jalan – tidur",
+          "Nonton TV – makan kue – belanja – tidur – pulang"
+        ],
+        answer: 1 //Jawaban benar adalah opsi ke-2
+      }
+    ];
+
+    const form = document.getElementById("quizForm");
+
+    questions.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.innerHTML = `<h3>${index+1}. ${item.q}</h3>`;
+      const optDiv = document.createElement("div");
+      optDiv.className = "options";
+
+      item.options.forEach((opt, i) => {
+        optDiv.innerHTML += `
+          <label>
+            <input type="radio" name="q${index}" value="${i}" onchange="checkAnswer(${index}, ${i})"> ${opt}
+          </label>`;
+      });
+
+      const notif = document.createElement("div");
+      notif.id = `notif${index}`;
+      notif.className = "notif";
+
+      div.appendChild(optDiv);
+      div.appendChild(notif);
+      form.appendChild(div);
+    });
+
+    let correctAnswers = Array(questions.length).fill(false);
+
+    function checkAnswer(qIndex, selected) {
+      const notif = document.getElementById(`notif${qIndex}`);
+      if (selected === questions[qIndex].answer) {
+        notif.style.color = "green";
+        notif.textContent = "✅ Selamat kamu benar!";
+        correctAnswers[qIndex] = true;
+      } else {
+        notif.style.color = "red";
+        notif.textContent = "❌ Jawaban salah, coba lagi!";
+        correctAnswers[qIndex] = false;
+      }
+      checkAllCorrect();
+    }
+
+    function checkAllCorrect() {
+      const nextBtn = document.getElementById("nextBtn");
+      if (correctAnswers.every(val => val === true)) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

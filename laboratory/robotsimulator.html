@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>RobotSimulator – Kids & Mobile Friendly</title>
+<style>
+  :root{
+    --bg:#0f172a;        /* slate-900 */
+    --panel:#111827;     /* gray-900 */
+    --card:#1f2937;      /* gray-800 */
+    --muted:#94a3b8;     /* slate-400 */
+    --accent:#22c55e;    /* green-500 */
+    --accent-2:#3b82f6;  /* blue-500 */
+    --warn:#ef4444;      /* red-500 */
+    --text:#e5e7eb;      /* gray-200 */
+    --gold:#facc15;      /* yellow-400 */
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;background:linear-gradient(180deg,#0b1224 0%, #0f172a 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue','Noto Sans',sans-serif;margin:0}
+  .app{max-width:1000px;margin:0 auto;padding:12px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:38px;height:38px;border-radius:10px;background:conic-gradient(from 90deg,var(--accent),var(--gold),var(--accent-2));box-shadow:0 0 18px rgba(59,130,246,.35)}
+  h1{font-size:20px;margin:0;letter-spacing:.5px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button,select{appearance:none;border:none;border-radius:14px;padding:10px 14px;font-weight:600;background:var(--accent-2);color:white;cursor:pointer;box-shadow:0 6px 14px rgba(59,130,246,.25);transition:.15s}
+  button.secondary{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px #334155, 0 6px 14px rgba(0,0,0,.25)}
+  button.success{background:var(--accent);box-shadow:0 6px 14px rgba(34,197,94,.25)}
+  button.warn{background:var(--warn)}
+  button.small{padding:8px 10px;font-size:14px;border-radius:12px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  select{background:var(--card);box-shadow:inset 0 0 0 1px #334155;color:var(--text)}
+  .tabs{display:flex;gap:8px;background:rgba(255,255,255,.03);padding:6px;border-radius:16px}
+  .tab{padding:8px 14px;border-radius:12px;background:transparent;color:var(--muted)}
+  .tab.active{background:var(--accent-2);color:white}
+
+  .grid-wrap{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:850px){
+    .grid-wrap{grid-template-columns:1.15fr .85fr}
+  }
+
+  .panel{background:rgba(255,255,255,.04);border-radius:18px;padding:12px;box-shadow:0 10px 24px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.06)}
+  .panel h2{font-size:16px;margin:0 0 10px;color:#cbd5e1}
+
+  .stage{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;border-radius:16px;background:radial-gradient(1200px 400px at -10% -20%,rgba(59,130,246,.18),transparent),
+      linear-gradient(180deg,#0b1224 0%, #0f172a 100%);overflow:hidden}
+  canvas{width:100%;height:100%}
+  .goal-tip{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.06);border-radius:12px;padding:6px 10px;font-size:12px;color:#cbd5e1}
+
+  .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .controls .wide{grid-column:span 3}
+  .chip-list{display:flex;gap:8px;flex-wrap:wrap;min-height:42px;background:rgba(255,255,255,.03);border-radius:12px;padding:8px}
+  .chip{background:var(--card);border-radius:999px;padding:6px 10px;font-size:13px;display:flex;gap:8px;align-items:center;box-shadow:inset 0 0 0 1px #334155}
+  .chip .x{background:#ef4444;color:white;border-radius:8px;padding:4px 6px;font-size:12px;cursor:pointer}
+
+  .flex{display:flex;gap:8px;flex-wrap:wrap}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .center{display:flex;justify-content:center;align-items:center}
+  .muted{color:var(--muted)}
+  .footer{margin-top:8px;font-size:12px;color:#9ca3af}
+  .banner{margin-top:6px;padding:10px 12px;border-radius:12px;background:rgba(34,197,94,.12);color:#86efac}
+
+  /* Gamepad layout for mobile */
+  .gamepad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pad-empty{opacity:0}
+
+  /* Toast */
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:rgba(0,0,0,.7);color:#fff;padding:10px 14px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Add after your existing button styles */
+  .back-btn {
+    background: var(--card) !important;
+    color: var(--text) !important;
+    box-shadow: inset 0 0 0 1px #334155, 0 6px 14px rgba(0,0,0,.25);
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s ease;
+  }
+
+  .back-btn:hover {
+    transform: translateY(-2px);
+    background: var(--panel) !important;
+  }
+
+  /* Update bar layout */
+  .bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  @media (max-width: 768px) {
+    .back-btn {
+        font-size: 14px;
+        padding: 8px 12px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo"></div><h1>RobotSimulator</h1></div>
+    <div class="bar">
+        <button class="back-btn secondary" onclick="window.location.href='../menu/laboratory.html'">
+            ⬅️ Kembali ke Menu
+        </button>
+      <label class="muted" for="level">Level:</label>
+      <select id="level"></select>
+      <button id="resetBtn" class="secondary small" title="Reset Level">Reset</button>
+      <div class="tabs">
+        <button class="tab active" data-tab="play">Mainkan</button>
+        <button class="tab" data-tab="code">Coding</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid-wrap">
+    <section class="panel">
+      <h2>Arena</h2>
+      <div class="stage">
+        <canvas id="game" width="640" height="640"></canvas>
+        <div class="goal-tip">🎯 Capai kotak bendera untuk menang!</div>
+      </div>
+      <div class="footer">Kontrol besar & responsif untuk HP/tablet. Tidak perlu install.</div>
+    </section>
+
+    <section class="panel stack">
+      <h2>Kontrol</h2>
+
+      <!-- PLAY TAB -->
+      <div id="tab-play" class="stack">
+        <div class="gamepad">
+          <button class="secondary pad-empty">.</button>
+          <button id="btnForward" class="success">⬆️ MAJU</button>
+          <button class="secondary pad-empty">.</button>
+
+          <button id="btnLeft" class="secondary">↪️ KIRI</button>
+          <button id="btnDance" class="secondary">🕺 DANCE</button>
+          <button id="btnRight" class="secondary">KANAN ↩️</button>
+
+          <button class="secondary pad-empty">.</button>
+          <button id="btnBack" class="secondary">⬇️ MUNDUR</button>
+          <button class="secondary pad-empty">.</button>
+        </div>
+        <div class="flex">
+          <button id="btnRotateL" class="secondary">⟲ PUTAR KIRI</button>
+          <button id="btnRotateR" class="secondary">PUTAR KANAN ⟳</button>
+          <button id="btnRestart" class="warn">🔁 Ulang Level</button>
+        </div>
+      </div>
+
+      <!-- CODE TAB -->
+      <div id="tab-code" class="stack" style="display:none">
+        <div class="flex">
+          <button class="small" data-cmd="F">▶️ Maju</button>
+          <button class="small" data-cmd="L">↪️ Kiri</button>
+          <button class="small" data-cmd="R">Kanan ↩️</button>
+          <button class="small" data-cmd="B">⬇️ Mundur</button>
+          <button class="small" data-cmd="D">🕺 Dance</button>
+          <span class="muted" style="align-self:center">Ulangi:</span>
+          <button class="small secondary" data-repeat="2">x2</button>
+          <button class="small secondary" data-repeat="3">x3</button>
+          <button class="small secondary" data-repeat="4">x4</button>
+          <button class="small secondary" data-repeat="5">x5</button>
+        </div>
+        <div class="chip-list" id="programView"></div>
+        <div class="flex">
+          <button id="runBtn" class="success">▶ Jalankan</button>
+          <button id="stepBtn" class="secondary">⏯ Langkah</button>
+          <button id="clearBtn" class="secondary">🧹 Bersihkan</button>
+          <button id="undoBtn" class="secondary">↩️ Undo</button>
+        </div>
+        <div class="banner" id="hint">Tip: Susun perintah lalu tekan Jalankan. Coba gunakan Ulangi x3!</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ======= Utility =======
+const $ = s=>document.querySelector(s);
+const $$ = s=>[...document.querySelectorAll(s)];
+function toast(msg, ms=1200){
+  const t = $('#toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(()=>t.classList.remove('show'), ms);
+}
+
+// ======= Game Data =======
+const TILE = 64; // internal size, canvas will scale css-wise
+const LEVELS = [
+  // 0 = kosong, 1 = dinding, 2 = goal, 3 = start
+  {name:'Level 1 – Jalan Lurus', map:[
+    [0,0,0,0,0,0,0,0],
+    [3,0,1,1,1,1,1,1],
+    [1,0,0,0,0,0,0,2],
+    [1,1,1,1,1,1,0,1],
+    [1,0,0,0,0,1,0,1],
+    [1,0,1,1,0,1,0,1],
+    [1,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,0,1],
+  ]},
+  {name:'Level 2 – Belok-Belok', map:[
+    [3,0,1,0,0,0,0,0],
+    [1,0,1,0,1,1,1,0],
+    [1,0,0,0,0,0,1,0],
+    [1,1,1,1,1,0,1,0],
+    [0,0,0,0,1,0,1,0],
+    [0,1,1,0,0,0,0,0],
+    [0,1,0,0,1,1,1,1],
+    [0,0,0,0,0,0,0,2],
+  ]},
+  {name:'Level 3 – Labirin Mini', map:[
+    [3,0,1,0,0,0,0,0],
+    [1,0,1,0,1,1,1,0],
+    [1,0,0,0,0,0,1,0],
+    [1,1,1,1,1,0,1,0],
+    [0,0,0,0,1,0,1,0],
+    [0,1,1,0,0,0,1,0],
+    [0,1,0,0,1,1,1,0],
+    [0,0,0,0,0,0,0,2],
+  ]},
+];
+
+// ======= Game State =======
+let levelIdx = 0;
+let map = null;
+let rows = 8, cols = 8;
+let robot = {r:0,c:0,dir:0,x:0,y:0, targetX:0,targetY:0, moving:false}; // state // dir 0:up,1:right,2:down,3:left
+let goal = {r:0,c:0};
+let program = []; // array of tokens, e.g. 'F','L','R','B','D' and {rep:n}
+let ip = 0; // instruction pointer
+let running = false;
+
+// ======= Setup =======
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+function loadLevel(i){
+  levelIdx = i;
+  map = LEVELS[i].map.map(row=>row.slice());
+  rows = map.length; cols = map[0].length;
+  // find start & goal
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    if(map[r][c]===3){ robot.r=r; robot.c=c; robot.dir=1; } // start facing right
+    if(map[r][c]===2){ goal.r=r; goal.c=c; }
+  }
+  robot.x = robot.c*TILE + TILE/2; robot.y = robot.r*TILE + TILE/2; robot.targetX=robot.x; robot.targetY=robot.y; robot.moving=false;
+  ip=0; running=false; draw();
+}
+
+function init(){
+  // fill level select
+  const sel = document.getElementById('level');
+  sel.innerHTML = LEVELS.map((L,i)=>`<option value="${i}">${i+1}. ${L.name}</option>`).join('');
+  sel.value = 0;
+  sel.addEventListener('change', e=>loadLevel(+e.target.value));
+  loadLevel(0);
+}
+
+// ======= Rendering =======
+function drawGrid(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  // board
+  for(let r=0;r<rows;r++){
+    for(let c=0;c<cols;c++){
+      const x=c*TILE,y=r*TILE;
+      // tile bg
+      ctx.fillStyle = (r+c)%2? '#0b1a35' : '#0a1730';
+      ctx.fillRect(x,y,TILE,TILE);
+      // walls
+      if(map[r][c]===1){
+        ctx.fillStyle = '#1f2937';
+        ctx.fillRect(x+6,y+6,TILE-12,TILE-12);
+        // subtle bevel
+        ctx.strokeStyle = 'rgba(255,255,255,.06)';
+        ctx.strokeRect(x+6.5,y+6.5,TILE-13,TILE-13);
+      }
+      // goal
+      if(r===goal.r && c===goal.c){
+        // flag pole
+        ctx.fillStyle = '#9ca3af';
+        ctx.fillRect(x+TILE-18,y+12,3,TILE-24);
+        // flag
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.moveTo(x+TILE-15,y+14);
+        ctx.lineTo(x+TILE-36,y+26);
+        ctx.lineTo(x+TILE-15,y+38);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function drawRobot(){
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.beginPath(); ctx.ellipse(robot.x, robot.y+10, 16, 8, 0, 0, Math.PI*2); ctx.fill();
+
+  // body
+  const ang = robot.dir*Math.PI/2;
+  ctx.save();
+  ctx.translate(robot.x, robot.y);
+  ctx.rotate(ang);
+  // chassis
+  ctx.fillStyle = '#38bdf8';
+  roundRect(ctx,-18,-14,36,28,8,true);
+  // eyes
+  ctx.fillStyle = '#fff'; ctx.fillRect(-8,-6,6,6); ctx.fillRect(2,-6,6,6);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(-2,2,4,8);
+  // arrow nose
+  ctx.fillStyle = '#facc15';
+  ctx.beginPath(); ctx.moveTo(18,0); ctx.lineTo(8,-6); ctx.lineTo(8,6); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function roundRect(ctx,x,y,w,h,r,fill){
+  const rr = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rr,y);
+  ctx.arcTo(x+w,y,x+w,y+h,rr);
+  ctx.arcTo(x+w,y+h,x,y+h,rr);
+  ctx.arcTo(x,y+h,x,y,rr);
+  ctx.arcTo(x,y,x+w,y,rr);
+  if(fill) ctx.fill();
+}
+
+function draw(){
+  drawGrid();
+  drawRobot();
+}
+
+// ======= Movement =======
+function canMoveTo(r,c){
+  return r>=0 && c>=0 && r<rows && c<cols && map[r][c]!==1;
+}
+
+function stepForward(back=false){
+  if(robot.moving) return;
+  let dr=[-1,0,1,0][robot.dir], dc=[0,1,0,-1][robot.dir];
+  if(back){ dr*=-1; dc*=-1; }
+  const nr=robot.r+dr, nc=robot.c+dc;
+  if(!canMoveTo(nr,nc)){
+    // bump animation
+    bump(); toast('⛔ Ada dinding!');
+    return false;
+  }
+  robot.r = nr; robot.c = nc;
+  robot.targetX = robot.c*TILE + TILE/2;
+  robot.targetY = robot.r*TILE + TILE/2;
+  animateMove();
+  checkWin();
+  return true;
+}
+
+function rotate(dir){ // dir: -1 left, +1 right
+  if(robot.moving) return;
+  robot.dir = (robot.dir + (dir<0?3:1)) % 4;
+  draw();
+}
+
+function bump(){
+  if(robot.moving) return;
+  robot.moving = true;
+  const ox=robot.x, oy=robot.y;
+  const k = 6; // bump distance
+  const dx=[0,1,0,-1][robot.dir]*k;
+  const dy=[-1,0,1,0][robot.dir]*k;
+  let t=0; const D=140;
+  const anim=timestamp=>{
+    if(!anim.start) anim.start=timestamp; const p=Math.min(1,(timestamp-anim.start)/D);
+    const s = Math.sin(p*Math.PI);
+    robot.x = ox + dx*s; robot.y = oy + dy*s; draw();
+    if(p<1) requestAnimationFrame(anim); else { robot.x=ox; robot.y=oy; robot.moving=false; draw(); }
+  };
+  requestAnimationFrame(anim);
+}
+
+function animateMove(){
+  robot.moving = true;
+  const sx=robot.x, sy=robot.y, tx=robot.targetX, ty=robot.targetY;
+  const D=220; // ms
+  const anim=timestamp=>{
+    if(!anim.start) anim.start=timestamp; const p=Math.min(1,(timestamp-anim.start)/D);
+    robot.x = sx + (tx-sx)*p;
+    robot.y = sy + (ty-sy)*p;
+    draw();
+    if(p<1) requestAnimationFrame(anim); else { robot.moving=false; draw(); }
+  };
+  requestAnimationFrame(anim);
+}
+
+function checkWin(){
+  if(robot.r===goal.r && robot.c===goal.c){
+    toast('🎉 Kamu menang!');
+    confetti();
+    running=false; ip=program.length; // stop program if running
+  }
+}
+
+// ======= Confetti (simple) =======
+function confetti(){
+  const N=40, parts=[]; const g=0.3;
+  for(let i=0;i<N;i++) parts.push({x:robot.x,y:robot.y-10,vx:(Math.random()*2-1)*2,vy:-(2+Math.random()*2),a:Math.random()*Math.PI*2});
+  let life=0; const L=1200; // ms
+  const anim=timestamp=>{
+    if(!anim.start) anim.start=timestamp; const dt = (timestamp-anim.prev||0)/16; anim.prev=timestamp; life = timestamp-anim.start;
+    draw();
+    ctx.save();
+    parts.forEach(p=>{ p.vy+=g*dt/16; p.x+=p.vx*dt; p.y+=p.vy*dt; p.a+=0.2; ctx.fillStyle = `hsl(${(p.a*40)%360} 90% 60%)`; ctx.fillRect(p.x,p.y,4,4); });
+    ctx.restore();
+    if(life<L) requestAnimationFrame(anim); else draw();
+  };
+  requestAnimationFrame(anim);
+}
+
+// ======= Program Mode =======
+function renderProgram(){
+  const v = $('#programView'); v.innerHTML='';
+  program.forEach((tok,idx)=>{
+    const chip = document.createElement('div'); chip.className='chip';
+    chip.innerHTML = `${iconFor(tok)} <span>${labelFor(tok)}</span> <span class="x" title="hapus" data-i="${idx}">x</span>`;
+    v.appendChild(chip);
+  });
+}
+function iconFor(t){
+  const s = typeof t==='string'?t:t.op;
+  return {
+    'F':'▶️','L':'↪️','R':'↩️','B':'⬇️','D':'🕺','REP':'🔁'
+  }[s]||'🔹';
+}
+function labelFor(t){
+  if(typeof t==='string') return {
+    'F':'Maju','L':'Kiri','R':'Kanan','B':'Mundur','D':'Dance'
+  }[t]||t;
+  if(t && t.op==='REP') return `Ulangi x${t.n}`;
+  return String(t);
+}
+
+function addCmd(cmd){ program.push(cmd); renderProgram(); }
+function addRepeat(n){ program.push({op:'REP', n}); renderProgram(); }
+
+function clearProgram(){ program.length=0; ip=0; renderProgram(); }
+function undoProgram(){ program.pop(); renderProgram(); }
+
+async function runProgram(stepOnce=false){
+  if(running){ toast('Program sedang berjalan'); return; }
+  running = true; ip = 0;
+  const execStack = [];
+
+  async function execToken(tok){
+    if(typeof tok==='string'){
+      if(tok==='F'){ if(stepForward()===false) await sleep(250); else await sleep(260); }
+      if(tok==='B'){ if(stepForward(true)===false) await sleep(250); else await sleep(260); }
+      if(tok==='L'){ rotate(-1); await sleep(150); }
+      if(tok==='R'){ rotate(1); await sleep(150); }
+      if(tok==='D'){ await dance(); }
+    } else if(tok && tok.op==='REP'){
+      for(let i=0;i<tok.n;i++){
+        for(const inner of program.slice(0,ip)){} // no-op: keep compatibility if needed
+      }
+    }
+  }
+
+  while(ip<program.length){
+    const tok = program[ip];
+    if(typeof tok==='object' && tok.op==='REP'){
+      // repeat applies to the immediate previous command if exists
+      if(ip===0){ toast('Tambahkan perintah sebelum Ulangi'); ip++; continue; }
+      const prev = program[ip-1];
+      const n = tok.n;
+      for(let i=1;i<n;i++){
+        await execToken(prev);
+        if(!running) break;
+      }
+      ip++;
+      continue;
+    }
+
+    await execToken(tok);
+    ip++;
+    if(stepOnce){ running=false; break; }
+  }
+  running=false;
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function dance(){
+  const seq = ['L','R','L','R','L'];
+  for(const s of seq){ if(s==='L') rotate(-1); else rotate(1); await sleep(110); }
+}
+
+// ======= UI Wiring =======
+function wire(){
+  // Tabs
+  $$('.tab').forEach(b=>b.addEventListener('click',()=>{
+    $$('.tab').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    const t=b.dataset.tab;
+    $('#tab-play').style.display = t==='play'? 'flex':'none';
+    $('#tab-code').style.display = t==='code'? 'flex':'none';
+  }));
+
+  // Play buttons
+  $('#btnForward').addEventListener('click',()=>stepForward());
+  $('#btnBack').addEventListener('click',()=>stepForward(true));
+  $('#btnLeft').addEventListener('click',()=>rotate(-1));
+  $('#btnRight').addEventListener('click',()=>rotate(1));
+  $('#btnRotateL').addEventListener('click',()=>rotate(-1));
+  $('#btnRotateR').addEventListener('click',()=>rotate(1));
+  $('#btnDance').addEventListener('click',()=>dance());
+  $('#btnRestart').addEventListener('click',()=>loadLevel(levelIdx));
+  $('#resetBtn').addEventListener('click',()=>loadLevel(levelIdx));
+
+  // Touch support is inherent (buttons), but also allow swipe to move forward
+  let touchStart=null;
+  canvas.addEventListener('touchstart',e=>{ touchStart = e.touches[0]; });
+  canvas.addEventListener('touchend',e=>{
+    if(!touchStart) return; const t=e.changedTouches[0];
+    const dx=t.clientX-touchStart.clientX, dy=t.clientY-touchStart.clientY;
+    if(Math.hypot(dx,dy)<18){ stepForward(); return; }
+    if(Math.abs(dx)>Math.abs(dy)) rotate(dx>0?1:-1); else stepForward(dy>0?true:false);
+    touchStart=null;
+  });
+
+  // Code buttons
+  $$('#tab-code [data-cmd]').forEach(btn=>btn.addEventListener('click',()=>addCmd(btn.dataset.cmd)));
+  $$('#tab-code [data-repeat]').forEach(btn=>btn.addEventListener('click',()=>addRepeat(+btn.dataset.repeat)));
+  $('#runBtn').addEventListener('click',()=>runProgram(false));
+  $('#stepBtn').addEventListener('click',()=>runProgram(true));
+  $('#clearBtn').addEventListener('click',clearProgram);
+  $('#undoBtn').addEventListener('click',undoProgram);
+  $('#programView').addEventListener('click',e=>{
+    const i = e.target.dataset.i; if(i!==undefined){ program.splice(+i,1); renderProgram(); }
+  });
+}
+
+// ======= Resize handling (keep canvas square, crisp) =======
+function handleResize(){
+  // keep internal resolution at 64*8 = 512 or 64*cols
+  canvas.width = TILE*cols; canvas.height = TILE*rows; draw();
+}
+window.addEventListener('resize', handleResize);
+
+// ======= Boot =======
+init(); wire(); handleResize(); draw();
+</script>
+</body>
+</html>

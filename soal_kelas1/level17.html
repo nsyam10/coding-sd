@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>Level 17 – Klik Huruf</title>
+<style>
+  :root{
+    --green:#22c55e; --blue:#3b82f6; --orange:#f59e0b;
+    --bg1:#d4ffd1; --bg2:#f0f9ff; --card:#ffffff;
+    --shadow:0 8px 16px rgba(0,0,0,.08);
+
+    /* ukuran tombol huruf (akan disesuaikan via media query) */
+    --btn-size:72px;
+    --btn-font:1.6rem;
+    --card-radius:18px;
+    --card-pad:14px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Comic Sans MS","Poppins",cursive,sans-serif}
+  html,body{height:100%}
+  body{
+    min-height:100vh; display:flex; flex-direction:column;
+    background:linear-gradient(180deg,var(--bg1),var(--bg2)); color:#263238;
+    -webkit-tap-highlight-color: transparent; overscroll-behavior-y:contain;
+  }
+
+  /* ===== Header ringkas (Back + Suara) ===== */
+  header{
+    background:linear-gradient(90deg,var(--green),var(--blue));
+    color:#fff; padding:12px 12px calc(10px + env(safe-area-inset-bottom,0));
+    box-shadow:0 6px 12px rgba(0,0,0,.1);
+  }
+  .topbar{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px}
+  .chip-btn{border:none; border-radius:999px; padding:8px 12px; font-weight:900; cursor:pointer; background:#ffffff22; color:#fff}
+  .chip-btn:hover{background:#ffffff33}
+  .sound-toggle.on{background:#22c55e} .sound-toggle.off{background:#94a3b8}
+  header h1{font-size:1.28rem; text-align:center; text-shadow:2px 2px 0 rgba(255,255,255,.2)}
+  header p{opacity:.95; text-align:center; font-size:.95rem; margin-top:2px}
+
+  /* ===== Konten & kartu ===== */
+  main{flex:1; width:100%; max-width:1000px; margin:0 auto; padding:14px}
+  .container{
+    background:var(--card); border:4px solid #4caf50; border-radius:var(--card-radius);
+    padding:var(--card-pad); box-shadow:var(--shadow);
+  }
+  .subtitle{color:var(--orange); text-align:center; font-size:1.02rem; margin:2px 0 10px}
+  .instructions{background:#e8f5e9; border:3px dashed #4caf50; border-radius:12px; padding:10px; text-align:center; margin-bottom:12px}
+
+  /* Progress */
+  .progress-wrap{background:#e8f5e9; border:3px solid #4caf50; border-radius:12px; padding:10px; text-align:center; margin-bottom:12px}
+  .bar-outer{height:20px; background:#e0e0e0; border-radius:12px; overflow:hidden; margin-top:6px}
+  .bar{height:100%; width:0%; background:linear-gradient(90deg,#22c55e,#3b82f6); color:#fff; font-weight:900; line-height:20px; transition:width .35s}
+
+  /* ===== GRID SOAL – dirancang untuk mobile ===== */
+  .letters-grid{
+    display:grid; gap:12px;
+  }
+  @media(min-width:660px){
+    .letters-grid{grid-template-columns:1fr 1fr}
+  }
+
+  /* ===== KARTU SOAL (div soalnya) ===== */
+  .letter-item{
+    background:#f8fff5;           /* lebih cerah untuk anak */
+    border:3px solid #b7e4b5;
+    border-radius:14px;
+    padding:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,.05);
+    max-width:100%;               /* penting: tidak boleh lebih dari lebar layar */
+    overflow:hidden;              /* rapikan isi agar tidak keluar kartu */
+    transition:transform .2s;
+  }
+  .letter-item:hover{transform:translateY(-2px)}
+  .letter-item.completed{background:#e8fbe8; border-color:#22c55e}
+
+  /* Judul Soal – hemat ruang, responsif */
+  .soal-title{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    margin-bottom:8px; line-height:1.2;
+  }
+  .badge{background:#22c55e; color:#fff; font-weight:900; border-radius:999px; padding:4px 10px}
+  .target-label{font-weight:900}
+  .target-text{
+    background:#fffde7; border:2px dashed #ffd54f; padding:4px 10px; border-radius:10px;
+    color:#b45309; font-weight:900; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
+  /* Deretan huruf – satu baris, bisa digeser, muat layar mobile */
+  .letter-options{
+    display:flex; flex-wrap:nowrap; align-items:center; gap:10px;
+    overflow-x:auto; overflow-y:hidden; padding:6px 2px;
+    scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; margin-bottom:6px;
+    max-width:100%;
+  }
+  .letter-options::-webkit-scrollbar{height:8px}
+  .letter-options::-webkit-scrollbar-thumb{background:#cbd5e1; border-radius:999px}
+  .letter-options::-webkit-scrollbar-track{background:transparent}
+
+  .letter-button{
+    flex:0 0 auto; width:var(--btn-size); height:var(--btn-size);
+    border:none; border-radius:50%;
+    background:#dbeafe; color:#1e40af; font-weight:900; font-size:var(--btn-font); cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.12); transition:transform .12s, box-shadow .12s;
+    scroll-snap-align:start;
+  }
+  .letter-button:active{transform:scale(.96)}
+  .letter-button:hover{transform:scale(1.05)}
+
+  .scroll-note{font-size:.82rem; color:#64748b; text-align:center; margin-top:2px; display:none}
+  @media(max-width:520px){ .scroll-note{display:block} }
+
+  .selected-letters{
+    min-height:40px; background:#e3f2fd; border:2px solid #bbdefb; border-radius:12px;
+    padding:6px; display:flex; align-items:center; gap:6px; justify-content:center; flex-wrap:wrap; max-width:100%;
+  }
+  .sel-chip{display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; padding:0 8px; background:#bbdefb; color:#0f3b8c; border-radius:10px; font-weight:900; font-size:1.05rem}
+  .reset-button{background:#f59e0b; color:#fff; border:none; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:900; margin-top:8px; width:max-content}
+
+  /* Aksi bawah */
+  .actions{display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:8px}
+  .btn-main{width:100%; max-width:320px; border:none; border-radius:14px; padding:12px; font-size:1.02rem; font-weight:900; color:#fff; cursor:pointer; box-shadow:0 6px 14px rgba(0,0,0,.15)}
+  .btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+  .btn-orange{background:linear-gradient(135deg,#f59e0b,#f97316)}
+  .btn-next{display:none; width:100%; max-width:320px; border-radius:50px; padding:12px; text-align:center; text-decoration:none; color:#fff; font-weight:900; background:linear-gradient(135deg,#22c55e,#3b82f6); box-shadow:0 6px 16px rgba(0,0,0,.25),0 0 14px rgba(59,130,246,.5); animation:bounce 1.1s infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+  .feedback{display:none; text-align:center; font-weight:900; margin-top:10px; padding:10px; border-radius:12px}
+  .correct{background:#d4edda; color:#155724; border:2px solid #c3e6cb}
+  .incorrect{background:#f8d7da; color:#721c24; border:2px solid #f5c6cb}
+
+  /* Toast + Confetti */
+  .toast{position:fixed; top:16px; right:16px; padding:12px 16px; border-radius:10px; color:#fff; font-weight:900; box-shadow:0 4px 10px rgba(0,0,0,.2); opacity:0; transform:translateX(100%); transition:.35s; z-index:1000}
+  .toast.show{opacity:1; transform:translateX(0)}
+  .toast.success{background:#22c55e} .toast.error{background:#ef4444}
+  .celebration{position:fixed; inset:0; pointer-events:none; z-index:900; display:none}
+  .confetti{position:absolute; width:12px; height:12px; background:red; opacity:.85; animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(100vh) rotate(720deg); opacity:0}}
+
+  /* Footer */
+  footer{margin-top:16px; text-align:center; color:#555; padding:12px; font-size:.9rem}
+
+  /* ======= PENYESUAIAN MOBILE KECIL ======= */
+  @media (max-width:480px){
+    :root{ --btn-size:62px; --btn-font:1.45rem; --card-radius:16px; --card-pad:12px }
+    .soal-title{gap:6px}
+    .container{padding:var(--card-pad)}
+    .letter-item{padding:10px}
+  }
+  @media (max-width:360px){
+    :root{ --btn-size:56px; --btn-font:1.35rem; --card-radius:14px; --card-pad:10px }
+    .letter-item{padding:9px}
+  }
+</style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="topbar">
+      <button id="backBtn" class="chip-btn">⬅ Back</button>
+      <button id="soundBtn" class="chip-btn sound-toggle on">🔊 Suara: ON</button>
+    </div>
+    <h1>Level 17 – Klik Huruf</h1>
+    <p>Klik huruf untuk membentuk kata target</p>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <div class="container">
+      <p class="subtitle">Seru dan mudah untuk anak SD!</p>
+      <div class="instructions">Instruksi: Klik huruf secara berurutan untuk membentuk <b>kata target</b>.</div>
+
+      <div class="progress-wrap">
+        <div><b>Progres:</b> <span id="progress-count">0</span>/10</div>
+        <div class="bar-outer"><div id="progress-bar" class="bar">0%</div></div>
+      </div>
+
+      <div id="letters-container" class="letters-grid"></div>
+
+      <div class="actions">
+        <button id="checkAll" class="btn-main btn-blue">✔️ Cek Jawaban</button>
+        <button id="restartAll" class="btn-main btn-orange">🔄 Restart Level</button>
+        <a id="next" href="level18.html" class="btn-next">▶️ Next Level</a>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+    </div>
+  </main>
+
+  <footer>Game Edukasi Huruf – Level 17</footer>
+
+  <!-- Overlays -->
+  <div class="celebration" id="celebration"></div>
+  <div class="toast" id="toast"></div>
+
+<script>
+  /* Soal */
+  const letterQuestions = [
+    {target:"CODE",    options:["C","O","D","E","A"],           correctOrder:[0,1,2,3]},
+    {target:"PROGRAM", options:["P","R","O","G","A","M"],       correctOrder:[0,1,2,3,1,4,5]},
+    {target:"CODING",  options:["C","O","D","I","N","G"],       correctOrder:[0,1,2,3,4,5]},
+    {target:"DESAIN",  options:["D","E","S","A","I","N"],       correctOrder:[0,1,2,3,4,5]},
+    {target:"GAME",    options:["G","A","M","E","O"],           correctOrder:[0,1,2,3]},
+    {target:"BOOK",    options:["B","O","K","C","D"],           correctOrder:[0,1,1,2]},
+    {target:"STAR",    options:["S","T","A","R","M"],           correctOrder:[0,1,2,3]},
+    {target:"MOON",    options:["M","O","N","P","Q"],           correctOrder:[0,1,1,2]},
+    {target:"CLOUD",   options:["C","L","O","U","D"],           correctOrder:[0,1,2,3,4]},
+    {target:"ITEM",    options:["I","T","E","M","A"],           correctOrder:[0,1,2,3]}
+  ];
+
+  let correctAnswers = 0;
+  let selectedLetters = [];
+  let completedQuestions = new Array(letterQuestions.length).fill(false);
+
+  /* Suara */
+  let audioCtx=null, soundOn=true;
+  function ensureAudio(){ if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } }
+  function playTone(f=540,d=.1,type='sine',v=.2, glide=null){
+    if(!soundOn) return;
+    ensureAudio();
+    const t0=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t0); if(glide) o.frequency.linearRampToValueAtTime(glide, t0+d);
+    g.gain.setValueAtTime(0.0001,t0); g.gain.linearRampToValueAtTime(v, t0+.01); g.gain.exponentialRampToValueAtTime(0.0001, t0+d);
+    o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0+d+.02);
+  }
+  const sClick=()=>playTone(560,.07,'square',.14);
+  const sRight=()=>{ playTone(700,.09,'triangle',.2); setTimeout(()=>playTone(900,.12,'triangle',.2),110); };
+  const sWrong=()=>playTone(230,.18,'sawtooth',.22,160);
+  const sWin=()=>{ playTone(523,.12,'sine',.22); setTimeout(()=>playTone(659,.14,'sine',.22),130); setTimeout(()=>playTone(784,.18,'sine',.24),280); };
+
+  /* Util */
+  function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+  function arraysEqual(a,b){ if(a.length!==b.length) return false; for(let i=0;i<a.length;i++){ if(a[i]!==b[i]) return false; } return true; }
+  function showToast(msg,type){ const t=document.getElementById('toast'); t.textContent=msg; t.className=`toast ${type} show`; setTimeout(()=>{ t.className='toast'; }, 2200); }
+  function confetti(){ const c=document.getElementById('celebration'); c.style.display='block'; c.innerHTML=''; for(let i=0;i<70;i++){ const d=document.createElement('div'); d.className='confetti'; d.style.left=Math.random()*100+'vw'; d.style.background=`hsl(${Math.random()*360},100%,50%)`; d.style.animationDuration=(Math.random()*3+2)+'s'; c.appendChild(d);} setTimeout(()=>{ c.style.display='none'; }, 3800); }
+
+  /* Render */
+  function generateLetterQuestions(){
+    const container=document.getElementById('letters-container');
+    container.innerHTML='';
+    letterQuestions.forEach((q,idx)=>{
+      const item=document.createElement('div');
+      item.className='letter-item'; item.id=`letter-${idx}`;
+
+      const shuffled=shuffle([...q.options.map((o,i)=>({o,i}))]);
+      const optionsHTML=shuffled.map(p=>`<button class="letter-button" data-q="${idx}" data-i="${p.i}" aria-label="huruf ${p.o}">${p.o}</button>`).join('');
+
+      item.innerHTML=`
+        <div class="soal-title">
+          <span class="badge">Soal ${idx+1}</span>
+          <span class="target-label">Kata Target:</span>
+          <span class="target-text">${q.target}</span>
+        </div>
+        <div class="letter-options">${optionsHTML}</div>
+        <div class="scroll-note">Geser ke samping jika huruf tidak muat 👉</div>
+        <div class="selected-letters" id="selected-${idx}"></div>
+        <button class="reset-button" data-reset="${idx}">Reset</button>
+      `;
+      container.appendChild(item);
+      selectedLetters[idx]=[];
+    });
+
+    // Delegasi klik huruf
+    container.addEventListener('click', onLetterClick);
+    // Reset per-soal
+    container.addEventListener('click', e=>{
+      const btn=e.target.closest('[data-reset]'); if(!btn) return;
+      sClick(); resetSelection(+btn.dataset.reset);
+    });
+  }
+
+  function onLetterClick(e){
+    const btn=e.target.closest('.letter-button'); if(!btn) return;
+    const qi=+btn.dataset.q, oi=+btn.dataset.i;
+    if(completedQuestions[qi]) return;
+    sClick();
+
+    const q=letterQuestions[qi];
+    selectedLetters[qi].push(oi);
+
+    const sel=document.getElementById(`selected-${qi}`);
+    sel.innerHTML = selectedLetters[qi].map(i=>`<span class="sel-chip">${q.options[i]}</span>`).join('');
+
+    if(selectedLetters[qi].length===q.correctOrder.length){
+      checkAnswer(qi);
+    }
+  }
+
+  function resetSelection(qi){
+    if(completedQuestions[qi]) return;
+    selectedLetters[qi]=[];
+    document.getElementById(`selected-${qi}`).innerHTML='';
+  }
+
+  function checkAnswer(qi){
+    const q=letterQuestions[qi];
+    const ok=arraysEqual(selectedLetters[qi], q.correctOrder);
+    if(ok){
+      document.getElementById(`letter-${qi}`).classList.add('completed');
+      completedQuestions[qi]=true; correctAnswers++; updateProgress(); sRight();
+      showToast(`Kata "${q.target}" benar!`, 'success');
+    }else{
+      showToast('Belum tepat, coba lagi!', 'error');
+      resetSelection(qi); sWrong();
+    }
+    updateNextButton();
+  }
+
+  function updateProgress(){
+    document.getElementById('progress-count').textContent=correctAnswers;
+    const bar=document.getElementById('progress-bar');
+    const pct=Math.round(correctAnswers/letterQuestions.length*100);
+    bar.style.width=pct+'%'; bar.textContent=pct+'%';
+  }
+
+  function allCorrect(){ return completedQuestions.every(v=>v===true); }
+  function updateNextButton(){
+    const next=document.getElementById('next');
+    if(allCorrect()){ next.style.display='block'; } else { next.style.display='none'; }
+  }
+
+  function checkAll(){
+    letterQuestions.forEach((q,i)=>{
+      if(!completedQuestions[i] && selectedLetters[i].length===q.correctOrder.length){
+        checkAnswer(i);
+      }
+    });
+
+    const fb=document.getElementById('feedback');
+    if(allCorrect()){
+      fb.className='feedback correct'; fb.style.display='block';
+      fb.textContent='Selamat! Semua benar 🎉';
+      sWin(); confetti();
+    }else{
+      const sisa=letterQuestions.length-correctAnswers;
+      fb.className='feedback incorrect'; fb.style.display='block';
+      fb.textContent=`Masih ada ${sisa} soal belum benar. Semangat!`;
+      sWrong();
+    }
+    updateNextButton();
+  }
+
+  function restartAll(){
+    correctAnswers=0;
+    selectedLetters = [];
+    completedQuestions = new Array(letterQuestions.length).fill(false);
+    updateProgress();
+    document.getElementById('feedback').style.display='none';
+    document.getElementById('next').style.display='none';
+    generateLetterQuestions();
+  }
+
+  /* Events */
+  document.getElementById('checkAll').addEventListener('click', ()=>{ sClick(); checkAll(); });
+  document.getElementById('restartAll').addEventListener('click', ()=>{ sClick(); restartAll(); });
+  document.getElementById('backBtn').addEventListener('click', ()=>{ sClick(); location.href='course.html'; });
+
+  const soundBtn=document.getElementById('soundBtn');
+  soundBtn.addEventListener('click', ()=>{
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+    soundBtn.classList.toggle('on', soundOn);
+    soundBtn.classList.toggle('off', !soundOn);
+    if(soundOn) sClick();
+  });
+
+  window.addEventListener('load', ()=>{
+    generateLetterQuestions();
+    updateProgress();
+    updateNextButton();
+    window.addEventListener('pointerdown', ()=>{
+      ensureAudio();
+      if(audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+    }, {once:true});
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Laboratory Coding Anak SD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --secondary: #00C6B9;
+      --accent: #FFD166;
+      --dark: #2A2D43;
+      --light: #F7F9FF;
+      --success: #06D6A0;
+      --danger: #EF476F;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", "Nunito", sans-serif;
+      background: linear-gradient(135deg, #e0f7ff 0%, #ffe6f2 100%);
+      margin: 0;
+      padding: 0;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    header {
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      text-align: center;
+      padding: 25px 20px;
+      border-bottom: 8px solid var(--accent);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><circle cx="20" cy="20" r="5" fill="white" opacity="0.2"/><circle cx="50" cy="50" r="7" fill="white" opacity="0.2"/><circle cx="80" cy="80" r="5" fill="white" opacity="0.2"/></svg>');
+    }
+    
+    h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      text-shadow: 2px 2px 0px var(--dark);
+      animation: bounce 2s infinite;
+      position: relative;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    nav {
+      background: var(--dark);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    nav a {
+      color: white;
+      text-decoration: none;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      transition: all 0.3s;
+      font-weight: bold;
+      border-radius: 0 0 8px 8px;
+      flex: 1;
+      justify-content: center;
+      min-width: 120px;
+    }
+    
+    nav a i {
+      margin-right: 8px;
+    }
+    
+    nav a:hover {
+      background: var(--accent);
+      color: var(--dark);
+      transform: translateY(4px);
+    }
+    
+    main {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+    
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      padding: 25px;
+      margin-bottom: 30px;
+      border: 4px solid var(--accent);
+      transition: transform 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100"><circle cx="20" cy="20" r="5" fill="%23FF6B35" opacity="0.1"/><circle cx="50" cy="50" r="7" fill="%2300C6B9" opacity="0.1"/><circle cx="80" cy="80" r="5" fill="%23FFD166" opacity="0.1"/></svg>');
+      opacity: 0.5;
+      z-index: 0;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .card h2 {
+      color: var(--dark);
+      border-bottom: 3px dashed var(--secondary);
+      padding-bottom: 10px;
+      margin-top: 0;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .btn {
+      background: linear-gradient(to bottom, var(--primary), #FF8E53);
+      color: white;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 8px 4px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .btn i {
+      margin-right: 8px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 0 rgba(0,0,0,0.1);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(to bottom, var(--secondary), #00D9B8);
+    }
+    
+    .btn-accent {
+      background: linear-gradient(to bottom, var(--accent), #FFDF8E);
+      color: var(--dark);
+    }
+    
+    pre {
+      background: #f7f7f7;
+      padding: 15px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 14px;
+      border: 2px solid #eee;
+      position: relative;
+      z-index: 1;
+    }
+    
+    #output, #angka, #tebakan-hasil {
+      margin-top: 15px;
+      font-weight: bold;
+      font-size: 20px;
+      color: var(--dark);
+      padding: 15px;
+      border-radius: 12px;
+      background: #f0f8ff;
+      text-align: center;
+      border: 2px dashed var(--secondary);
+      position: relative;
+      z-index: 1;
+    }
+    
+    #box {
+      width: 70px;
+      height: 70px;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      position: relative;
+      margin: 20px auto;
+      border-radius: 12px;
+      transition: all 0.5s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      border: 3px solid white;
+    }
+    
+    input[type="number"] {
+      padding: 12px;
+      border-radius: 50px;
+      border: 2px solid var(--secondary);
+      font-size: 16px;
+      text-align: center;
+      width: 100px;
+      margin-right: 10px;
+      font-family: "Comic Sans MS", sans-serif;
+    }
+    
+    #teks-belajar {
+      transition: all 0.3s;
+      padding: 15px;
+      border-radius: 12px;
+      background: #f9f9f9;
+      text-align: center;
+      border: 2px dashed var(--primary);
+      font-weight: bold;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 15px 0;
+      position: relative;
+      z-index: 1;
+    }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+      border-top: 8px solid var(--accent);
+    }
+    
+    /* Animasi karakter */
+    .character {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 80px;
+      height: 80px;
+      z-index: 99;
+      pointer-events: none;
+      font-size: 60px;
+      animation: float 6s ease-in-out infinite;
+      text-align: center;
+      filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3));
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    
+    /* Responsif untuk mobile */
+    @media (max-width: 768px) {
+      body { 
+        font-size: 16px; 
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      h2 { 
+        font-size: 1.5rem; 
+      }
+      
+      .btn { 
+        font-size: 16px; 
+        padding: 16px 20px; 
+        margin: 8px 2px;
+        width: 100%;
+      }
+      
+      pre { 
+        font-size: 14px; 
+        padding: 12px;
+      }
+      
+      nav a { 
+        padding: 12px 10px; 
+        font-size: 14px; 
+        flex: 1 0 33%;
+        text-align: center;
+        min-width: unset;
+      }
+      
+      nav a i {
+        margin-right: 4px;
+      }
+      
+      .card {
+        padding: 20px 15px;
+        margin-bottom: 20px;
+      }
+      
+      .controls {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      
+      input[type="number"] {
+        margin-bottom: 10px;
+        width: 100%;
+        max-width: 150px;
+        padding: 10px;
+      }
+      
+      .character {
+        width: 60px;
+        height: 60px;
+        bottom: 10px;
+        right: 10px;
+        font-size: 50px;
+      }
+      
+      #box {
+        width: 60px;
+        height: 60px;
+      }
+      
+      #output, #angka, #tebakan-hasil {
+        font-size: 18px;
+        padding: 12px;
+      }
+      
+      .btn-back {
+        min-width: 180px;
+        margin: 8px auto;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      nav a {
+        flex: 1 0 50%;
+        font-size: 12px;
+        padding: 10px 5px;
+      }
+      
+      nav a i {
+        display: none;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .card {
+        border-radius: 15px;
+        padding: 15px 12px;
+      }
+      
+      .btn {
+        padding: 14px 16px;
+        font-size: 15px;
+      }
+      
+      .character {
+        width: 50px;
+        height: 50px;
+        font-size: 40px;
+      }
+      
+      .btn-back {
+        min-width: 160px;
+        font-size: 14px;
+      }
+    }
+    
+    /* Efek confetti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background-color: var(--accent);
+      opacity: 0;
+      z-index: 1000;
+      animation: confetti-fall 5s ease-in-out;
+    }
+    
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(1000px) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    /* Add to your existing button styles */
+    .btn-back {
+      background: linear-gradient(to bottom, var(--primary), #FF8E53);
+      margin: 10px auto;
+      min-width: 200px;
+    }
+
+    /* Update media queries for back button */
+    @media (max-width: 768px) {
+      .btn-back {
+        min-width: 180px;
+        margin: 8px auto;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .btn-back {
+        min-width: 160px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Laboratory Coding Anak SD</h1>
+    <p>Belajar Coding Sambil Bermain 🎮</p>
+  </header>
+
+  <!-- Menu Navigasi -->
+  <nav>
+    <a href="#materi1"><i class="fas fa-font"></i> Teks</a>
+    <a href="#materi2"><i class="fas fa-palette"></i> Warna</a>
+    <a href="#materi3"><i class="fas fa-calculator"></i> Hitungan</a>
+    <a href="#materi4"><i class="fas fa-question-circle"></i> Tebak</a>
+    <a href="#materi5"><i class="fas fa-text-height"></i> Ukuran</a>
+    <a href="#materi6"><i class="fas fa-square"></i> Kotak</a>
+  </nav>
+
+  <div style="text-align: center; padding: 15px;">
+    <button class="btn btn-back" onclick="window.location.href='../menu/laboratory.html'">
+      <i class="fas fa-arrow-left"></i> Kembali ke Menu
+    </button>
+  </div>
+
+  <main>
+    <!-- Materi 1 -->
+    <section class="card" id="materi1">
+      <h2><i class="fas fa-font"></i> Menampilkan Teks</h2>
+      <p>Kita bisa menampilkan teks dengan <code>document.write()</code> atau mengganti isi halaman.</p>
+      <div class="controls">
+        <button class="btn" onclick="showText()"><i class="fas fa-magic"></i> Tampilkan Teks</button>
+      </div>
+      <p id="output"></p>
+    </section>
+
+    <!-- Materi 2 -->
+    <section class="card" id="materi2">
+      <h2><i class="fas fa-palette"></i> Mengubah Warna Latar</h2>
+      <p>Kita bisa mengubah warna background dengan JavaScript.</p>
+      <div class="controls">
+        <button class="btn" onclick="changeColor('#FF9AA2')"><i class="fas fa-paint-roller"></i> Merah Muda</button>
+        <button class="btn btn-secondary" onclick="changeColor('#B5EAD7')"><i class="fas fa-paint-roller"></i> Hijau Mint</button>
+        <button class="btn" onclick="changeColor('#C7CEEA')"><i class="fas fa-paint-roller"></i> Biru Lembut</button>
+        <button class="btn btn-accent" onclick="changeColor('#FFDAC1')"><i class="fas fa-paint-roller"></i> Oranye</button>
+      </div>
+    </section>
+
+    <!-- Materi 3 -->
+    <section class="card" id="materi3">
+      <h2><i class="fas fa-calculator"></i> Membuat Hitungan</h2>
+      <p>Kita bisa membuat tombol untuk menambah angka seperti kalkulator kecil.</p>
+      <div class="controls">
+        <button class="btn" onclick="tambah()"><i class="fas fa-plus"></i> Tambah Angka</button>
+        <button class="btn btn-secondary" onclick="resetAngka()"><i class="fas fa-redo"></i> Reset</button>
+      </div>
+      <p id="angka">0</p>
+    </section>
+
+    <!-- Materi 4 -->
+    <section class="card" id="materi4">
+      <h2><i class="fas fa-question-circle"></i> Tebak Angka</h2>
+      <p>Komputer memilih angka 1–5, coba tebak!</p>
+      <div class="controls">
+        <input type="number" id="tebakan" min="1" max="5" placeholder="1-5">
+        <button class="btn" onclick="tebak()"><i class="fas fa-bullseye"></i> Tebak!</button>
+      </div>
+      <p id="tebakan-hasil"></p>
+    </section>
+
+    <!-- Materi 5 -->
+    <section class="card" id="materi5">
+      <h2><i class="fas fa-text-height"></i> Ubah Ukuran Teks</h2>
+      <p>Kita bisa memperbesar atau memperkecil teks dengan tombol.</p>
+      <p id="teks-belajar">Halo, Aku suka belajar coding!</p>
+      <div class="controls">
+        <button class="btn" onclick="ubahUkuran(2)"><i class="fas fa-search-plus"></i> Perbesar</button>
+        <button class="btn" onclick="ubahUkuran(-2)"><i class="fas fa-search-minus"></i> Perkecil</button>
+        <button class="btn btn-secondary" onclick="resetUkuran()"><i class="fas fa-redo"></i> Reset Ukuran</button>
+      </div>
+    </section>
+
+    <!-- Materi 6 -->
+    <section class="card" id="materi6">
+      <h2><i class="fas fa-square"></i> Gerakkan Kotak</h2>
+      <p>Kita bisa menggerakkan kotak ke kanan dan kiri dengan tombol.</p>
+      <div id="box"></div>
+      <div class="controls">
+        <button class="btn" onclick="gerak(-20)"><i class="fas fa-arrow-left"></i> Kiri</button>
+        <button class="btn" onclick="gerak(20)"><i class="fas fa-arrow-right"></i> Kanan</button>
+        <button class="btn btn-secondary" onclick="resetPosisi()"><i class="fas fa-redo"></i> Reset Posisi</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - Laboratorium Coding Anak SD</p>
+  </footer>
+
+  <div class="character">🤖</div>
+
+  <script>
+    // Materi 1
+    function showText() {
+      const messages = [
+        "Halo, Aku sedang belajar coding!",
+        "Wah, seru banget belajar coding!",
+        "Aku jadi bisa bikin website keren!",
+        "Coding itu seperti menyusun puzzle!",
+        "Yes! Aku berhasil membuat teks muncul!"
+      ];
+      const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+      document.getElementById("output").innerHTML = randomMessage;
+      createConfetti(10);
+    }
+
+    // Materi 2
+    function changeColor(color) {
+      document.body.style.background = color;
+      createConfetti(5);
+    }
+
+    // Materi 3
+    let angka = 0;
+    function tambah() {
+      angka++;
+      document.getElementById("angka").innerHTML = angka;
+      if (angka % 5 === 0) {
+        document.getElementById("angka").style.color = "#FF6B35";
+        document.getElementById("angka").style.fontSize = (24 + angka) + "px";
+        createConfetti(5);
+      }
+    }
+    
+    function resetAngka() {
+      angka = 0;
+      document.getElementById("angka").innerHTML = angka;
+      document.getElementById("angka").style.color = "#2A2D43";
+      document.getElementById("angka").style.fontSize = "20px";
+    }
+
+    // Materi 4
+    function tebak() {
+      let angkaRandom = Math.floor(Math.random() * 5) + 1;
+      let tebakan = document.getElementById("tebakan").value;
+      let hasil = document.getElementById("tebakan-hasil");
+      
+      if (tebakan == angkaRandom) {
+        hasil.innerHTML = "✅ Betul! Angkanya " + angkaRandom + "! Kamu hebat!";
+        hasil.style.color = "#06D6A0";
+        document.getElementById("tebakan").value = "";
+        createConfetti(20);
+      } else {
+        hasil.innerHTML = "❌ Salah. Angkanya " + angkaRandom + ". Coba lagi!";
+        hasil.style.color = "#EF476F";
+      }
+    }
+
+    // Materi 5
+    let ukuran = 18;
+    function ubahUkuran(n) {
+      ukuran += n;
+      if (ukuran < 12) ukuran = 12;
+      if (ukuran > 40) ukuran = 40;
+      document.getElementById("teks-belajar").style.fontSize = ukuran + "px";
+    }
+    
+    function resetUkuran() {
+      ukuran = 18;
+      document.getElementById("teks-belajar").style.fontSize = ukuran + "px";
+    }
+
+    // Materi 6
+    let posisi = 0;
+    function gerak(n) {
+      posisi += n;
+      document.getElementById("box").style.left = posisi + "px";
+    }
+    
+    function resetPosisi() {
+      posisi = 0;
+      document.getElementById("box").style.left = posisi + "px";
+    }
+    
+    // Efek confetti
+    function createConfetti(count) {
+      for (let i = 0; i < count; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = [
+          '#FF6B35', '#00C6B9', '#FFD166', '#EF476F', '#06D6A0'
+        ][Math.floor(Math.random() * 5)];
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        document.body.appendChild(confetti);
+        
+        // Hapus confetti setelah animasi selesai
+        setTimeout(() => {
+          confetti.remove();
+        }, 5000);
+      }
+    }
+  </script>
+</body>
+</html>

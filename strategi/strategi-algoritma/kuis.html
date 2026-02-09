@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Algoritma Dasar & Lanjutan - Anak SD</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #FF6B6B;
+  --secondary: #4ECDC4;
+  --accent: #FFE66D;
+  --dark: #292F36;
+  --light: #F7FFF7;
+  --success: #6bcb77;
+  --warning: #ffd93d;
+  --danger: #ff6b6b;
+  --blue: #4dabf7;
+  --purple: #9b5de5;
+  --pink: #f15bb5;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body { 
+  font-family: 'Fredoka', sans-serif; 
+  background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 50%, #a1c4fd 100%);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  margin: 0; 
+  text-align: center;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes gradientBG {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.header {
+  background: linear-gradient(135deg, var(--primary), var(--pink));
+  padding: 25px;
+  border-radius: 0 0 30px 30px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  margin-bottom: 30px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, var(--accent), var(--secondary), var(--blue));
+}
+
+h1 { 
+  margin: 0; 
+  color: white; 
+  font-size: 2.5rem; 
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #fff;
+  font-size: 1.2rem;
+  margin-top: 5px;
+  text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+  font-weight: 500;
+}
+
+.container { 
+  max-width: 800px; 
+  margin: 0 auto; 
+  padding: 25px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 25px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+}
+
+.container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(to right, var(--primary), var(--secondary), var(--blue));
+  z-index: 1;
+}
+
+.question { 
+  font-size: 1.5rem; 
+  margin: 25px 0;
+  color: var(--primary);
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #fff;
+  line-height: 1.4;
+}
+
+#options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin: 30px 0;
+}
+
+button {
+  margin: 0;
+  padding: 18px 25px;
+  font-size: 1.1rem;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex: 1;
+  min-width: 220px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  position: relative;
+  overflow: hidden;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+}
+
+button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.2);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+
+button:hover::after {
+  transform: translateX(0);
+}
+
+button:hover { 
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.option-btn {
+  background: linear-gradient(to right, var(--blue), var(--purple));
+  color: white;
+}
+
+.correct { 
+  background: linear-gradient(to right, var(--success), #4caf50) !important; 
+  color: white;
+  animation: pulse 0.5s;
+}
+
+.wrong { 
+  background: linear-gradient(to right, var(--danger), #f44336) !important; 
+  color: white;
+  animation: shake 0.5s;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+#nextBtn { 
+  display: none; 
+  background: linear-gradient(to right, var(--primary), var(--pink));
+  color: white;
+  font-size: 1.2rem;
+  margin: 25px auto;
+  padding: 16px 35px;
+  border-radius: 50px;
+  font-weight: bold;
+  box-shadow: 0 6px 15px rgba(255,154,158,0.4);
+  min-width: 280px;
+}
+
+#feedback { 
+  font-size: 1.2rem; 
+  margin: 25px 0;
+  min-height: 40px;
+  padding: 18px;
+  background: rgba(107, 203, 119, 0.1);
+  border-radius: 15px;
+  border-left: 5px solid var(--success);
+  text-align: center;
+  line-height: 1.5;
+}
+
+#score { 
+  font-size: 2.5rem; 
+  font-weight: bold; 
+  margin: 35px 0;
+  color: var(--primary);
+  text-shadow: 2px 2px 0 #fff;
+  padding: 25px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 20px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  line-height: 1.4;
+}
+
+#nextLevelButtons {
+  display: none;
+  margin-top: 35px;
+  padding: 30px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 25px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+#nextLevelButtons h2 {
+  color: var(--primary);
+  margin-bottom: 25px;
+  text-shadow: 1px 1px 0 #fff;
+  font-size: 1.8rem;
+}
+
+.level-btn {
+  background: linear-gradient(to right, var(--primary), var(--blue));
+  color: white;
+  font-weight: bold;
+  margin: 12px;
+  padding: 16px 28px;
+  border-radius: 50px;
+  min-width: 200px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+  font-size: 1rem;
+}
+
+.progress-container {
+  width: 100%;
+  height: 22px;
+  background: #f0f0f0;
+  border-radius: 12px;
+  margin: 25px 0;
+  overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(to right, var(--primary), var(--secondary), var(--blue));
+  border-radius: 12px;
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+.character {
+  font-size: 60px;
+  margin: 20px 0;
+  animation: bounce 2s infinite;
+  filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+.stars {
+  display: flex;
+  justify-content: center;
+  margin: 20px 0;
+  font-size: 35px;
+  color: var(--warning);
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+/* Footer Styles */
+footer {
+  margin-top: 40px;
+  padding: 25px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.footer-content {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.footer-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 14px 28px;
+  border-radius: 16px;
+  background: linear-gradient(to right, var(--primary), var(--secondary));
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.footer-back-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(to right, var(--secondary), var(--primary));
+}
+
+/* Celebration effect */
+.celebration {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.confetti {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--primary);
+  opacity: 0.8;
+  border-radius: 50%;
+}
+
+/* Responsive */
+@media(max-width:768px){
+  h1 { font-size: 2rem; }
+  .question { font-size: 1.3rem; }
+  button { font-size: 1rem; padding: 16px 20px; min-width: 180px; }
+  #nextBtn { font-size: 1.1rem; padding: 14px 30px; min-width: 240px; }
+  #feedback { font-size: 1.1rem; }
+  #score { font-size: 2rem; }
+  .character { font-size: 50px; }
+  .container { padding: 20px; margin: 0 15px; }
+}
+
+@media(max-width:480px){
+  h1 { font-size: 1.8rem; }
+  .subtitle { font-size: 1rem; }
+  .question { font-size: 1.2rem; }
+  button { min-width: 100%; }
+  #options { gap: 15px; }
+  .level-btn { min-width: 100%; margin: 8px 0; }
+}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>🎮 Kuis Algoritma Dasar & Lanjutan</h1>
+  <div class="subtitle">Belajar logika pemrograman dengan cara yang menyenangkan!</div>
+  <div class="character">🤖</div>
+</div>
+
+<div class="container" id="quizContainer">
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="question" id="question"></div>
+  <div id="options"></div>
+  <div id="feedback"></div>
+  <button id="nextBtn"><i class="fas fa-arrow-right"></i> Pertanyaan Selanjutnya</button>
+</div>
+
+<div id="score" style="display:none;"></div>
+
+<div id="nextLevelButtons">
+  <h2>Selamat! Pilih level lanjutan 🎯</h2>
+  <div class="stars">⭐⭐⭐⭐⭐</div>
+  <button class="level-btn" onclick="startAdvanced(1)"><i class="fas fa-redo"></i> Level 1 - Loop Dasar</button>
+  <button class="level-btn" onclick="startAdvanced(2)"><i class="fas fa-cogs"></i> Level 2 - Fungsi</button>
+  <button class="level-btn" onclick="startAdvanced(3)"><i class="fas fa-layer-group"></i> Level 3 - Array</button>
+  <button class="level-btn" onclick="startAdvanced(4)"><i class="fas fa-infinity"></i> Level 4 - Rekursif</button>
+  <button class="level-btn" onclick="startAdvanced(5)"><i class="fas fa-brain"></i> Level 5 - Kompleks</button>
+</div>
+
+<footer>
+  <div class="footer-content">
+    <p><strong>Belajar Coding SD</strong> - Tempat seru untuk belajar pemrograman!</p>
+    <p>Dibuat dengan ❤️ untuk Anak SD Indonesia</p>
+  
+    <!-- Tombol Back di Footer -->
+    <a href="strategi-algoritma.html" class="footer-back-btn">
+      <i class="fas fa-arrow-left"></i> Back
+    </a>
+  </div>
+</footer>
+
+<script>
+// Soal awal (15 level)
+const quiz = [
+    { q:"Apa langkah pertama saat menyalakan komputer?", o:["Klik tombol power","Buka browser","Menyimpan file","Membuat folder"], a:"Klik tombol power", f:"Langkah pertama adalah menyalakan komputer dengan tombol power."},
+    { q:"Jika ingin mencuci tangan, urutan yang benar adalah…?", o:["Basahi tangan → Sabun → Bilas","Sabun → Bilas → Basah","Bilas → Basah → Sabun","Keringkan dulu"], a:"Basahi tangan → Sabun → Bilas", f:"Kita harus basahi tangan dulu, lalu sabun, baru dibilas."},
+    { q:"Urutkan angka dari kecil ke besar: 3,1,2", o:["1,2,3","3,2,1","2,3,1","1,3,2"], a:"1,2,3", f:"1,2,3 adalah urutan dari kecil ke besar."},
+    { q:"Perintah untuk mengulang sesuatu beberapa kali disebut…?", o:["Loop","Variabel","Fungsi","Kondisi"], a:"Loop", f:"Loop atau perulangan digunakan untuk mengulang perintah beberapa kali."},
+    { q:"Jika hujan, pakai payung. Ini contoh…?", o:["Kondisi","Perulangan","Variabel","Fungsi"], a:"Kondisi", f:"Ini contoh kondisi karena tindakan tergantung pada keadaan (hujan)."},
+    { q:"Langkah pertama membuat kue adalah…?", o:["Panaskan oven","Campur bahan","Aduk adonan","Makan kue"], a:"Campur bahan", f:"Sebelum memanggang, kita harus mencampur semua bahan dulu."},
+    { q:"Perintah ‘jika x lebih dari 5, lakukan ini’ disebut…?", o:["Kondisi","Loop","Variabel","Fungsi"], a:"Kondisi", f:"Ini disebut kondisi, karena mengeksekusi tergantung pada syarat."},
+    { q:"Jika ingin menyalakan lampu, kita tekan…?", o:["Saklar","Kabel","Colokan","Baterai"], a:"Saklar", f:"Saklar digunakan untuk menyalakan atau mematikan lampu."},
+    { q:"Urutkan langkah: bangun tidur → gosok gigi → sarapan", o:["Bangun → Gosok → Sarapan","Sarapan → Bangun → Gosok","Gosok → Bangun → Sarapan","Bangun → Sarapan → Gosok"], a:"Bangun → Gosok → Sarapan", f:"Kita mulai dari bangun tidur, lalu gosok gigi, terakhir sarapan."},
+    { q:"Langkah pertama membuat teh adalah…?", o:["Rebus air","Tambahkan gula","Tuang teh","Aduk"], a:"Rebus air", f:"Air harus direbus dulu sebelum membuat teh."},
+    { q:"Jika ingin berjalan 3 langkah maju berulang 2 kali, ini contoh…?", o:["Loop","Kondisi","Variabel","Fungsi"], a:"Loop", f:"Ini contoh perulangan karena langkah diulang 2 kali."},
+    { q:"Jika ingin memilih warna favorit, kita pakai…?", o:["Variabel","Loop","Kondisi","Fungsi"], a:"Variabel", f:"Variabel digunakan untuk menyimpan nilai, misal warna favorit."},
+    { q:"Jika ingin menyalakan TV saat ada listrik, ini contoh…?", o:["Kondisi","Loop","Variabel","Fungsi"], a:"Kondisi", f:"Menyalakan TV hanya jika ada listrik → kondisi."},
+    { q:"Jika ingin menyiram tanaman setiap hari, ini contoh…?", o:["Loop","Kondisi","Variabel","Fungsi"], a:"Loop", f:"Menyiram setiap hari adalah perulangan (loop)."},
+    { q:"Urutkan langkah membuat sandwich: roti → selai → tutup roti", o:["Roti → Selai → Tutup","Selai → Roti → Tutup","Tutup → Roti → Selai","Roti → Tutup → Selai"], a:"Roti → Selai → Tutup", f:"Urutannya adalah roti dulu, oles selai, lalu tutup roti."}
+];
+
+// Soal lanjutan 5 level (masing-masing 5 soal)
+const advancedQuizzes = {
+    1: [
+        {q:"Loop digunakan untuk…", o:["Mengulang perintah","Menyalakan lampu","Menyimpan data","Memasak"], a:"Mengulang perintah", f:"Loop digunakan untuk mengulang perintah berkali-kali."},
+        {q:"Variabel digunakan untuk…", o:["Menyimpan nilai","Membuka aplikasi","Menyalakan TV","Mencuci tangan"], a:"Menyimpan nilai", f:"Variabel adalah tempat menyimpan nilai."},
+        {q:"Kondisi if…else digunakan untuk…", o:["Menentukan aksi berdasarkan syarat","Memasak","Menulis buku","Menggambar"], a:"Menentukan aksi berdasarkan syarat", f:"If…else membantu menentukan aksi tergantung kondisi."},
+        {q:"Urutkan angka: 5,3,4,1,2", o:["1,2,3,4,5","5,4,3,2,1","2,3,1,5,4","1,3,2,5,4"], a:"1,2,3,4,5", f:"Urutan dari kecil ke besar: 1,2,3,4,5."},
+        {q:"Perintah untuk berhenti loop adalah…", o:["Break","Continue","Start","Run"], a:"Break", f:"Break digunakan untuk menghentikan loop."}
+    ],
+    2: [
+        {q:"Fungsi digunakan untuk…", o:["Mengelompokkan kode","Memasak","Berjalan","Menyimpan uang"], a:"Mengelompokkan kode", f:"Fungsi digunakan untuk mengelompokkan kode yang bisa dipanggil berkali-kali."},
+        {q:"Loop for biasanya digunakan untuk…", o:["Menjalankan perintah dengan jumlah tertentu","Memasak","Tidur","Menggambar"], a:"Menjalankan perintah dengan jumlah tertentu", f:"For loop digunakan untuk perulangan tertentu."},
+        {q:"Urutkan langkah: mandi → sikat gigi → sarapan", o:["Mandi → Sikat gigi → Sarapan","Sarapan → Mandi → Sikat gigi","Sikat gigi → Mandi → Sarapan","Mandi → Sarapan → Sikat gigi"], a:"Mandi → Sikat gigi → Sarapan", f:"Mulai dari mandi, sikat gigi, lalu sarapan."},
+        {q:"Jika x lebih dari 10, lakukan aksi A. Ini contoh…", o:["Kondisi","Loop","Variabel","Fungsi"], a:"Kondisi", f:"Ini contoh kondisi karena aksi tergantung syarat."},
+        {q:"Loop while dijalankan selama…", o:["Syarat terpenuhi","Tidur","Memasak","Makan"], a:"Syarat terpenuhi", f:"While loop dijalankan selama syarat benar."}
+    ],
+    3: [
+        {q:"Fungsi tanpa parameter artinya…", o:["Tidak menerima input","Menyimpan uang","Membuka file","Menyalakan lampu"], a:"Tidak menerima input", f:"Fungsi tanpa parameter tidak menerima input apapun."},
+        {q:"Array digunakan untuk…", o:["Menyimpan banyak data","Memasak","Tidur","Menyanyi"], a:"Menyimpan banyak data", f:"Array menyimpan banyak nilai dalam satu variabel."},
+        {q:"Loop dapat digabung dengan kondisi. Ini contoh…", o:["Loop + if","Loop + makan","Loop + tidur","Loop + musik"], a:"Loop + if", f:"Loop bisa dikombinasikan dengan if untuk kontrol lebih spesifik."},
+        {q:"Jika angka ganjil lakukan A, genap lakukan B. Ini…", o:["Kondisi","Loop","Variabel","Fungsi"], a:"Kondisi", f:"Ini contoh kondisi karena aksi tergantung syarat."},
+        {q:"Urutkan angka: 8,2,5,3", o:["2,3,5,8","8,5,3,2","5,8,2,3","3,2,5,8"], a:"2,3,5,8", f:"Urutkan dari kecil ke besar."}
+    ],
+    4: [
+        {q:"Fungsi rekursif adalah…", o:["Memanggil dirinya sendiri","Tidur","Makan","Menulis"], a:"Memanggil dirinya sendiri", f:"Fungsi rekursif memanggil dirinya sendiri."},
+        {q:"Variabel global bisa diakses…", o:["Di seluruh program","Hanya di fungsi","Hanya di loop","Hanya di kondisi"], a:"Di seluruh program", f:"Variabel global bisa diakses dari mana saja."},
+        {q:"Loop for … in biasanya digunakan untuk…", o:["Mengakses elemen array","Membaca buku","Memasak","Berjalan"], a:"Mengakses elemen array", f:"For…in digunakan untuk mengakses elemen array atau objek."},
+        {q:"Break digunakan untuk…", o:["Menghentikan loop","Menyimpan data","Menulis teks","Menyalakan lampu"], a:"Menghentikan loop", f:"Break menghentikan loop yang sedang berjalan."},
+        {q:"Urutkan angka: 7,1,4,2", o:["1,2,4,7","7,4,2,1","2,1,4,7","4,7,2,1"], a:"1,2,4,7", f:"Urutkan dari kecil ke besar."}
+    ],
+    5: [
+        {q:"Loop bersarang artinya…", o:["Loop di dalam loop","Loop di luar loop","Loop tunggal","Loop kosong"], a:"Loop di dalam loop", f:"Loop bersarang adalah loop di dalam loop."},
+        {q:"Fungsi bisa mengembalikan…", o:["Nilai","Loop","Kondisi","Makanan"], a:"Nilai", f:"Fungsi dapat mengembalikan nilai menggunakan return."},
+        {q:"Jika x<5 dan y>10 lakukan A, ini…", o:["Kondisi kompleks","Loop","Variabel","Fungsi"], a:"Kondisi kompleks", f:"Ini kondisi kompleks karena ada 2 syarat."},
+        {q:"Urutkan angka: 10,3,7,1,5", o:["1,3,5,7,10","10,7,5,3,1","3,1,5,7,10","5,3,1,7,10"], a:"1,3,5,7,10", f:"Urutkan dari kecil ke besar."},
+        {q:"Continue digunakan untuk…", o:["Melanjutkan ke iterasi berikutnya","Menghentikan loop","Menyalakan TV","Menyimpan data"], a:"Melanjutkan ke iterasi berikutnya", f:"Continue melewatkan iterasi sekarang dan lanjut ke iterasi berikutnya."}
+    ]
+};
+
+let current=0; let score=0; let currentQuiz=quiz;
+
+function loadQuestion(){
+    document.getElementById("nextBtn").style.display="none";
+    document.getElementById("feedback").innerText="";
+    const q=currentQuiz[current];
+    document.getElementById("question").innerText=`Level ${current+1}: ${q.q}`;
+    
+    // Update progress bar
+    const progress = ((current) / currentQuiz.length) * 100;
+    document.getElementById("progressBar").style.width = `${progress}%`;
+    
+    const optionsDiv=document.getElementById("options");
+    optionsDiv.innerHTML="";
+    q.o.forEach(opt=>{
+        const btn=document.createElement("button");
+        btn.innerText=opt;
+        btn.classList.add("option-btn");
+        btn.addEventListener("click",()=>checkAnswer(opt));
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(selected){
+    const q=currentQuiz[current];
+    const buttons=document.querySelectorAll("#options button");
+    buttons.forEach(btn=>{
+        btn.disabled=true;
+        if(btn.innerText===q.a) btn.classList.add("correct");
+        if(btn.innerText===selected && selected!==q.a) btn.classList.add("wrong");
+    });
+    
+    if(selected===q.a) {
+        document.getElementById("feedback").innerHTML = "✅ <strong>Benar!</strong> " + q.f;
+        score++;
+    } else {
+        document.getElementById("feedback").innerHTML = "❌ <strong>Salah!</strong> Jawaban yang benar: " + q.a + ". " + q.f;
+    }
+    
+    document.getElementById("nextBtn").style.display="inline-block";
+}
+
+document.getElementById("nextBtn").addEventListener("click",()=>{
+    current++;
+    if(current<currentQuiz.length) loadQuestion();
+    else showScoreAndNext();
+});
+
+function showScoreAndNext(){
+    document.getElementById("quizContainer").style.display="none";
+    document.getElementById("score").style.display="block";
+    
+    let emoji, message;
+    const percentage = (score / currentQuiz.length) * 100;
+    
+    if(percentage === 100) {
+        emoji = "🏆🎉";
+        message = "Luar biasa! Kamu jenius!";
+    } else if(percentage >= 70) {
+        emoji = "🎉😊";
+        message = "Hebat! Hampir sempurna!";
+    } else if(percentage >= 50) {
+        emoji = "👍😄";
+        message = "Bagus! Terus belajar!";
+    } else {
+        emoji = "💪";
+        message = "Jangan menyerah! Coba lagi!";
+    }
+    
+    document.getElementById("score").innerHTML = `
+        ${emoji}<br>
+        <span style="font-size:2.8rem;">${score} / ${currentQuiz.length}</span><br>
+        ${message}
+    `;
+    
+    if(currentQuiz === quiz) {
+        document.getElementById("nextLevelButtons").style.display="block";
+    }
+}
+
+function startAdvanced(level){
+    currentQuiz=advancedQuizzes[level];
+    current=0; 
+    score=0;
+    document.getElementById("nextLevelButtons").style.display="none";
+    document.getElementById("score").style.display="none";
+    document.getElementById("quizContainer").style.display="block";
+    loadQuestion();
+}
+
+// Mulai quiz awal
+loadQuestion();
+</script>
+</body>
+</html>

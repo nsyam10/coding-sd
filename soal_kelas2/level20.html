@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌙 Level 20 — Dekomposisi Bentuk</title>
+<style>
+  :root {
+    --bg-dark: #0f172a;
+    --bg-card: #1e293b;
+    --bg-light: #334155;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --accent-blue: #38bdf8;
+    --accent-green: #86efac;
+    --success: #22c55e;
+    --error: #ef4444;
+  }
+
+  body {
+    font-family: 'Comic Sans MS', Arial, sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+    padding: 15px;
+    border-radius: 15px;
+    color: white;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    color: var(--accent-green);
+    margin: 0;
+  }
+
+  .instruksi {
+    background: var(--bg-card);
+    border-left: 5px solid var(--accent-blue);
+    border-radius: 10px;
+    padding: 15px;
+    text-align: left;
+    margin-bottom: 20px;
+  }
+
+  .score {
+    background: linear-gradient(135deg, var(--accent-blue), #0284c7);
+    color: white;
+    border-radius: 20px;
+    display: inline-block;
+    padding: 8px 20px;
+    margin-bottom: 10px;
+    font-weight: bold;
+  }
+
+  .progress-container {
+    width: 100%;
+    max-width: 600px;
+    height: 15px;
+    background: var(--bg-light);
+    border-radius: 10px;
+    margin: 0 auto 25px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+    border-radius: 10px;
+    transition: width 0.4s;
+  }
+
+  .container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+
+  .group {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 15px;
+    width: 280px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+
+  .group h3 {
+    color: var(--accent-blue);
+  }
+
+  .shapes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .shape, .dropzone {
+    width: 65px;
+    height: 65px;
+    border: 2px solid #475569;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg-light);
+    font-size: 2rem;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .shape:hover, .dropzone:hover {
+    border-color: var(--accent-blue);
+    transform: scale(1.05);
+  }
+
+  .correct {
+    border: 3px solid var(--success) !important;
+    background: #14532d !important;
+  }
+
+  .wrong {
+    border: 3px solid var(--error) !important;
+    background: #7f1d1d !important;
+  }
+
+  .button-container {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  button {
+    background: var(--accent-blue);
+    border: none;
+    border-radius: 25px;
+    padding: 10px 18px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+  }
+
+  button:hover {
+    background: #0284c7;
+  }
+
+  #nextLevelBtn {
+    background: var(--success);
+    display: none;
+  }
+
+  footer {
+    margin-top: 25px;
+    color: var(--text-secondary);
+  }
+
+  canvas#confettiCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 Level 20 — Dekomposisi Bentuk</h1>
+</header>
+
+<div class="instruksi">
+  🎯 <b>Cara bermain:</b><br>
+  Klik bentuk di kiri, lalu klik tempat di kanan yang cocok.<br>
+  Hijau = benar, Merah = salah. Selesaikan semua 10 soal!
+</div>
+
+<div class="score">
+  Soal ke-<span id="level">1</span> dari 10 | Skor: <span id="score">0</span>/10
+</div>
+
+<div class="progress-container">
+  <div class="progress-bar" id="progress"></div>
+</div>
+
+<div id="quiz-area"></div>
+<div id="notif"></div>
+
+<div class="button-container">
+  <button onclick="checkAnswers()">✓ Cek Jawaban</button>
+  <button onclick="restartSoal()">🔄 Ulang</button>
+  <button onclick="nextSoal()">➡️ Berikutnya</button>
+  <button id="nextLevelBtn" onclick="goNextLevel()">🚀 Lanjut Level 21</button>
+</div>
+
+<footer>© Game Edukasi — Tema Gelap Seperti Level 19 💙</footer>
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+const soalData = [
+  { bentuk: ['🟦','🟩'], jawaban: ['🟦','🟩'] },
+  { bentuk: ['🔺','🟨'], jawaban: ['🔺','🟨'] },
+  { bentuk: ['🟪','🟧'], jawaban: ['🟪','🟧'] },
+  { bentuk: ['🟥','🟨','🟩'], jawaban: ['🟥','🟨','🟩'] },
+  { bentuk: ['🔷','🔶'], jawaban: ['🔷','🔶'] },
+  { bentuk: ['🔵','🟢'], jawaban: ['🔵','🟢'] },
+  { bentuk: ['🟧','🟦'], jawaban: ['🟧','🟦'] },
+  { bentuk: ['🟩','🟧','🔺'], jawaban: ['🟩','🟧','🔺'] },
+  { bentuk: ['🟥','🟩'], jawaban: ['🟥','🟩'] },
+  { bentuk: ['🟪','🔷','🟨'], jawaban: ['🟪','🔷','🟨'] }
+];
+
+let current = 0, score = 0;
+let selectedShape = null;
+
+function tampilSoal() {
+  const area = document.getElementById('quiz-area');
+  const s = soalData[current];
+  document.getElementById('level').textContent = current + 1;
+
+  let shapesHTML = s.bentuk.map(b => `<div class="shape" onclick="pilihBentuk(this)">${b}</div>`).join('');
+  let dropzonesHTML = s.jawaban.map(() => `<div class="dropzone" onclick="isiDropzone(this)"></div>`).join('');
+
+  area.innerHTML = `
+    <div class="container">
+      <div class="group"><h3>Bentuk</h3><div class="shapes">${shapesHTML}</div></div>
+      <div class="group"><h3>Dekomposisi</h3><div class="shapes">${dropzonesHTML}</div></div>
+    </div>`;
+}
+
+function pilihBentuk(el) {
+  if (selectedShape) selectedShape.style.border = "2px solid #475569";
+  selectedShape = el;
+  el.style.border = "3px solid var(--accent-blue)";
+}
+
+function isiDropzone(el) {
+  if (selectedShape) {
+    el.textContent = selectedShape.textContent;
+  }
+}
+
+function checkAnswers() {
+  const s = soalData[current];
+  const filled = Array.from(document.querySelectorAll('.dropzone')).map(z => z.textContent);
+  const correct = JSON.stringify(filled) === JSON.stringify(s.jawaban);
+
+  document.getElementById('notif').innerHTML = correct
+    ? "<div style='color:var(--success);font-weight:bold;'>✅ Benar!</div>"
+    : "<div style='color:var(--error);font-weight:bold;'>❌ Masih ada yang salah!</div>";
+
+  if (correct) {
+    score++;
+    document.getElementById('score').textContent = score;
+    confettiBurst();
+  }
+
+  let progress = ((current+1)/soalData.length)*100;
+  document.getElementById('progress').style.width = progress + '%';
+
+  if (current === soalData.length - 1 && score === soalData.length) {
+    document.getElementById('nextLevelBtn').style.display = 'inline-block';
+  }
+}
+
+function restartSoal() {
+  tampilSoal();
+  document.getElementById('notif').innerHTML = '';
+}
+
+function nextSoal() {
+  if (current < soalData.length - 1) {
+    current++;
+    tampilSoal();
+    document.getElementById('notif').innerHTML = '';
+  }
+}
+
+function goNextLevel() {
+  alert('🎉 Selamat! Kamu telah menyelesaikan Level 20!');
+}
+
+// 💫 versi confetti ringan (tidak bikin freeze)
+function confettiBurst() {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let confetti = [];
+  for (let i = 0; i < 40; i++) {
+    confetti.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * -canvas.height,
+      r: Math.random() * 5 + 2,
+      d: Math.random() * 0.05 + 0.01,
+      color: `hsl(${Math.random() * 360}, 100%, 70%)`
+    });
+  }
+
+  let frames = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confetti.forEach(c => {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      ctx.fillStyle = c.color;
+      ctx.fill();
+      c.y += c.d * 40;
+      if (c.y > canvas.height) c.y = -10;
+    });
+
+    frames++;
+    if (frames < 60) requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+tampilSoal();
+</script>
+</body>
+</html>

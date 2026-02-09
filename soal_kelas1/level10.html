@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Petualangan Kode — 10 Level (Mobile)</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Poppins:wght@400;700;800&display=swap');
+
+  :root{
+    --ink:#1f2a44;
+    --bg1:#ffe1d2; --bg2:#c9d6ff;
+    --card:#fffffffa;
+    --ok:#10b981; --warn:#ff4d6d; --amber:#ffd166;
+
+    --radius:22px;
+    --shadow:0 16px 36px rgba(0,0,0,.14);
+    --soft:0 10px 22px rgba(0,0,0,.12);
+    --tap:56px;
+  }
+
+  *{ box-sizing:border-box }
+  html,body{ height:100% }
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    display:flex; flex-direction:column; align-items:center; padding:16px;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    background-size:200% 200%; animation:bgmove 16s ease infinite;
+    font-family:'Poppins','Comic Neue',system-ui,-apple-system,Segoe UI,sans-serif;
+  }
+  @keyframes bgmove{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+  @media (prefers-reduced-motion:reduce){ body{ animation:none } }
+
+  body::before{
+    content:""; position:absolute; inset:0; z-index:-1; opacity:.12;
+    background-image:radial-gradient(#ffd166 2px,transparent 2px), radial-gradient(#ff6b6b 2px,transparent 2px);
+    background-size:40px 40px; background-position:0 0, 20px 20px;
+  }
+
+  .wrap{ width:100%; max-width:920px; position:relative; z-index:1; display:flex; flex-direction:column; gap:14px }
+
+  /* Topbar */
+  .topbar{
+    display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:10px;
+    background:var(--card); border-radius:var(--radius); padding:10px 12px; box-shadow:var(--shadow)
+  }
+  .brand{ text-align:center; line-height:1.1; }
+  .brand h1{ margin:0; font-size:clamp(1.4rem,5.6vw,2rem); font-weight:800 }
+  .brand small{ font-family:'Comic Neue',cursive; color:#6675a4; font-weight:700 }
+
+  /* Tombol Back: CERAH */
+  .nav-btn{
+    border:none; border-radius:999px; color:#fff; font-weight:900; letter-spacing:.2px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:10px; min-height:var(--tap); padding:12px 18px; box-shadow:var(--soft);
+    transition:transform .16s, box-shadow .16s, filter .16s;
+    /* sunset orange -> hot pink */
+    background:linear-gradient(145deg,#ffb703 0%, #ff6f3d 45%, #ff2d8d 100%);
+    text-shadow:0 1px 0 rgba(0,0,0,.18);
+  }
+  .nav-btn:hover{ transform:translateY(-2px) } .nav-btn:active{ transform:translateY(1px) }
+
+  /* Sound toggle (cerah saat ON) */
+  .sound-fab{
+    --size:46px; width:var(--size); height:var(--size);
+    border:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
+    color:#fff; position:relative; isolation:isolate; box-shadow:0 12px 24px rgba(0,0,0,.18);
+    transition:transform .16s, filter .16s, background .2s ease;
+    text-shadow:0 1px 0 rgba(0,0,0,.25);
+  }
+  .sound-fab i{ font-size:18px; z-index:2 }
+  .sound-fab:active{ transform:translateY(1px) }
+  /* ON: neon aqua -> electric blue */
+  .sound-fab.is-on{ background:linear-gradient(135deg,#00eaff 0%, #00b3ff 50%, #0072ff 100%) }
+  /* OFF: soft gray/blue */
+  .sound-fab.is-off{ background:linear-gradient(135deg,#d6e0f0,#a8b4c9); filter:saturate(.9) }
+  .wave,.wave2{ position:absolute; width:100%; height:100%; border-radius:50%; border:2px solid rgba(255,255,255,.9); opacity:.85; z-index:0; transform:scale(.6); animation:ping 1.4s ease-out infinite }
+  .wave2{ animation-delay:.35s; opacity:.55 }
+  @keyframes ping{ to{ transform:scale(1.5); opacity:0 } }
+  .sound-fab.is-off .wave,.sound-fab.is-off .wave2{ display:none }
+
+  /* Progress */
+  .head{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:14px 16px; display:flex; flex-direction:column; gap:10px }
+  .level-counter{ font-weight:800; letter-spacing:.2px }
+  .progress-wrap{ display:flex; align-items:center; gap:10px }
+  .progress{ flex:1; height:18px; background:#eef2ff; border-radius:999px; overflow:hidden }
+  /* CERAH tapi tidak pelangi: hijau mint -> emerald */
+  .progress-bar{ height:100%; width:0%; background:linear-gradient(90deg,#00f5a0,#00d692); transition:width .45s ease }
+  .progress-text{ min-width:90px; font-weight:800 }
+
+  /* Kartu soal */
+  .card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:18px; display:flex; flex-direction:column; gap:12px; animation:fade .45s;
+  }
+  @keyframes fade{ from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
+  .level-title{ color:#2b3fff; font-size:clamp(1.1rem,4.8vw,1.6rem); margin:4px 0; font-weight:800 }
+  .instruction{ background:#fff6da; border:3px dashed var(--amber); border-radius:16px; padding:12px 14px }
+  code{ background:#eef2ff; color:#3845ff; padding:3px 8px; border-radius:8px; font-family:ui-monospace,Menlo,Consolas,monospace }
+
+  .code-input{
+    width:100%; padding:14px; font-size:1.05rem; border:2px solid #93a5ff; border-radius:14px; margin-top:8px;
+    box-shadow:0 4px 6px rgba(94,124,255,.16); font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .code-input:focus{ outline:none; border-color:#4f6dff; box-shadow:0 8px 14px rgba(94,124,255,.28); transform:translateY(-1px) }
+
+  /* Tombol Cek — lebih CERAH, palet per level via --c1/--c2 */
+  .check-btn{
+    --c1:#ff74d1; --c2:#ff2f92; /* default (diganti dinamis) */
+    position:relative; overflow:hidden; border:none; border-radius:999px; color:#fff; font-weight:900; letter-spacing:.2px;
+    padding:14px 22px; cursor:pointer; min-height:var(--tap);
+    background:linear-gradient(145deg,var(--c1),var(--c2));
+    box-shadow:0 14px 28px color-mix(in srgb, var(--c2) 38%, #0000), 0 10px 22px rgba(0,0,0,.10);
+    transition:transform .16s, box-shadow .16s, filter .16s;
+    text-shadow:0 1px 0 rgba(0,0,0,.25);
+  }
+  .check-btn:hover{ transform:translateY(-2px) } .check-btn:active{ transform:translateY(1px) }
+  .check-btn::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    background:radial-gradient(80% 60% at 30% 20%, rgba(255,255,255,.92), rgba(255,255,255,.2) 38%, transparent 62%);
+    mix-blend-mode:soft-light;
+  }
+
+  /* Ripple */
+  .ripple{ position:absolute; width:220px; height:220px; border-radius:50%; background:rgba(255,255,255,.7);
+    transform:scale(0); opacity:.95; pointer-events:none; animation:ripple .6s ease-out }
+  @keyframes ripple{ to{ transform:scale(1); opacity:0 } }
+
+  /* Feedback */
+  .feedback{ min-height:40px; text-align:center; font-weight:900; border-radius:12px; padding:10px }
+  .feedback.correct{ color:var(--ok); background:rgba(16,185,129,.12); border:2px solid var(--ok); animation:pop .35s }
+  .feedback.incorrect{ color:#ff2f56; background:rgba(255,82,112,.12); border:2px solid #ff2f56; animation:shake .35s }
+  @keyframes pop{0%{transform:scale(.75);opacity:.3}100%{transform:scale(1);opacity:1}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-10px)}}
+
+  /* Next Level — CERAH biru */
+  .nav-next{
+    display:none; align-items:center; gap:10px; border:none; border-radius:999px; color:#fff; font-weight:900; letter-spacing:.2px;
+    padding:14px 26px; min-height:var(--tap);
+    background:linear-gradient(145deg,#00d4ff,#0072ff);
+    box-shadow:0 12px 26px rgba(0,114,255,.35), var(--soft);
+    text-shadow:0 1px 0 rgba(0,0,0,.2);
+  }
+  .nav-next.active{ display:inline-flex; animation:pulse 1.15s ease-in-out infinite }
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+  footer{
+    width:100%; max-width:920px; color:#2b2d42; text-align:center;
+    background:#ffffffea; backdrop-filter:blur(5px); border-radius:14px; padding:12px; border:1px solid #ffffff60; box-shadow:var(--soft)
+  }
+
+  @keyframes confetti{0%{transform:translateY(0) rotate(0); opacity:1} 100%{transform:translateY(100vh) rotate(720deg); opacity:0}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="nav-btn" id="btnBack">⬅️ Back</button>
+
+      <div class="brand">
+        <h1>Petualangan Kode</h1>
+        <small>10 Level Interaktif</small>
+      </div>
+
+      <button id="soundBtn" class="sound-fab is-on" aria-label="Sound On/Off" aria-pressed="false" title="Sound">
+        <span class="wave" aria-hidden="true"></span><span class="wave2" aria-hidden="true"></span>
+        <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+      </button>
+    </div>
+
+    <!-- Progress -->
+    <div class="head">
+      <div class="level-counter">Level <b id="levelNow">1</b> dari 10</div>
+      <div class="progress-wrap">
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="progress-text" id="progressText">0% selesai</div>
+      </div>
+    </div>
+
+    <!-- Kartu soal -->
+    <main class="card" aria-live="polite">
+      <h2 class="level-title" id="levelTitle">Penjumlahan Dasar</h2>
+      <div class="instruction" id="instruction">Ketik <code>console.log("Halo")</code> untuk memulai!</div>
+
+      <input id="codeInput" class="code-input" placeholder='console.log("Halo")' />
+      <button id="checkBtn" class="check-btn">✅ Cek Jawaban</button>
+
+      <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+    </main>
+
+    <div style="text-align:center;margin-top:6px">
+      <button id="nextBtn" class="nav-next">🎉 Next Level</button>
+    </div>
+
+    <footer>Petualangan Kode • Belajar sambil bermain ✨</footer>
+  </div>
+
+  <!-- Font Awesome -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js" defer></script>
+
+<script>
+  /* ===== DATA LEVEL (10 soal) ===== */
+  const levels = [
+    { title:'🖥️ Level 1 — Cetak teks ke konsol', instr:'Ketik <code>console.log("Halo")</code> untuk memulai!', ph:'console.log("Halo")', answers:['console.log("Halo")','console.log("Halo");'] },
+    { title:'🌍 Level 2 — Sapa dunia', instr:'Ketik <code>console.log("Halo Dunia")</code>!', ph:'console.log("Halo Dunia")', answers:['console.log("Halo Dunia")','console.log("Halo Dunia");'] },
+    { title:'🔢 Level 3 — Tampilkan angka', instr:'Ketik <code>console.log(123)</code>!', ph:'console.log(123)', answers:['console.log(123)','console.log(123);'] },
+    { title:'➕ Level 4 — Hitung penjumlahan', instr:'Ketik <code>console.log(2 + 3)</code>!', ph:'console.log(2 + 3)', answers:['console.log(2 + 3)','console.log(2+3)','console.log(2+3);','console.log(2 + 3);'] },
+    { title:'🏷️ Level 5 — Variabel teks', instr:'Ketik <code>let nama = "Budi"; console.log(nama);</code>', ph:'let nama = "Budi"; console.log(nama);', answers:['let nama = "Budi"; console.log(nama);','let nama="Budi"; console.log(nama);'] },
+    { title:'📦 Level 6 — Variabel angka', instr:'Ketik <code>let umur = 10; console.log(umur);</code>', ph:'let umur = 10; console.log(umur);', answers:['let umur = 10; console.log(umur);','let umur=10; console.log(umur);'] },
+    { title:'🧮 Level 7 — Jumlahkan dua variabel', instr:'Ketik <code>let a = 5; let b = 3; console.log(a + b);</code>', ph:'let a = 5; let b = 3; console.log(a + b);', answers:['let a = 5; let b = 3; console.log(a + b);','let a=5; let b=3; console.log(a+b);'] },
+    { title:'🔗 Level 8 — Gabungkan teks', instr:'Ketik <code>console.log("Halo " + "Dunia");</code>', ph:'console.log("Halo " + "Dunia")', answers:['console.log("Halo " + "Dunia");','console.log("Halo "+"Dunia");'] },
+    { title:'🔤 Level 9 — Teks + angka', instr:'Ketik <code>console.log("Umur: " + 10);</code>', ph:'console.log("Umur: " + 10)', answers:['console.log("Umur: " + 10);','console.log("Umur:"+10);'] },
+    { title:'✖️ Level 10 — Operasi di dalam teks', instr:'Ketik <code>let x = 5; let y = 2; console.log("Hasil: " + (x * y));</code>', ph:'let x = 5; let y = 2; console.log("Hasil: " + (x * y));', answers:['let x = 5; let y = 2; console.log("Hasil: " + (x * y));','let x=5; let y=2; console.log("Hasil: "+(x*y));'] },
+  ];
+  const totalLevels = levels.length;
+
+  /* ===== PALET CERAH untuk tombol Cek per level ===== */
+  const palettes = [
+    ['#ff6ee7','#ff2f92'],  // pink neon
+    ['#00eaff','#00aaff'],  // aqua -> sky
+    ['#ffd54f','#ff9800'],  // gold -> orange
+    ['#c77dff','#7c3aed'],  // violet
+    ['#4ade80','#16a34a'],  // green
+    ['#ff9aa2','#ff3b30'],  // coral red
+    ['#93c5fd','#2563eb'],  // blue
+    ['#fda4af','#fb7185'],  // rose
+    ['#fde047','#f59e0b'],  // yellow-orange
+    ['#86efac','#22c55e'],  // light -> emerald
+  ];
+
+  /* ===== SOUND EFFECT (WebAudio) ===== */
+  class Sound {
+    constructor(){ this.enabled=(localStorage.getItem('soundEnabled')??'1')==='1'; this.ctx=null }
+    _init(){ if(!this.ctx){ this.ctx=new (window.AudioContext||window.webkitAudioContext)() } if(this.ctx?.state==='suspended'){ this.ctx.resume() } }
+    toggle(){ this.enabled=!this.enabled; localStorage.setItem('soundEnabled',this.enabled?'1':'0'); return this.enabled }
+    tone({f=600,d=.12,v=.15,type='sine'}={}){ if(!this.enabled) return; this._init(); const t=this.ctx.currentTime;
+      const o=this.ctx.createOscillator(), g=this.ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t+d);
+    }
+    click(){ this.tone({f:520,d:.05,v:.12,type:'square'}) }
+    correct(){ this.tone({f:560,d:.08,v:.18,type:'triangle'}); setTimeout(()=>this.tone({f:760,d:.08,v:.18,type:'triangle'}),110); setTimeout(()=>this.tone({f:980,d:.1,v:.18,type:'triangle'}),220) }
+    wrong(){ this.tone({f:240,d:.12,v:.18,type:'square'}); setTimeout(()=>this.tone({f:180,d:.14,v:.18,type:'square'}),140) }
+    win(){ this.tone({f:700,d:.08,v:.16}); setTimeout(()=>this.tone({f:880,d:.1,v:.16}),100); setTimeout(()=>this.tone({f:1040,d:.12,v:.16}),210) }
+  }
+  const sound = new Sound();
+  const soundBtn = document.getElementById('soundBtn');
+  const soundIcon = document.getElementById('soundIcon');
+  function syncSoundUI(){
+    const on=sound.enabled;
+    soundBtn.classList.toggle('is-on', on);
+    soundBtn.classList.toggle('is-off', !on);
+    soundIcon.className = on ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
+    soundBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+  }
+  soundBtn.addEventListener('click', ()=>{ const st=sound.toggle(); syncSoundUI(); if(st){ try{ sound._init(); sound.click(); }catch{} } navigator.vibrate?.(15); });
+  ['pointerdown','touchstart','keydown'].forEach(evt => document.addEventListener(evt, ()=>{ try{ sound._init(); }catch{} }, {once:true}));
+  syncSoundUI();
+
+  /* ===== STATE & ELEMEN ===== */
+  let index = 0;
+  const levelNow = document.getElementById('levelNow');
+  const levelTitle = document.getElementById('levelTitle');
+  const instruction = document.getElementById('instruction');
+  const input = document.getElementById('codeInput');
+  const checkBtn = document.getElementById('checkBtn');
+  const feedback = document.getElementById('feedbackBox');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  const nextBtn = document.getElementById('nextBtn');
+
+  function normalize(s){ return s.replace(/\s+/g,' ').trim(); }
+
+  function setCheckBtnPalette(){
+    const [c1,c2] = palettes[index] || palettes[0];
+    checkBtn.style.setProperty('--c1', c1);
+    checkBtn.style.setProperty('--c2', c2);
+  }
+
+  function updateProgressUI(){
+    const pct = Math.round((index/levels.length)*100); // 0% di awal
+    progressBar.style.width = pct + '%';
+    progressText.textContent = `${pct}% selesai`;
+    levelNow.textContent = (index+1);
+  }
+
+  function render(){
+    const L = levels[index];
+    levelTitle.textContent = L.title;
+    instruction.innerHTML = L.instr;
+    input.value = '';
+    input.placeholder = L.ph;
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    setCheckBtnPalette();
+    updateProgressUI();
+    setTimeout(()=> input.focus(), 0);
+  }
+
+  function ripple(e, btn){
+    if(sound.enabled) sound.click();
+    const r=document.createElement('span'); r.className='ripple';
+    const rect=btn.getBoundingClientRect(); const size=Math.max(rect.width,rect.height)*1.25;
+    r.style.width=r.style.height=size+'px';
+    const x=(e.clientX ?? (e.touches?.[0]?.clientX||0)) - rect.left - size/2;
+    const y=(e.clientY ?? (e.touches?.[0]?.clientY||0)) - rect.top - size/2;
+    r.style.left=x+'px'; r.style.top=y+'px';
+    btn.appendChild(r); r.addEventListener('animationend',()=>r.remove());
+  }
+  checkBtn.addEventListener('pointerdown', ev => ripple(ev, checkBtn));
+
+  function confetti(){
+    const cols=['#ff4d6d','#00e5a8','#ffd166','#0072ff'];
+    for(let i=0;i<80;i++){
+      const c=document.createElement('div');
+      c.style.position='fixed'; c.style.width=(Math.random()*10+6)+'px'; c.style.height=(Math.random()*10+6)+'px';
+      c.style.left=Math.random()*100+'vw'; c.style.top='-10px';
+      c.style.borderRadius=Math.random()>.5?'50%':'6%';
+      c.style.backgroundColor=cols[(Math.random()*cols.length)|0];
+      c.style.zIndex=1000; c.style.pointerEvents='none';
+      c.style.animation=`confetti ${2.6+Math.random()*2.4}s linear forwards`;
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),5200);
+    }
+  }
+
+  function onCheck(){
+    const L = levels[index];
+    const val = input.value.trim();
+    const ok = L.answers.some(a => normalize(a) === normalize(val));
+
+    if(!ok){
+      feedback.textContent = '❌ Belum tepat, coba lagi ya!';
+      feedback.className = 'feedback incorrect';
+      navigator.vibrate?.(30);
+      sound.wrong();
+      return;
+    }
+
+    feedback.textContent = '✅ Mantap! Jawaban benar!';
+    feedback.className = 'feedback correct';
+    navigator.vibrate?.(12);
+    sound.correct();
+
+    setTimeout(()=>{
+      index++;
+      if(index < levels.length){
+        render();
+      }else{
+        progressBar.style.width = '100%'; progressText.textContent = '100% selesai';
+        sound.win(); confetti();
+        nextBtn.classList.add('active');
+        nextBtn.onclick = ()=> window.location.href = 'level11.html'; // ganti jika perlu
+      }
+    }, 850);
+  }
+
+  /* Kontrol */
+  checkBtn.addEventListener('click', onCheck);
+  document.getElementById('btnBack').addEventListener('click', ()=>{ window.location.href='course.html' });
+
+  /* Start */
+  render();
+</script>
+</body>
+</html>

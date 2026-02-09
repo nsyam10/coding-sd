@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 4 – Strategi & Logika</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', Arial, sans-serif;
+      background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #b92b27;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 900px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .question {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f0f8ff;
+    }
+    .question h3 { margin: 0 0 10px; }
+    .options label {
+      display: block;
+      margin-bottom: 8px;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
+    .options label:hover {
+      background: #ffeaa7;
+    }
+    .notif {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    footer {
+      background: #b92b27;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      font-size: 14px;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-back { background: #ff7675; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-next { background: #55efc4; color: #000; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>Level 4 – Strategi & Logika</header>
+  <div class="container">
+    <form id="quizForm"></form>
+
+    <div class="buttons">
+      <a href="course.html"><button type="button" class="btn-back">⬅ Back</button></a>
+      <button type="button" class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <a href="level5.html"><button id="nextBtn" type="button" class="btn-next" disabled>➡ Next Level</button></a>
+    </div>
+  </div>
+  <footer>
+    🧠 Level 4 – Strategi & Logika | Jawab semua soal untuk lanjut ke Level 5
+  </footer>
+
+  <script>
+    const questions = [
+      {
+        q: "Jika robot diberi perintah: 'Ulangi jalan maju 5 kali', algoritma yang benar adalah…",
+        options: [
+          "Jalan 1 kali saja",
+          "Repeat 5 times → Jalan maju",
+          "If maju → stop",
+          "Lompat-lompat acak"
+        ],
+        answer: 1
+      },
+      {
+        q: "Dalam sebuah game, robot harus mengumpulkan 3 koin. Program yang benar adalah…",
+        options: [
+          "While jumlah koin < 3 → ambil koin",
+          "If koin ada → diam",
+          "Ambil koin sekali lalu berhenti",
+          "Robot tidur di jalan"
+        ],
+        answer: 0
+      },
+      {
+        q: "Jika robot menemukan pintu terkunci, strategi logika yang benar adalah…",
+        options: [
+          "If pintu terkunci → cari kunci, else → buka pintu",
+          "Tetap dorong pintu sampai rusak",
+          "Diam di depan pintu",
+          "Pergi tanpa tujuan"
+        ],
+        answer: 0
+      },
+      {
+        q: "Dalam perjalanan, robot harus berhenti setiap 10 langkah untuk istirahat. Program yang benar adalah…",
+        options: [
+          "Repeat jalan 10 langkah → berhenti sebentar → ulangi lagi",
+          "Jalan tanpa berhenti",
+          "If langkah < 10 → berhenti",
+          "Tidur terus"
+        ],
+        answer: 0
+      },
+      {
+        q: "Jika robot diminta membaca buku sampai halaman habis, strategi yang benar adalah…",
+        options: [
+          "While masih ada halaman → baca halaman → lanjut",
+          "If halaman pertama → stop",
+          "Baca 1 halaman lalu tidur",
+          "Baca 1 huruf saja"
+        ],
+        answer: 0
+      },
+      {
+        q: "Jika robot harus memilih jalur: ada lumpur dan ada jalan kering, strategi yang benar adalah…",
+        options: [
+          "If jalan kering → pilih jalan kering, else → pilih lumpur",
+          "Selalu pilih lumpur",
+          "Selalu berhenti",
+          "Jalan ke arah acak"
+        ],
+        answer: 0
+      },
+      {
+        q: "Dalam lomba lari, robot harus berlari sampai garis finish. Logika yang benar adalah…",
+        options: [
+          "While belum sampai finish → terus lari",
+          "If garis finish ada → berhenti",
+          "Jalan pelan-pelan tanpa tujuan",
+          "Tidur di garis start"
+        ],
+        answer: 0
+      },
+      {
+        q: "Jika baterai robot habis saat bekerja, algoritma yang benar adalah…",
+        options: [
+          "If baterai habis → isi ulang, else → lanjut kerja",
+          "Biarkan baterai kosong",
+          "Isi ulang terus meski sudah penuh",
+          "Tidak pernah diisi ulang"
+        ],
+        answer: 0
+      },
+      {
+        q: "Robot harus mengerjakan PR, tetapi hanya jika ada PR. Program yang tepat adalah…",
+        options: [
+          "If ada PR → kerjakan, else → istirahat",
+          "Kerjakan PR terus meskipun kosong",
+          "Jangan kerjakan PR sama sekali",
+          "Main game sepanjang hari"
+        ],
+        answer: 0
+      },
+      {
+        q: "Dalam game, robot harus menyalakan lampu di semua ruangan. Program yang benar adalah…",
+        options: [
+          "For setiap ruangan → nyalakan lampu",
+          "Nyalakan 1 lampu saja",
+          "If lampu mati → biarkan",
+          "Robot tidur di ruang pertama"
+        ],
+        answer: 0
+      }
+    ];
+
+    const form = document.getElementById("quizForm");
+
+    questions.forEach((item, index) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.innerHTML = `<h3>${index+1}. ${item.q}</h3>`;
+      const optDiv = document.createElement("div");
+      optDiv.className = "options";
+
+      item.options.forEach((opt, i) => {
+        optDiv.innerHTML += `
+          <label>
+            <input type="radio" name="q${index}" value="${i}" onchange="checkAnswer(${index}, ${i})"> ${opt}
+          </label>`;
+      });
+
+      const notif = document.createElement("div");
+      notif.id = `notif${index}`;
+      notif.className = "notif";
+
+      div.appendChild(optDiv);
+      div.appendChild(notif);
+      form.appendChild(div);
+    });
+
+    let correctAnswers = Array(questions.length).fill(false);
+
+    function checkAnswer(qIndex, selected) {
+      const notif = document.getElementById(`notif${qIndex}`);
+      if (selected === questions[qIndex].answer) {
+        notif.style.color = "green";
+        notif.textContent = "✅ Selamat kamu benar!";
+        correctAnswers[qIndex] = true;
+      } else {
+        notif.style.color = "red";
+        notif.textContent = "❌ Jawaban salah, coba lagi!";
+        correctAnswers[qIndex] = false;
+      }
+      checkAllCorrect();
+    }
+
+    function checkAllCorrect() {
+      const nextBtn = document.getElementById("nextBtn");
+      if (correctAnswers.every(val => val === true)) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

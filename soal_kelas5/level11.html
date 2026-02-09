@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level Cuaca – Drag & Drop (7 Soal)</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #a1ffce, #faffd1);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #ff7675;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 1000px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .items, .targets {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 15px 0;
+      gap: 15px;
+    }
+    .item {
+      font-size: 28px;
+      padding: 10px;
+      cursor: grab;
+      background: #ffeaa7;
+      border-radius: 10px;
+      text-align: center;
+      width: 110px;
+      transition: transform 0.3s;
+    }
+    .target {
+      width: 150px;
+      height: 150px;
+      border: 3px dashed #aaa;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      font-size: 16px;
+      background: #f0f8ff;
+      transition: transform 0.3s;
+    }
+    .target.correct {
+      border-color: green;
+      background: #dff9fb;
+      animation: bounce 0.5s;
+    }
+    .target.wrong {
+      border-color: red;
+      background: #fab1a0;
+      animation: shake 0.4s;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    footer {
+      background: #ff7675;
+      color: #fff;
+      text-align: center;
+      padding: 12px;
+      font-size: 14px;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .btn-back { background: #74b9ff; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-check { background: #55efc4; }
+    .notif {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 15px;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>Level Cuaca – Drag & Drop 🌦️ (7 Soal)</header>
+  <div class="container">
+    <h3>Seret gambar cuaca ke aktivitas yang sesuai!</h3>
+    
+    <div class="items">
+      <div class="item" draggable="true" id="cerah">☀️ Cerah</div>
+      <div class="item" draggable="true" id="hujan">🌧️ Hujan</div>
+      <div class="item" draggable="true" id="panas">🔥 Panas</div>
+      <div class="item" draggable="true" id="berangin">🌬️ Berangin</div>
+      <div class="item" draggable="true" id="berkabut">🌫️ Berkabut</div>
+      <div class="item" draggable="true" id="badai">⛈️ Badai</div>
+      <div class="item" draggable="true" id="salju">❄️ Salju</div>
+    </div>
+
+    <div class="targets">
+      <div class="target" data-answer="cerah">⚽ Main Bola</div>
+      <div class="target" data-answer="hujan">🌂 Pakai Payung</div>
+      <div class="target" data-answer="panas">🍦 Makan Es Krim</div>
+      <div class="target" data-answer="berangin">🪁 Main Layangan</div>
+      <div class="target" data-answer="berkabut">🚶 Jalan Hati-hati</div>
+      <div class="target" data-answer="badai">🏠 Diam di Rumah</div>
+      <div class="target" data-answer="salju">⛷️ Main Ski / Boneka Salju</div>
+    </div>
+
+    <div class="buttons">
+      <a href="course.html"><button class="btn-back">⬅ Back</button></a>
+      <button class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <button class="btn-check" onclick="checkAnswers()">✅ Cek Jawaban</button>
+    </div>
+
+    <div id="notif" class="notif"></div>
+  </div>
+  <footer>
+    🌈 Level Cuaca – Drag & Drop | Cocokkan semua cuaca dengan aktivitasnya!
+  </footer>
+
+  <!-- Suara efek -->
+  <audio id="audioCorrect">
+    <source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" type="audio/ogg">
+  </audio>
+  <audio id="audioWrong">
+    <source src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" type="audio/ogg">
+  </audio>
+
+  <script>
+    const items = document.querySelectorAll(".item");
+    const targets = document.querySelectorAll(".target");
+    let placed = {};
+
+    items.forEach(item => {
+      item.addEventListener("dragstart", e => {
+        e.dataTransfer.setData("text", e.target.id);
+      });
+    });
+
+    targets.forEach(target => {
+      target.addEventListener("dragover", e => {
+        e.preventDefault();
+        target.style.borderColor = "#74b9ff";
+      });
+      target.addEventListener("dragleave", () => {
+        target.style.borderColor = "#aaa";
+      });
+      target.addEventListener("drop", e => {
+        e.preventDefault();
+        const data = e.dataTransfer.getData("text");
+        target.textContent = "";
+        target.appendChild(document.getElementById(data));
+        placed[target.dataset.answer] = data;
+        target.style.borderColor = "#aaa";
+      });
+    });
+
+    function checkAnswers() {
+      let correct = true;
+      const audioCorrect = document.getElementById("audioCorrect");
+      const audioWrong = document.getElementById("audioWrong");
+      targets.forEach(target => {
+        if (placed[target.dataset.answer] === target.dataset.answer) {
+          target.classList.add("correct");
+          target.classList.remove("wrong");
+        } else {
+          target.classList.add("wrong");
+          target.classList.remove("correct");
+          correct = false;
+        }
+      });
+      const notif = document.getElementById("notif");
+      if (correct) {
+        notif.style.color = "green";
+        notif.textContent = "🎉 Hebat! Semua jawaban benar!";
+        audioCorrect.play();
+      } else {
+        notif.style.color = "red";
+        notif.textContent = "❌ Masih ada yang salah, coba lagi!";
+        audioWrong.play();
+      }
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Course — Belajar Coding SD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7fbff;--bg2:#eaf6ff;--bg3:#e7fff6;--ink:#0f172a;--muted:#f1f5f9;--card:#ffffff;
+      --primary:#25c2a0;--blue:#4dabf7;--accent:#ff6b6b;--amber:#ffcc00;--violet:#7c4dff;
+      --shadow:0 14px 30px rgba(15,23,42,.12);--r-lg:20px;--r-xl:24px;--tap:scale(.98)
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:'Baloo 2',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
+      background:linear-gradient(180deg,var(--bg),var(--bg2) 45%, var(--bg3));-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+    a,button{-webkit-tap-highlight-color:transparent}
+
+    /* ===== playful background ===== */
+    .decor{position:fixed;inset:0;pointer-events:none;z-index:0}
+    .bubble{position:absolute;border-radius:999px;filter:blur(6px);opacity:.35}
+    .b1{width:140px;height:140px;left:-30px;top:-30px;background:radial-gradient(circle,#b3e5fc,#90caf9)}
+    .b2{width:220px;height:220px;right:-60px;top:80px;background:radial-gradient(circle,#a7f3d0,#6ee7b7)}
+    .b3{width:180px;height:180px;left:20px;bottom:-40px;background:radial-gradient(circle,#ffd166,#ffeaa7)}
+
+    /* ===== header ===== */
+    header{position:sticky;top:0;z-index:10}
+    .hero{background:linear-gradient(120deg,var(--primary),var(--blue));color:#fff;box-shadow:var(--shadow);
+      padding:16px 16px 20px;border-bottom-left-radius:26px;border-bottom-right-radius:26px;position:relative;overflow:hidden}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:50px;height:50px;border-radius:16px;background:radial-gradient(circle at 30% 30%,#fff,#ffe082);
+      display:grid;place-items:center;font-weight:800;color:#7a4;box-shadow:0 10px 22px rgba(0,0,0,.18)}
+    .brand h1{margin:0;font-size:1.5rem}
+    nav{margin-top:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+    .nav-btn{border:none;background:#ffffff;padding:10px 12px;border-radius:16px;box-shadow:var(--shadow);font-weight:800;cursor:pointer}
+    .nav-btn.active{outline:3px solid #e0f2fe}
+    .nav-btn:active{transform:var(--tap)}
+
+    main{max-width:1100px;margin:16px auto 90px;padding:0 16px;position:relative;z-index:1}
+
+    /* ===== cards & components ===== */
+    .course-header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-radius:var(--r-xl);padding:24px;box-shadow:var(--shadow);text-align:center;margin-bottom:18px}
+    .course-header h1{margin:0 0 8px;font-size:2rem;text-shadow:0 2px 6px rgba(0,0,0,.3)}
+    .course-header p{margin:0;opacity:.92}
+
+    .overview{background:var(--card);border-radius:var(--r-xl);padding:16px;box-shadow:var(--shadow);margin:16px 0}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .stat{background:#f8fafc;border-radius:14px;padding:14px;text-align:center}
+    .num{font-size:1.6rem;font-weight:800;color:var(--primary)}
+    .lbl{font-size:.85rem;opacity:.7}
+
+    .path{background:var(--card);border-radius:var(--r-xl);padding:16px;box-shadow:var(--shadow);margin:16px 0}
+    .steps{display:flex;gap:12px;overflow:auto;padding-bottom:6px}
+    .step{min-width:120px;background:#f8fafc;border-radius:14px;padding:12px;text-align:center;position:relative}
+    .step.active{background:var(--primary);color:#fff}
+    .step.done{background:var(--amber);color:#1f2937}
+
+    .class-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:14px 0 22px}
+    .card{background:var(--card);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s ease, box-shadow .2s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 38px rgba(0,0,0,.16)}
+    .card-head{padding:18px;color:#fff}
+    .c1{background:linear-gradient(135deg,#fef3c7,#fcd34d)}
+    .c2{background:linear-gradient(135deg,#ddd6fe,#c4b5fd)}
+    .c3{background:linear-gradient(135deg,#fed7e2,#fbb6ce)}
+    .c4{background:linear-gradient(135deg,#d1fae5,#a7f3d0)}
+    .c5{background:linear-gradient(135deg,#fce7f3,#f9a8d4)}
+    .c6{background:linear-gradient(135deg,#e0f2fe,#7dd3fc)}
+    .emoji{font-size:2rem;display:block;margin-bottom:6px}
+    .card-body{padding:16px}
+    .skills{list-style:none;margin:0 0 12px;padding:0}
+    .skills li{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.95rem;opacity:.85}
+    .skills li:before{content:'✓';color:var(--primary);font-weight:800}
+
+    .prog{background:#eef2ff;border-radius:10px;height:10px;overflow:hidden;position:relative}
+    .fill{height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--blue));position:relative}
+    .fill::after{content:'';position:absolute;inset:0;background-image:linear-gradient(45deg,rgba(255,255,255,.25) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.25) 50%,rgba(255,255,255,.25) 75%,transparent 75%,transparent);background-size:16px 16px;animation:move 1.2s linear infinite}
+    @keyframes move{0%{background-position:0 0}100%{background-position:16px 0}}
+    .prog-text{font-size:.85rem;opacity:.75;margin:6px 0 0}
+
+    /* ===== fancy buttons ===== */
+    .btn{appearance:none;border:none;border-radius:999px;padding:12px 16px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);transition:transform .08s ease, filter .2s}
+    .btn:active{transform:var(--tap)}
+    .btn-primary{color:#fff;background:linear-gradient(90deg,var(--primary),var(--blue))}
+    .btn-ghost{background:#ffffff}
+    .btn-chip{background:#ffffff;border-radius:16px;padding:8px 12px;font-size:.9rem}
+    .btn-success{color:#1f2937;background:linear-gradient(90deg,#bbf7d0,#86efac)}
+
+    /* recommendations */
+    .recs{background:var(--card);border-radius:var(--r-xl);padding:16px;box-shadow:var(--shadow)}
+    .rec{padding:12px;border-left:4px solid var(--primary);background:#f0f9ff;border-radius:10px;margin-bottom:10px}
+
+    /* responsive */
+    @media(max-width:840px){nav{grid-template-columns:repeat(4,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.course-header h1{font-size:1.6rem}}
+  </style>
+</head>
+<body>
+  <div class="decor" aria-hidden="true">
+    <span class="bubble b1"></span>
+    <span class="bubble b2"></span>
+    <span class="bubble b3"></span>
+  </div>
+  <header>
+    <div class="hero">
+      <div class="brand">
+        <div class="logo">{ }</div>
+        <h1>Belajar Coding SD</h1>
+      </div>
+      <nav>
+        <button class="nav-btn" data-target="dashboard">🏠 Dashboard</button>
+        <button class="nav-btn active" data-target="course">📚 Course</button>
+        <button class="nav-btn" data-target="laboratory">🧪 Lab</button>
+        <button class="nav-btn" data-target="game">🎮 Game</button>
+        <button class="nav-btn" data-target="strategi">🧠 Strategi</button>
+        <button class="nav-btn" data-target="informasi">📖 Info</button>
+        <button class="nav-btn" data-target="profil">👦 Profil</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="course-header">
+      <h1>🎓 Course Coding Seru</h1>
+      <p>Pilih kelas, lihat progresmu, dan lanjutkan petualangan coding!</p>
+    </section>
+
+    <section class="overview">
+      <h2 style="margin:0 0 8px">📊 Progress Kamu</h2>
+      <div class="stats">
+        <div class="stat"><div class="num" id="totalCompleted">0</div><div class="lbl">Level Selesai</div></div>
+        <div class="stat"><div class="num" id="totalStars">0</div><div class="lbl">Bintang</div></div>
+        <div class="stat"><div class="num" id="currentStreak">0</div><div class="lbl">Hari Beruntun</div></div>
+        <div class="stat"><div class="num" id="totalTime">0</div><div class="lbl">Menit Belajar</div></div>
+      </div>
+    </section>
+
+    <section class="path">
+      <h2 style="margin:0 0 8px">🛤️ Jalur Belajar</h2>
+      <div class="steps">
+        <div class="step done"><div style="font-weight:800">1</div><div>⭐ Dasar</div></div>
+        <p>kenalan bentuk & warna</p>
+        <div class="step active"><div style="font-weight:800">2</div><div>Logika</div></div>
+        <div class="step"><div style="font-weight:800">3</div><div>Algoritma</div></div>
+        <div class="step"><div style="font-weight:800">4</div><div>Struktur Data</div></div>
+        <div class="step"><div style="font-weight:800">5</div><div>Proyek</div></div>
+      </div>
+    </section>
+
+    <section class="class-grid">
+      <!-- card template example -->
+      <article class="card" onclick="openClass('kelas1')">
+        <div class="card-head c1"><span class="emoji">🌟</span><h3 style="margin:0">Kelas 1 — Fondasi</h3><small>Dasar arah, urutan, pola, hitung langkah</small></div>
+        <div class="card-body">
+          <ul class="skills"><li>Mengenal Arah</li><li>Urutan Langkah</li><li>Pola</li><li>Menghitung Langkah</li></ul>
+          <div class="prog"><div class="fill" id="progress-k1" style="width:0%"></div></div>
+          <div class="prog-text" id="progress-text-k1">0/24 level selesai</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-primary" id="btn-k1">Mulai 🚀</button>
+            <button class="btn btn-ghost btn-chip" onclick="alert('Lihat materi & contoh');event.stopPropagation()">📘 Materi</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" onclick="openClass('kelas2')">
+        <div class="card-head c2"><span class="emoji">🚀</span><h3 style="margin:0">Kelas 2 — Perintah</h3><small>Loop, pilihan sederhana, gambar bentuk</small></div>
+        <div class="card-body">
+          <ul class="skills"><li>Perintah Berulang</li><li>Pilihan IF</li><li>Gambar bentuk</li><li>Suara & Warna</li></ul>
+          <div class="prog"><div class="fill" id="progress-k2" style="width:0%"></div></div>
+          <div class="prog-text" id="progress-text-k2">0/24 level selesai</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-primary" id="btn-k2">Mulai 🎯</button>
+            <button class="btn btn-ghost btn-chip" onclick="alert('Lihat materi & contoh');event.stopPropagation()">📘 Materi</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" onclick="openClass('kelas3')">
+        <div class="card-head c3"><span class="emoji">🎮</span><h3 style="margin:0">Kelas 3 — Logika</h3><small>Loop pintar, kondisi, variabel, event</small></div>
+        <div class="card-body">
+          <ul class="skills"><li>Loop Pintar</li><li>IF-THEN-ELSE</li><li>Variabel</li><li>Event & Aksi</li></ul>
+          <div class="prog"><div class="fill" id="progress-k3" style="width:0%"></div></div>
+          <div class="prog-text" id="progress-text-k3">0/28 level selesai</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-primary" id="btn-k3">Mulai 🧩</button>
+            <button class="btn btn-ghost btn-chip" onclick="alert('Lihat materi & contoh');event.stopPropagation()">📘 Materi</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" onclick="openClass('kelas4')">
+        <div class="card-head c4"><span class="emoji">🧩</span><h3 style="margin:0">Kelas 4 — Fungsi & Data</h3><small>Fungsi, array/list, game, animasi</small></div>
+        <div class="card-body">
+          <ul class="skills"><li>Fungsi</li><li>Array & List</li><li>Game sederhana</li><li>Animasi</li></ul>
+          <div class="prog"><div class="fill" id="progress-k4" style="width:0%"></div></div>
+          <div class="prog-text" id="progress-text-k4">0/30 level selesai</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-primary" id="btn-k4">Mulai ⚡</button>
+            <button class="btn btn-ghost btn-chip" onclick="alert('Lihat materi & contoh');event.stopPropagation()">📘 Materi</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" onclick="openClass('kelas5')">
+        <div class="card-head c5"><span class="emoji">⚡</span><h3 style="margin:0">Kelas 5 — Algoritma</h3><small>Cari data, sorting, interaktif, database</small></div>
+        <div class="card-body">
+          <ul class="skills"><li>Pencarian</li><li>Sorting</li><li>Game Interaktif</li><li>Database</li></ul>
+          <div class="prog"><div class="fill" id="progress-k5" style="width:0%"></div></div>
+          <div class="prog-text" id="progress-text-k5">0/32 level selesai</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-primary" id="btn-k5">Mulai 🔥</button>
+            <button class="btn btn-ghost btn-chip" onclick="alert('Lihat materi & contoh');event.stopPropagation()">📘 Materi</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" onclick="openClass('kelas6')">
+        <div class="card-head c6"><span class="emoji">🏆</span><h3 style="margin:0">Kelas 6 — Proyek</h3><small>Web, AI, proyek besar, publikasi</small></div>
+        <div class="card-body">
+          <ul class="skills"><li>Web Dasar</li><li>AI Sederhana</li><li>Proyek Besar</li><li>Publikasi</li></ul>
+          <div class="prog"><div class="fill" id="progress-k6" style="width:0%"></div></div>
+          <div class="prog-text" id="progress-text-k6">0/36 level selesai</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-primary" id="btn-k6">Mulai 👑</button>
+            <button class="btn btn-ghost btn-chip" onclick="alert('Lihat materi & contoh');event.stopPropagation()">📘 Materi</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="recs">
+      <h2 style="margin:0 0 8px">💡 Rekomendasi</h2>
+      <div id="recommendationsList">
+        <div class="rec"><h4 style="margin:0 0 6px">🌟 Mulai dari Kelas 1</h4><p style="margin:0">Dasar kuat membuat naik level lebih mudah.</p></div>
+        <div class="rec"><h4 style="margin:0 0 6px">⏰ 15–30 menit/hari</h4><p style="margin:0">Sedikit tapi rutin lebih efektif.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== Navigation (same behavior) =====
+    document.querySelectorAll('.nav-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const target = btn.dataset.target;
+        const pageMap = {dashboard:'dashboard.html',course:'course.html',laboratory:'laboratory.html',game:'game.html',strategi:'strategi.html',informasi:'informasi.html',profil:'profil.html'};
+        if(pageMap[target]) window.location.href = pageMap[target];
+      })
+    })
+
+    // ===== Data store (kept compatible) =====
+    const store = {
+      get(){ try{ return JSON.parse(localStorage.getItem('coding-sd')||'{}') }catch(e){ return {} } },
+      set(d){ localStorage.setItem('coding-sd', JSON.stringify(d)) }
+    }
+    const state = Object.assign({completed:{},coins:0,name:'Coder Cilik',badges:['Pemula Hebat ⭐'],gamesPlayed:0,strategiesLearned:0,totalTime:0,currentStreak:0}, store.get())
+
+    // simulate progress structure per class
+    const CLASS_TOTAL = { kelas1:24, kelas2:24, kelas3:28, kelas4:30, kelas5:32, kelas6:36 };
+
+    function openClass(className){
+      // keep your redirect pattern; update progress snapshot
+      const progress = { className, timestamp: Date.now(), lastLevel: state.completed[className]||0 };
+      localStorage.setItem('currentProgress', JSON.stringify(progress));
+      // Example redirect target — adjust to your folders
+      const urls={ kelas1:'../soal_kelas1/course.html', kelas2:'../soal_kelas2/course.html', kelas3:'../soal_kelas3/course.html', kelas4:'../soal_kelas4/course.html', kelas5:'../soal_kelas5/course.html', kelas6:'../soal_kelas6/course.html' };
+      window.location.href = urls[className] || '#';
+    }
+
+    // ===== Progress Overview (visual only) =====
+    function refreshStats(){
+      const totalCompleted = Object.values(state.completed).reduce((a,b)=>a+(b||0),0);
+      document.getElementById('totalCompleted').textContent = totalCompleted;
+      document.getElementById('totalStars').textContent = totalCompleted; // as placeholder
+      document.getElementById('currentStreak').textContent = state.currentStreak || Math.floor(Math.random()*7)+1;
+      document.getElementById('totalTime').textContent = state.totalTime || (totalCompleted*12 + Math.floor(Math.random()*40));
+    }
+
+    function applyCardProgress(){
+      const entries = Object.entries(CLASS_TOTAL);
+      entries.forEach(([cls,total])=>{
+        const done = Math.min(state.completed[cls]||0, total);
+        const percent = total? Math.round((done/total)*100):0;
+        const fill = document.getElementById(`progress-${cls.replace('kelas','k')}`);
+        const txt  = document.getElementById(`progress-text-${cls.replace('kelas','k')}`);
+        if(fill) fill.style.width = percent+'%';
+        if(txt)  txt.textContent = `${done}/${total} level selesai`;
+      })
+    }
+
+    function updateRecommendations(){
+      const totalCompleted = Object.values(state.completed).reduce((a,b)=>a+(b||0),0);
+      const box = document.getElementById('recommendationsList');
+      if(!box) return;
+      if(totalCompleted===0) return; // keep defaults
+      if(totalCompleted<6){ box.innerHTML += `<div class="rec"><h4 style="margin:0 0 6px">🎯 Lanjutkan Level Berikutnya</h4><p style="margin:0">Sudah ${totalCompleted} level! Teruskan ya!</p></div>` }
+      else { box.innerHTML += `<div class="rec"><h4 style="margin:0 0 6px">🏆 Naik Kelas</h4><p style="margin:0">Kamu siap mencoba kelas berikutnya.</p></div>` }
+    }
+
+    // ===== init / restore snapshot when returning =====
+    window.addEventListener('DOMContentLoaded',()=>{
+      const saved = localStorage.getItem('currentProgress');
+      if(saved){ try{ const p=JSON.parse(saved); if(p.className){ state.completed[p.className] = Math.max(state.completed[p.className]||0, p.lastLevel||0); store.set(state); } }catch{}
+        localStorage.removeItem('currentProgress'); }
+      refreshStats(); applyCardProgress(); updateRecommendations();
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Kelas 6 - Programming Challenges</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#fff8f0; --text:#1e293b; --primary:#f59e0b; --card:#fff; --shadow:0 10px 20px rgba(0,0,0,.07);
+      --radius-xl:20px; --muted:#fde68a;
+    }
+    *{box-sizing:border-box;}
+    body{margin:0; font-family:'Baloo 2', system-ui, sans-serif; background:var(--bg); color:var(--text);}
+    header{position:sticky; top:0; background:var(--primary); color:#fff; padding:14px 16px; box-shadow:var(--shadow);}
+    .brand{display:flex; align-items:center; gap:12px;}
+    .logo{width:42px; height:42px; border-radius:50%; background:#fff; color:var(--primary); display:grid; place-items:center; font-weight:700;}
+    main{max-width:1000px; margin:16px auto; padding:0 16px 80px;}
+    h1,h2,h3,h4{margin:0;}
+    .lab-header{background:linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); border-radius:var(--radius-xl); padding:24px; text-align:center; box-shadow:var(--shadow); margin-bottom:24px;}
+    .lab-header p{opacity:0.9; margin-top:12px;}
+    .experiment-grid{display:grid; grid-template-columns:1fr; gap:20px;}
+    .experiment-card{background:var(--card); border-radius:16px; padding:20px; border-left:6px solid var(--primary); box-shadow:0 4px 12px rgba(0,0,0,.05);}
+    .exp-header{display:flex; align-items:flex-start; gap:12px; margin-bottom:12px;}
+    .exp-emoji{font-size:2rem;}
+    .exp-level{background:var(--muted); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.7rem; font-weight:600;}
+    .exp-features{list-style:none; padding:0; margin:12px 0;}
+    .exp-features li{padding:4px 0;}
+    .exp-actions{display:flex; gap:8px; align-items:center; margin-top:12px;}
+    .lab-btn{padding:10px 16px; border:none; border-radius:10px; cursor:pointer; font-weight:600; transition:all 0.3s ease;}
+    .lab-btn.primary{background:var(--primary); color:#fff;}
+    .lab-btn.secondary{background:var(--muted); color:var(--text);}
+    .lab-btn:hover{opacity:0.9; transform:translateY(-1px);}
+    a{text-decoration:none; color:inherit;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">🧬</div>
+      <h1>Lab Kelas 6</h1>
+    </div>
+  </header>
+
+  <main>
+    <div class="lab-header">
+      <h1>🚀 Programming Challenges</h1>
+      <p>Tingkatkan kemampuan coding dengan tantangan algoritma, logika, dan proyek mini interaktif.</p>
+    </div>
+
+    <div class="experiment-grid">
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">🧩</span>
+          <div class="exp-info">
+            <h4>Logic Puzzles</h4>
+            <span class="exp-level">TINGGI</span>
+          </div>
+        </div>
+        <p>Menyelesaikan teka-teki logika dan algoritma sederhana dengan kode.</p>
+        <ul class="exp-features">
+          <li>Latihan IF, LOOP, dan Variabel</li>
+          <li>Masalah logika nyata</li>
+          <li>Visualisasi solusi langkah demi langkah</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Logic Puzzles')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Logic Puzzles')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">💻</span>
+          <div class="exp-info">
+            <h4>Mini Projects</h4>
+            <span class="exp-level">TINGGI</span>
+          </div>
+        </div>
+        <p>Membangun proyek mini seperti kalkulator, game sederhana, dan simulasi interaktif.</p>
+        <ul class="exp-features">
+          <li>Proyek berbasis web</li>
+          <li>Integrasi HTML, CSS, JS</li>
+          <li>Latihan debugging dan optimasi</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Mini Projects')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Mini Projects')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">📊</span>
+          <div class="exp-info">
+            <h4>Data Analysis</h4>
+            <span class="exp-level">TINGGI</span>
+          </div>
+        </div>
+        <p>Menganalisis dataset sederhana untuk memahami pola, statistik, dan grafik.</p>
+        <ul class="exp-features">
+          <li>CRUD & Filtering</li>
+          <li>Sorting & Visualization</li>
+          <li>Menghubungkan data dengan logika program</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Data Analysis')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Data Analysis')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">⚡</span>
+          <div class="exp-info">
+            <h4>Algorithm Challenge</h4>
+            <span class="exp-level">TINGGI</span>
+          </div>
+        </div>
+        <p>Menguji kemampuan algoritma dan optimasi kode dengan tantangan real-time.</p>
+        <ul class="exp-features">
+          <li>Puzzle coding & sorting</li>
+          <li>Menguji performa kode</li>
+          <li>Kompetisi mini antar teman</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Algorithm Challenge')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Algorithm Challenge')">Info</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:24px;">
+      <a href="../laboratory.html" class="lab-btn secondary">⬅ Kembali ke Laboratory</a>
+    </div>
+  </main>
+</body>
+</html>

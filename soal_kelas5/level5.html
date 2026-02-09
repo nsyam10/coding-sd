@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 5 – Genap Ganjil + Aksi</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', Arial, sans-serif;
+      background: linear-gradient(135deg, #fddb92, #d1fdff);
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    header {
+      background: #ff6f61;
+      color: #fff; text-align: center;
+      padding: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      flex: 1;
+      max-width: 1000px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 2px solid #ddd;
+      padding: 10px;
+      text-align: center;
+      font-size: 16px;
+    }
+    th {
+      background: #ffcc80;
+    }
+    input {
+      width: 90%;
+      padding: 5px;
+      font-size: 14px;
+      border-radius: 5px;
+      border: 1px solid #aaa;
+      text-align: center;
+    }
+    .notif {
+      font-weight: bold;
+      margin-top: 5px;
+    }
+    footer {
+      background: #ff6f61;
+      color: #fff;
+      text-align: center;
+      padding: 15px;
+      font-size: 14px;
+    }
+    .buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn-back { background: #ff7675; color: #fff; }
+    .btn-restart { background: #ffeaa7; }
+    .btn-next { background: #55efc4; color: #000; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>Level 5 – Genap Ganjil & Aksi</header>
+  <div class="container">
+    <p><b>Petunjuk:</b> Tentukan apakah angka awal itu <b>genap</b> atau <b>ganjil</b>.  
+    Jika <b>genap</b> → tambah 3.  
+    Jika <b>ganjil</b> → kurangi 1.  
+    Tuliskan hasil akhirnya!</p>
+
+    <form id="quizForm">
+      <table>
+        <thead>
+          <tr>
+            <th>Angka Awal</th>
+            <th>Genap/Ganjil</th>
+            <th>Aksi</th>
+            <th>Hasil Akhir</th>
+            <th>Cek Jawaban</th>
+          </tr>
+        </thead>
+        <tbody id="quizBody"></tbody>
+      </table>
+    </form>
+
+    <div class="buttons">
+      <a href="course.html"><button type="button" class="btn-back">⬅ Back</button></a>
+      <button type="button" class="btn-restart" onclick="restartPage()">🔄 Restart</button>
+      <a href="level6.html"><button id="nextBtn" type="button" class="btn-next" disabled>➡ Next Level</button></a>
+    </div>
+  </div>
+  <footer>
+    📘 Level 5 – Materi Genap/Ganjil + Aksi | Jawab semua soal untuk lanjut ke Level 6
+  </footer>
+
+  <script>
+    const numbers = [6,7,8,10,12,13,15,18,21,25,30,33];
+    const quizBody = document.getElementById("quizBody");
+    const nextBtn = document.getElementById("nextBtn");
+
+    // Generate soal
+    numbers.forEach((num, index) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><b>${num}</b></td>
+        <td><input type="text" id="jenis${index}" placeholder="genap/ganjil"></td>
+        <td><input type="text" id="aksi${index}" placeholder="+3 / -1"></td>
+        <td><input type="text" id="hasil${index}" placeholder="hasil akhir"></td>
+        <td><button type="button" onclick="checkAnswer(${index}, ${num})">Cek</button>
+            <div id="notif${index}" class="notif"></div>
+        </td>
+      `;
+      quizBody.appendChild(tr);
+    });
+
+    let correctAnswers = Array(numbers.length).fill(false);
+
+    function checkAnswer(index, num) {
+      const jenis = document.getElementById("jenis${index}".replace("${index}", index)).value.trim().toLowerCase();
+      const aksi = document.getElementById("aksi${index}".replace("${index}", index)).value.trim();
+      const hasil = document.getElementById("hasil${index}".replace("${index}", index)).value.trim();
+      const notif = document.getElementById("notif${index}".replace("${index}", index));
+
+      let benarJenis = (num % 2 === 0 && jenis === "genap") || (num % 2 === 1 && jenis === "ganjil");
+      let expectedAksi = num % 2 === 0 ? "+3" : "-1";
+      let expectedHasil = num % 2 === 0 ? num + 3 : num - 1;
+
+      if (benarJenis && aksi === expectedAksi && hasil == expectedHasil) {
+        notif.style.color = "green";
+        notif.textContent = "✅ Selamat kamu benar!";
+        correctAnswers[index] = true;
+      } else {
+        notif.style.color = "red";
+        notif.textContent = "❌ Jawaban salah, coba lagi!";
+        correctAnswers[index] = false;
+      }
+      checkAllCorrect();
+    }
+
+    function checkAllCorrect() {
+      if (correctAnswers.every(val => val === true)) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    function restartPage() {
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

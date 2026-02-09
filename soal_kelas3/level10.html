@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 10 - Final Challenge</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ef6c00;
+      --primary-light: #ffe082;
+      --secondary: #fbc02d;
+      --success: #43a047;
+      --danger: #e53935;
+      --light: #fff3e0;
+      --dark: #e65100;
+      --card-bg: #ffffff;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--primary-light), #ffcc80);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 25px 0;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><circle cx="50" cy="50" r="40" stroke="white" stroke-width="10" fill="none" /><path d="M20,20 L80,80 M80,20 L20,80" stroke="white" stroke-width="8" /></svg>');
+      opacity: 0.1;
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      position: relative;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    header p {
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    main {
+      flex: 1;
+      padding: 25px 0;
+    }
+    
+    .guide {
+      background: var(--light);
+      border-left: 6px solid var(--primary);
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .guide::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><path d="M30,30 L50,10 L70,30 M30,70 L50,90 L70,70 M50,10 L50,90" stroke="%23ef6c00" stroke-width="8" fill="none" /></svg>');
+      opacity: 0.1;
+      pointer-events: none;
+    }
+    
+    .categories {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+    
+    .category {
+      background: var(--card-bg);
+      padding: 12px 20px;
+      border-radius: 25px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .questions-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .question {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .question:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .question-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .question-type {
+      background: var(--primary);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 15px;
+      font-size: 0.8rem;
+    }
+    
+    .answer-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 20px;
+      gap: 10px;
+    }
+    
+    input[type="number"], input[type="text"] {
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(239, 108, 0, 0.2);
+    }
+    
+    select {
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      background: white;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ef6c00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 20px;
+      width: 100%;
+      max-width: 200px;
+      text-align: center;
+      font-weight: bold;
+    }
+    
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(239, 108, 0, 0.2);
+    }
+    
+    .dots-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+    
+    .dots-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #f9f9f9;
+      min-width: 100px;
+      min-height: 80px;
+      align-items: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .dot {
+      width: 20px;
+      height: 20px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: popIn 0.6s ease-out;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .comparison-sign {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--primary);
+      min-width: 50px;
+      text-align: center;
+    }
+    
+    .activities {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 15px 0;
+    }
+    
+    .activity {
+      display: flex;
+      align-items: center;
+      padding: 10px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    
+    .activity-number {
+      background: var(--primary);
+      color: white;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      gap: 8px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .back {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .restart {
+      background: var(--secondary);
+      color: #333;
+    }
+    
+    .next {
+      background: var(--success);
+      color: white;
+    }
+    
+    #submit-btn {
+      background: var(--primary);
+      color: white;
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 20px auto;
+      display: block;
+      width: 100%;
+      max-width: 300px;
+    }
+    
+    #result {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      display: none;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 15px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      header p {
+        font-size: 1rem;
+      }
+      
+      .categories {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .category {
+        width: 100%;
+        max-width: 250px;
+        justify-content: center;
+      }
+      
+      .dots-container {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .btn-container {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+    }
+    
+    /* Animasi */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .question {
+      animation: fadeIn 0.5s ease;
+      animation-fill-mode: both;
+    }
+    
+    .question:nth-child(1) { animation-delay: 0.1s; }
+    .question:nth-child(2) { animation-delay: 0.2s; }
+    .question:nth-child(3) { animation-delay: 0.3s; }
+    .question:nth-child(4) { animation-delay: 0.4s; }
+    .question:nth-child(5) { animation-delay: 0.5s; }
+    .question:nth-child(6) { animation-delay: 0.6s; }
+    .question:nth-child(7) { animation-delay: 0.7s; }
+    .question:nth-child(8) { animation-delay: 0.8s; }
+    .question:nth-child(9) { animation-delay: 0.9s; }
+    .question:nth-child(10) { animation-delay: 1.0s; }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  
+  <header>
+    <div class="container">
+      <h1><i class="fas fa-trophy"></i> Level 10 - Final Challenge 🎉</h1>
+      <p>Gabungan soal penjumlahan, perbandingan, dan algoritma</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="guide">
+      <h3><i class="fas fa-info-circle"></i> Panduan:</h3>
+      <p>Ini adalah tantangan terakhir! Jawab semua soal dengan benar untuk menyelesaikan level ini.</p>
+    </div>
+    
+    <div class="categories">
+      <div class="category"><i class="fas fa-plus"></i> Penjumlahan</div>
+      <div class="category"><i class="fas fa-balance-scale"></i> Perbandingan</div>
+      <div class="category"><i class="fas fa-tasks"></i> Algoritma</div>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <form id="quizForm">
+      <div class="questions-container">
+        <!-- Soal 1: Penjumlahan -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 1</h3>
+            <span class="question-type">Penjumlahan</span>
+          </div>
+          <p>Berapa hasil dari 3 + 4?</p>
+          <div class="answer-container">
+            <input type="number" name="q1" placeholder="Masukkan jawaban">
+          </div>
+        </div>
+
+        <!-- Soal 2: Penjumlahan -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 2</h3>
+            <span class="question-type">Penjumlahan</span>
+          </div>
+          <p>Berapa hasil dari 5 + 2?</p>
+          <div class="answer-container">
+            <input type="number" name="q2" placeholder="Masukkan jawaban">
+          </div>
+        </div>
+
+        <!-- Soal 3: Penjumlahan -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 3</h3>
+            <span class="question-type">Penjumlahan</span>
+          </div>
+          <p>Berapa hasil dari 7 + 3?</p>
+          <div class="answer-container">
+            <input type="number" name="q3" placeholder="Masukkan jawaban">
+          </div>
+        </div>
+
+        <!-- Soal 4: Perbandingan -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 4</h3>
+            <span class="question-type">Perbandingan</span>
+          </div>
+          <div class="dots-container">
+            <div class="dots-box">
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+            <div class="comparison-sign">?</div>
+            <div class="dots-box">
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <select name="q4">
+              <option value="">Pilih Tanda</option>
+              <option value=">">&gt; (Lebih Besar)</option>
+              <option value="<">&lt; (Lebih Kecil)</option>
+              <option value="=">= (Sama Dengan)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Soal 5: Perbandingan -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 5</h3>
+            <span class="question-type">Perbandingan</span>
+          </div>
+          <p>6 dibandingkan dengan 6</p>
+          <div class="answer-container">
+            <select name="q5">
+              <option value="">Pilih Tanda</option>
+              <option value=">">&gt; (Lebih Besar)</option>
+              <option value="<">&lt; (Lebih Kecil)</option>
+              <option value="=">= (Sama Dengan)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Soal 6: Perbandingan -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 6</h3>
+            <span class="question-type">Perbandingan</span>
+          </div>
+          <div class="dots-container">
+            <div class="dots-box">
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+            <div class="comparison-sign">?</div>
+            <div class="dots-box">
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <select name="q6">
+              <option value="">Pilih Tanda</option>
+              <option value=">">&gt; (Lebih Besar)</option>
+              <option value="<">&lt; (Lebih Kecil)</option>
+              <option value="=">= (Sama Dengan)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Soal 7: Algoritma -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 7</h3>
+            <span class="question-type">Algoritma</span>
+          </div>
+          <p>Susun urutan kegiatan berikut (tulis nomor urut):</p>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Sikat gigi 🪥</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Bangun tidur ⏰</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Sarapan pagi 🍽️</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Mandi 🚿</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <input type="text" name="q7" placeholder="contoh: 2, 1, 4, 3">
+          </div>
+        </div>
+
+        <!-- Soal 8: Algoritma -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 8</h3>
+            <span class="question-type">Algoritma</span>
+          </div>
+          <p>Susun urutan kegiatan berikut (tulis nomor urut):</p>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Mengerjakan PR 📝</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Pulang sekolah 🏠</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Cuci tangan 🧼</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Makan siang 🍛</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <input type="text" name="q8" placeholder="contoh: 2, 3, 4, 1">
+          </div>
+        </div>
+
+        <!-- Soal 9: Algoritma -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 9</h3>
+            <span class="question-type">Algoritma</span>
+          </div>
+          <p>Susun urutan kegiatan berikut (tulis nomor urut):</p>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Memakai baju 👕</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Mandi 🚿</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Mengeringkan badan 🧖</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Memakai sabun 🧴</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <input type="text" name="q9" placeholder="contoh: 2, 4, 3, 1">
+          </div>
+        </div>
+
+        <!-- Soal 10: Algoritma -->
+        <div class="question">
+          <div class="question-header">
+            <h3>Soal 10</h3>
+            <span class="question-type">Algoritma</span>
+          </div>
+          <p>Susun urutan kegiatan berikut (tulis nomor urut):</p>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Bermain dengan teman 🤸</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Mandi 🚿</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Pulang ke rumah 🏠</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Meminta izin orang tua 👨‍👩‍👧‍👦</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <input type="text" name="q10" placeholder="contoh: 4, 1, 3, 2">
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="submit-btn" onclick="checkAnswers()">
+        <i class="fas fa-check-circle"></i> Cek Jawaban
+      </button>
+    </form>
+    
+    <p id="result"></p>
+
+    <div class="btn-container">
+      <button class="back" onclick="window.location.href='course.html'">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button class="restart" onclick="window.location.reload()">
+        <i class="fas fa-redo"></i> Restart
+      </button>
+      <button class="next" id="nextBtn" disabled>
+        Selesai <i class="fas fa-trophy"></i>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-trophy"></i> Level 10 - Final Challenge: Penjumlahan, Perbandingan & Algoritma</p>
+  </footer>
+
+  <script>
+    function normalize(str) {
+      return str.replace(/\s+/g, '').replace(/，/g, ',');
+    }
+
+    function checkAnswers() {
+      const f = document.getElementById("quizForm");
+      let score = 0;
+
+      // Jawaban yang benar
+      if(f.q1.value == 7) score++;           // 3 + 4
+      if(f.q2.value == 7) score++;           // 5 + 2
+      if(f.q3.value == 10) score++;          // 7 + 3
+      if(f.q4.value === "<") score++;        // 3 < 5
+      if(f.q5.value === "=") score++;        // 6 = 6
+      if(f.q6.value === ">") score++;        // 7 > 3
+      if(normalize(f.q7.value) === "2,1,4,3") score++; // Bangun -> Sikat -> Mandi -> Sarapan
+      if(normalize(f.q8.value) === "2,3,4,1") score++; // Pulang -> Cuci tangan -> Makan -> PR
+      if(normalize(f.q9.value) === "2,4,3,1") score++; // Mandi -> Sabun -> Kering -> Baju
+      if(normalize(f.q10.value) === "4,1,3,2") score++; // Izin -> Main -> Pulang -> Mandi
+
+      // Update progress bar
+      document.getElementById("progress").style.width = (score * 10) + "%";
+      
+      const result = document.getElementById("result");
+      result.innerHTML = "Skor kamu: " + score + "/10";
+      
+      if(score === 10) {
+        result.style.color = "var(--success)";
+        // Tampilkan konfeti
+        document.getElementById("confetti").style.display = "block";
+        alert("🎉 Hebat! Kamu sudah menyelesaikan semua soal di Level 10. Final Challenge selesai!");
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("nextBtn").onclick = function() {
+          window.location.href = "course.html"; // kembali ke menu utama
+        };
+      } else {
+        result.style.color = "var(--danger)";
+        alert("❌ Masih ada yang salah. Coba lagi ya!");
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener("DOMContentLoaded", function() {
+      // Animate progress bar on load
+      setTimeout(function() {
+        document.getElementById("progress").style.width = "0%";
+      }, 300);
+    });
+  </script>
+</body>
+</html>

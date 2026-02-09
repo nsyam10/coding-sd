@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Kuis Robot Matematika</title>
+  <style>
+    :root{
+      --bg1:#43cea2; --bg2:#185a9d;
+      --accent:#06d6a0; --accent-2:#118ab2;
+      --accent-3:#ef476f; --warning:#ffd166;
+      --ink:#073b4c;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Comic Sans MS',cursive,sans-serif;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--ink);min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:12px;
+    }
+    .container{
+      background:rgba(255,255,255,.92);
+      border-radius:22px;padding:20px;
+      width:100%;max-width:760px;
+      box-shadow:0 10px 28px rgba(0,0,0,.25);
+      text-align:center;
+    }
+
+    /* top bar */
+    .top-bar{
+      display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px
+    }
+    .back-btn,
+    .sound-btn{
+      border:none;border-radius:12px;padding:8px 16px;
+      font-size:1rem;cursor:pointer;
+      box-shadow:0 4px 8px rgba(0,0,0,.18);
+      transition:filter .15s, transform .15s;
+    }
+    .back-btn{background:linear-gradient(145deg,var(--accent-2),#0f7ea3);color:#fff}
+    .sound-btn{background:linear-gradient(145deg,var(--warning),#ffb84d);color:#073b4c}
+    .back-btn:hover,.sound-btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+
+    h1{color:#f2547d;margin:8px 0 12px;text-shadow:2px 2px 0 #ffd166}
+    .robot{font-size:3.2rem;animation:bounce 2s infinite;margin:8px 0}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+    .progress-wrap{margin:10px 0;text-align:left}
+    .track{height:16px;background:#e9eef3;border-radius:12px;overflow:hidden}
+    .bar{height:16px;width:0;background:linear-gradient(90deg,var(--accent-3),var(--warning),var(--accent));transition:width .4s}
+    .progress-text{font-size:.95rem;margin-top:6px;text-align:center}
+
+    .question{background:#fff;padding:14px;border-radius:16px;margin:10px 0;font-size:1.2rem}
+    .emoji{font-size:1.8rem;margin:8px 0}
+    .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+    .option-btn{
+      padding:14px;border:none;border-radius:16px;font-size:1.2rem;cursor:pointer;
+      background:linear-gradient(145deg,var(--accent),var(--accent-2));color:#fff;
+      transition:.2s;box-shadow:0 6px 12px rgba(0,0,0,.18);
+    }
+    .option-btn:hover{filter:brightness(1.06);transform:scale(1.04)}
+    .option-btn:disabled{opacity:.65;cursor:not-allowed}
+    .right-answer{background:#33b249 !important;box-shadow:0 0 16px 6px rgba(51,178,73,.6);animation:glow .6s}
+    @keyframes glow{0%{box-shadow:0 0 0 0 rgba(51,178,73,0)}50%{box-shadow:0 0 22px 8px rgba(51,178,73,.8)}100%{box-shadow:0 0 0 0 rgba(51,178,73,0)}}
+    .wrong-answer{background:#ff6b6b !important;animation:shake .38s}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+    .result{margin:6px 0 2px;font-weight:bold;display:none}
+    .correct{color:#33b249}.incorrect{color:#d93f3f}
+
+    .btn{
+      padding:12px 22px;border:none;border-radius:999px;cursor:pointer;
+      color:#fff;font-size:1rem;box-shadow:0 6px 12px rgba(0,0,0,.18);
+      transition:transform .15s,filter .15s
+    }
+    .btn:hover{transform:scale(1.05);filter:brightness(1.05)}
+    .btn-next{display:none;background:linear-gradient(145deg,var(--accent-2),#0f7ea3);margin-top:10px}
+
+    .score-box{display:none}
+    .final-title{font-size:1.35rem;margin-top:4px}
+    .stars{font-size:2rem;margin:10px 0;color:#ffd166}
+    .final-score{font-size:1.3rem;color:#ef476f}
+
+    .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+    .btn-restart{background:#ffbb33;color:#073b4c}
+    .btn-menu{background:#06d6a0}
+
+    footer{margin-top:14px;font-size:.9rem;color:#fff}
+
+    @media (max-width:560px){
+      .options{grid-template-columns:1fr}
+      .btn{width:100%}
+      .top-bar{gap:6px}
+      .back-btn,.sound-btn{flex:1}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <button class="back-btn" id="back-btn" aria-label="Kembali">⬅ Back</button>
+      <button class="sound-btn" id="sound-btn" aria-label="Suara" onclick="toggleSound()">🔊 ON</button>
+    </div>
+
+    <div class="robot" id="robot">🤖</div>
+    <h1>Kuis Robot Matematika</h1>
+
+    <div class="progress-wrap">
+      <div class="track"><div class="bar" id="progress-bar"></div></div>
+      <div class="progress-text" id="progress-text">Progres: 0/10</div>
+    </div>
+
+    <!-- Quiz -->
+    <div id="question-box">
+      <div class="question" id="question-text"></div>
+      <div class="emoji" id="emoji-steps"></div>
+      <div class="options" id="options"></div>
+      <div id="result" class="result"></div>
+      <button id="next-btn" class="btn btn-next" onclick="nextQ()">➡️ Lanjut</button>
+    </div>
+
+    <!-- Hasil -->
+    <div id="score-box" class="score-box">
+      <div id="robot-final" class="robot">🤖</div>
+      <div class="final-title">🎉 Hebat! Kuis selesai!</div>
+      <div id="stars" class="stars"></div>
+      <div class="final-score">Skor: <span id="score">0</span>/10</div>
+
+      <div class="actions">
+        <button class="btn btn-restart" onclick="restartQuiz()">🔄 Restart Level</button>
+        <button class="btn btn-menu" onclick="goToMenu()">🏠 Menu Course</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Kuis Robot Matematika – Belajar sambil bermain!</footer>
+
+  <script>
+    // ---------- Data Soal (10) ----------
+    const questions=[
+      {q:"Robot maju 3 langkah + 2 ke atas. Total langkah?",e:["➡️➡️➡️","⬆️⬆️"],a:5,o:[3,5,6,7]},
+      {q:"Robot kanan 4 + bawah 1. Total?",e:["➡️➡️➡️➡️","⬇️"],a:5,o:[4,5,6,7]},
+      {q:"Robot kiri 2 + atas 2 + kanan 1. Total?",e:["⬅️⬅️","⬆️⬆️","➡️"],a:5,o:[4,5,6,7]},
+      {q:"Robot maju 5 + mundur 3. Total?",e:["⬆️⬆️⬆️⬆️⬆️","⬇️⬇️⬇️"],a:8,o:[5,6,7,8]},
+      {q:"Robot utara 1 + timur 2 + selatan 1. Total?",e:["⬆️","➡️➡️","⬇️"],a:4,o:[3,4,5,6]},
+      {q:"Robot kanan 3 + kiri 2 + atas 4. Total?",e:["➡️➡️➡️","⬅️⬅️","⬆️⬆️⬆️⬆️"],a:9,o:[7,8,9,10]},
+      {q:"Robot maju 2 + mundur 1 + maju 3. Total?",e:["➡️➡️","⬅️","➡️➡️➡️"],a:6,o:[5,6,7,8]},
+      {q:"Robot atas 4 + bawah 2 + kanan 3. Total?",e:["⬆️⬆️⬆️⬆️","⬇️⬇️","➡️➡️➡️"],a:9,o:[8,9,10,11]},
+      {q:"Robot depan 1 + belakang 1 + depan 5. Total?",e:["⬆️","⬇️","⬆️⬆️⬆️⬆️⬆️"],a:7,o:[6,7,8,9]},
+      {q:"Robot utara 3 + selatan 2 + barat 4. Total?",e:["⬆️⬆️⬆️","⬇️⬇️","⬅️⬅️⬅️⬅️"],a:9,o:[8,9,10,11]}
+    ];
+
+    // ---------- Elemen ----------
+    let idx=0,score=0,soundOn=true;
+    const qText=document.getElementById("question-text");
+    const emoji=document.getElementById("emoji-steps");
+    const options=document.getElementById("options");
+    const result=document.getElementById("result");
+    const nextBtn=document.getElementById("next-btn");
+    const bar=document.getElementById("progress-bar");
+    const pText=document.getElementById("progress-text");
+    const scoreBox=document.getElementById("score-box");
+    const scoreEl=document.getElementById("score");
+    const starsEl=document.getElementById("stars");
+    const robot=document.getElementById("robot");
+    const robotFinal=document.getElementById("robot-final");
+    const soundBtn=document.getElementById("sound-btn");
+    const backBtn=document.getElementById("back-btn");
+
+    // ---------- Audio: tepuk tangan ----------
+    const clap=new Audio("https://www.soundjay.com/human/applause-01.mp3");
+
+    function toggleSound(){
+      soundOn=!soundOn;
+      soundBtn.textContent = soundOn ? "🔊 ON" : "🔇 OFF";
+      try{ localStorage.setItem("quiz_sound", soundOn?"on":"off"); }catch(e){}
+    }
+    (function loadPref(){
+      try{
+        const saved=localStorage.getItem("quiz_sound");
+        if(saved==="off"){ soundOn=false; soundBtn.textContent="🔇 OFF"; }
+      }catch(e){}
+    })();
+
+    // Back handler
+    function goBack(){
+      if(document.referrer){ history.back(); }
+      else { window.location.href="course.html"; }
+    }
+    backBtn.addEventListener('click', goBack);
+
+    // Suara robot (TTS)
+    function speak(text){
+      if(!soundOn) return;
+      const msg=new SpeechSynthesisUtterance(text);
+      msg.lang="id-ID"; msg.rate=1; msg.pitch=1;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(msg);
+    }
+
+    // ---------- Render Soal ----------
+    function renderQ(){
+      const q=questions[idx];
+      qText.textContent=q.q;
+      emoji.innerHTML=q.e.join(" ");
+      result.style.display="none";
+      result.className="result";
+      nextBtn.style.display="none";
+      options.innerHTML="";
+
+      // acak opsi
+      [...q.o].sort(()=>Math.random()-0.5).forEach(opt=>{
+        const b=document.createElement("button");
+        b.className="option-btn";
+        b.textContent=opt;
+        b.onclick=()=>check(b,opt,q.a);
+        options.appendChild(b);
+      });
+
+      bar.style.width = `${(idx/questions.length)*100}%`;
+      pText.textContent = `Progres: ${idx}/${questions.length}`;
+      robot.textContent="🤖";
+    }
+
+    // ---------- Cek Jawaban ----------
+    function check(btn,sel,ans){
+      if(sel===ans){
+        score++;
+        result.textContent="✅ Bagus!";
+        result.className="result correct";
+        btn.classList.add("right-answer");
+        robot.textContent="😀";
+        speak("Bagus! Jawaban kamu benar");
+        // kunci semua tombol agar tidak diklik ulang
+        options.querySelectorAll("button").forEach(b=>b.disabled=true);
+        nextBtn.style.display="inline-block"; // hanya muncul kalau benar
+      }else{
+        result.textContent="❌ Coba lagi!";
+        result.className="result incorrect";
+        btn.classList.add("wrong-answer");
+        btn.disabled=true;        // salah → tombol ini dikunci
+        robot.textContent="😢";
+        speak("Coba lagi ya");
+      }
+      result.style.display="block";
+    }
+
+    // ---------- Lanjut Soal ----------
+    function nextQ(){
+      idx++;
+      if(idx<questions.length){ renderQ(); }
+      else{ showFinal(); }
+    }
+
+    // ---------- Hasil Akhir ----------
+    function showFinal(){
+      document.getElementById("question-box").style.display="none";
+      scoreBox.style.display="block";
+      scoreEl.textContent=score;
+
+      bar.style.width="100%";
+      pText.textContent="Progres: Selesai 🎉";
+
+      // Bintang
+      let stars="☆☆☆";
+      if(score>=8){ stars="⭐⭐⭐"; robotFinal.textContent="😎"; }
+      else if(score>=4){ stars="⭐⭐☆"; robotFinal.textContent="😀"; }
+      else{ stars="⭐☆☆"; robotFinal.textContent="😢"; }
+      starsEl.textContent=stars;
+
+      speak("Selamat! Kamu sudah menyelesaikan kuis");
+      if(soundOn) { clap.currentTime=0; clap.play(); }
+    }
+
+    // ---------- Aksi Akhir ----------
+    function restartQuiz(){
+      speechSynthesis.cancel();
+      idx=0; score=0;
+      document.getElementById("question-box").style.display="block";
+      scoreBox.style.display="none";
+      renderQ();
+    }
+    function goToMenu(){ window.location.href="course.html"; }
+
+    // start
+    renderQ();
+  </script>
+</body>
+</html>

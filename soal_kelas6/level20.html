@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 20 - Pola Warna & Simbol</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 120px;
+      height: 120px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%230ea5e9"><path d="M4 13h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zm0 8h6c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm10 0h6c.55 0 1-.45 1-1v-8c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zM13 4v4c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1z"/></svg>') no-repeat center;
+      background-size: contain;
+      opacity: 0.1;
+      transform: rotate(15deg);
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    h1 {
+      color: #0369a1;
+      font-size: 28px;
+      margin-bottom: 8px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .level-info {
+      color: #0ea5e9;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    
+    .instructions {
+      background: #e0f2fe;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 2px solid #bae6fd;
+    }
+    
+    .question-container {
+      margin-bottom: 25px;
+    }
+    
+    .question {
+      margin: 20px 0;
+      padding: 20px;
+      background: #f0f9ff;
+      border-radius: 16px;
+      border: 2px solid #bae6fd;
+      position: relative;
+      transition: all 0.3s;
+    }
+    
+    .question:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .question-number {
+      position: absolute;
+      top: -15px;
+      left: 15px;
+      background: #0ea5e9;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    .question-text {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #0369a1;
+    }
+    
+    .pattern-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    
+    .pattern-symbol {
+      font-size: 32px;
+      padding: 15px;
+      background: white;
+      border: 2px solid #bae6fd;
+      border-radius: 12px;
+      min-width: 60px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    .pattern-options {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+    }
+    
+    .pattern-option {
+      font-size: 28px;
+      padding: 15px 20px;
+      background: white;
+      border: 2px solid #bae6fd;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      min-width: 60px;
+      text-align: center;
+    }
+    
+    .pattern-option:hover {
+      background: #e0f2fe;
+      transform: scale(1.1);
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0 20px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 10px;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-check {
+      background: #0ea5e9;
+      color: white;
+    }
+    
+    .btn-check:hover {
+      background: #0284c7;
+      transform: translateY(-2px);
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-restart:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+    }
+    
+    .btn-back {
+      background: #6b7280;
+      color: white;
+    }
+    
+    .btn-back:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-next:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #4b5563;
+      font-size: 16px;
+      padding-top: 15px;
+      border-top: 2px dashed #bae6fd;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 18px 30px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s, top 0.5s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    .success {
+      background: #10b981;
+    }
+    
+    .error {
+      background: #ef4444;
+    }
+    
+    .progress-container {
+      height: 10px;
+      background: #e0f2fe;
+      border-radius: 5px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: #0ea5e9;
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    .selected {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+      transform: scale(1.1);
+    }
+    
+    .correct {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+    }
+    
+    .incorrect {
+      background: #fee2e2 !important;
+      border-color: #ef4444 !important;
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+        border-radius: 15px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .level-info {
+        font-size: 16px;
+      }
+      
+      .question {
+        padding: 15px;
+      }
+      
+      .question-text {
+        font-size: 16px;
+      }
+      
+      .pattern-symbol {
+        font-size: 28px;
+        padding: 12px;
+        min-width: 50px;
+      }
+      
+      .pattern-option {
+        font-size: 24px;
+        padding: 12px 16px;
+        min-width: 50px;
+      }
+      
+      button {
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+      
+      .buttons {
+        gap: 10px;
+      }
+      
+      .pattern-container {
+        gap: 10px;
+      }
+      
+      .pattern-options {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Level 20 - Pola Warna & Simbol</h1>
+      <div class="level-info">Lanjutkan pola berikut!</div>
+      <div class="instructions">Pilihlah simbol yang tepat untuk melanjutkan pola!</div>
+    </header>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="question-container">
+      <div class="question">
+        <div class="question-number">1</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">🔴</div>
+          <div class="pattern-symbol">🟢</div>
+          <div class="pattern-symbol">🔴</div>
+          <div class="pattern-symbol">🟢</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="1" data-value="🔴">🔴</div>
+          <div class="pattern-option" data-question="1" data-value="🟢">🟢</div>
+          <div class="pattern-option" data-question="1" data-value="🔵">🔵</div>
+          <div class="pattern-option" data-question="1" data-value="🟡">🟡</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">2</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">🟡</div>
+          <div class="pattern-symbol">🔵</div>
+          <div class="pattern-symbol">🟡</div>
+          <div class="pattern-symbol">🔵</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="2" data-value="🟡">🟡</div>
+          <div class="pattern-option" data-question="2" data-value="🔵">🔵</div>
+          <div class="pattern-option" data-question="2" data-value="🟠">🟠</div>
+          <div class="pattern-option" data-question="2" data-value="🟣">🟣</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">3</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">🟤</div>
+          <div class="pattern-symbol">⚫</div>
+          <div class="pattern-symbol">🟤</div>
+          <div class="pattern-symbol">⚫</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="3" data-value="🟤">🟤</div>
+          <div class="pattern-option" data-question="3" data-value="⚫">⚫</div>
+          <div class="pattern-option" data-question="3" data-value="⚪">⚪</div>
+          <div class="pattern-option" data-question="3" data-value="🟠">🟠</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">4</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">❤️</div>
+          <div class="pattern-symbol">💙</div>
+          <div class="pattern-symbol">❤️</div>
+          <div class="pattern-symbol">💙</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="4" data-value="❤️">❤️</div>
+          <div class="pattern-option" data-question="4" data-value="💙">💙</div>
+          <div class="pattern-option" data-question="4" data-value="💛">💛</div>
+          <div class="pattern-option" data-question="4" data-value="💚">💚</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">5</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">⭐</div>
+          <div class="pattern-symbol">🌟</div>
+          <div class="pattern-symbol">⭐</div>
+          <div class="pattern-symbol">🌟</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="5" data-value="⭐">⭐</div>
+          <div class="pattern-option" data-question="5" data-value="🌟">🌟</div>
+          <div class="pattern-option" data-question="5" data-value="✨">✨</div>
+          <div class="pattern-option" data-question="5" data-value="☀️">☀️</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">6</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">🐟</div>
+          <div class="pattern-symbol">🐠</div>
+          <div class="pattern-symbol">🐟</div>
+          <div class="pattern-symbol">🐠</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="6" data-value="🐟">🐟</div>
+          <div class="pattern-option" data-question="6" data-value="🐠">🐠</div>
+          <div class="pattern-option" data-question="6" data-value="🐡">🐡</div>
+          <div class="pattern-option" data-question="6" data-value="🐬">🐬</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">7</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">🚌</div>
+          <div class="pattern-symbol">🚲</div>
+          <div class="pattern-symbol">🚌</div>
+          <div class="pattern-symbol">🚲</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="7" data-value="🚌">🚌</div>
+          <div class="pattern-option" data-question="7" data-value="🚲">🚲</div>
+          <div class="pattern-option" data-question="7" data-value="🚗">🚗</div>
+          <div class="pattern-option" data-question="7" data-value="🚕">🚕</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">8</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">🍌</div>
+          <div class="pattern-symbol">🍉</div>
+          <div class="pattern-symbol">🍌</div>
+          <div class="pattern-symbol">🍉</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="8" data-value="🍌">🍌</div>
+          <div class="pattern-option" data-question="8" data-value="🍉">🍉</div>
+          <div class="pattern-option" data-question="8" data-value="🍎">🍎</div>
+          <div class="pattern-option" data-question="8" data-value="🍇">🍇</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">9</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">🌲</div>
+          <div class="pattern-symbol">🌴</div>
+          <div class="pattern-symbol">🌲</div>
+          <div class="pattern-symbol">🌴</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="9" data-value="🌲">🌲</div>
+          <div class="pattern-option" data-question="9" data-value="🌴">🌴</div>
+          <div class="pattern-option" data-question="9" data-value="🌳">🌳</div>
+          <div class="pattern-option" data-question="9" data-value="🌵">🌵</div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">10</div>
+        <div class="question-text">Lanjutkan pola berikut:</div>
+        <div class="pattern-container">
+          <div class="pattern-symbol">🐶</div>
+          <div class="pattern-symbol">🐱</div>
+          <div class="pattern-symbol">🐶</div>
+          <div class="pattern-symbol">🐱</div>
+          <div class="pattern-symbol">…</div>
+        </div>
+        <div class="pattern-options">
+          <div class="pattern-option" data-question="10" data-value="🐶">🐶</div>
+          <div class="pattern-option" data-question="10" data-value="🐱">🐱</div>
+          <div class="pattern-option" data-question="10" data-value="🐰">🐰</div>
+          <div class="pattern-option" data-question="10" data-value="🐦">🐦</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>✓</span> Periksa Jawaban
+      </button>
+      <button class="btn-restart" onclick="restart()">
+        <span>🔄</span> Mulai Ulang
+      </button>
+      <button class="btn-back" onclick="back()">
+        <span>⬅️</span> Kembali ke Course
+      </button>
+      <button class="btn-next" id="nextBtn" disabled onclick="next()">
+        <span>➡️</span> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 20 - Aplikasi Pembelajaran Pola untuk SD</p>
+      <p>© 2023 Aplikasi Pendidikan Anak</p>
+    </footer>
+  </div>
+  
+  <div class="notification" id="notification"></div>
+  
+  <script>
+    // Jawaban yang benar untuk setiap soal
+    const correctAnswers = [
+      "🔴",  // q1: 🔴 🟢 🔴 🟢 🔴
+      "🟡",  // q2: 🟡 🔵 🟡 🔵 🟡
+      "🟤",  // q3: 🟤 ⚫ 🟤 ⚫ 🟤
+      "❤️",  // q4: ❤️ 💙 ❤️ 💙 ❤️
+      "⭐",  // q5: ⭐ 🌟 ⭐ 🌟 ⭐
+      "🐟",  // q6: 🐟 🐠 🐟 🐠 🐟
+      "🚌",  // q7: 🚌 🚲 🚌 🚲 🚌
+      "🍌",  // q8: 🍌 🍉 🍌 🍉 🍌
+      "🌲",  // q9: 🌲 🌴 🌲 🌴 🌲
+      "🐶"   // q10: 🐶 🐱 🐶 🐱 🐶
+    ];
+    
+    let answeredCorrectly = false;
+    let correctCount = 0;
+    let userAnswers = {};
+    
+    // Fungsi untuk memilih opsi
+    function setupOptionSelection() {
+      const options = document.querySelectorAll('.pattern-option');
+      
+      options.forEach(option => {
+        option.addEventListener('click', function() {
+          const questionNum = this.dataset.question;
+          const value = this.dataset.value;
+          
+          // Hapus seleksi sebelumnya untuk pertanyaan ini
+          document.querySelectorAll(`.pattern-option[data-question="${questionNum}"]`).forEach(opt => {
+            opt.classList.remove('selected');
+          });
+          
+          // Tandai opsi yang dipilih
+          this.classList.add('selected');
+          
+          // Simpan jawaban user
+          userAnswers[questionNum] = value;
+        });
+      });
+    }
+    
+    // Fungsi untuk memeriksa jawaban
+    function checkAnswers() {
+      const options = document.querySelectorAll('.pattern-option');
+      correctCount = 0;
+      
+      // Reset semua kelas
+      options.forEach(option => {
+        option.classList.remove('correct', 'incorrect');
+      });
+      
+      // Periksa setiap soal
+      for (let i = 1; i <= 10; i++) {
+        const userAnswer = userAnswers[i];
+        const correctAnswer = correctAnswers[i-1];
+        
+        if (userAnswer) {
+          // Tandai semua opsi untuk pertanyaan ini
+          const questionOptions = document.querySelectorAll(`.pattern-option[data-question="${i}"]`);
+          
+          questionOptions.forEach(option => {
+            if (option.dataset.value === correctAnswer) {
+              option.classList.add('correct');
+            }
+            
+            if (option.dataset.value === userAnswer && userAnswer !== correctAnswer) {
+              option.classList.add('incorrect');
+            }
+          });
+          
+          if (userAnswer === correctAnswer) {
+            correctCount++;
+          }
+        } else {
+          // Tandai jawaban yang benar jika tidak ada jawaban
+          const correctOption = document.querySelector(`.pattern-option[data-question="${i}"][data-value="${correctAnswer}"]`);
+          if (correctOption) {
+            correctOption.classList.add('correct');
+          }
+        }
+      }
+      
+      // Perbarui progress bar
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      if (correctCount === correctAnswers.length) {
+        notification.textContent = 'Selamat! Kamu menjawab semua pertanyaan dengan benar!';
+        notification.className = 'notification success';
+        answeredCorrectly = true;
+        document.getElementById('nextBtn').disabled = false;
+        
+        // Tampilkan konfeti
+        showConfetti();
+      } else {
+        notification.textContent = `Kamu menjawab ${correctCount} dari ${correctAnswers.length} pertanyaan dengan benar. Coba lagi!`;
+        notification.className = 'notification error';
+        answeredCorrectly = false;
+        document.getElementById('nextBtn').disabled = true;
+      }
+      
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      // Sembunyikan notifikasi setelah 4 detik
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 4000);
+    }
+    
+    // Fungsi untuk memperbarui progress bar
+    function updateProgressBar() {
+      const progressBar = document.getElementById('progressBar');
+      const progress = (correctCount / correctAnswers.length) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+    
+    // Fungsi untuk mereset semua jawaban
+    function restart() {
+      // Reset semua pilihan
+      const options = document.querySelectorAll('.pattern-option');
+      options.forEach(option => {
+        option.classList.remove('selected', 'correct', 'incorrect');
+      });
+      
+      answeredCorrectly = false;
+      correctCount = 0;
+      userAnswers = {};
+      document.getElementById('nextBtn').disabled = true;
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      notification.textContent = 'Silakan coba lagi! Kamu pasti bisa!';
+      notification.className = 'notification';
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 2000);
+    }
+    
+    // Fungsi untuk navigasi
+    function back() {
+      if (confirm('Apakah kamu yakin ingin kembali ke halaman course? Jawaban yang sudah diisi akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function next() {
+      if (answeredCorrectly) {
+        window.location.href = 'level21.html';
+      } else {
+        const notification = document.getElementById('notification');
+        notification.textContent = 'Jawab semua pertanyaan dengan benar terlebih dahulu!';
+        notification.className = 'notification error';
+        notification.style.opacity = '1';
+        notification.style.top = '20px';
+        
+        setTimeout(() => {
+          notification.style.opacity = '0';
+          notification.style.top = '0';
+        }, 2000);
+      }
+    }
+    
+    // Fungsi untuk efek konfeti sederhana
+    function showConfetti() {
+      const colors = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+      const container = document.querySelector('.container');
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'absolute';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = '50%';
+        confetti.style.top = '0';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.opacity = '0';
+        confetti.style.zIndex = '9999';
+        
+        container.appendChild(confetti);
+        
+        // Animasi konfeti
+        const animation = confetti.animate([
+          { opacity: 0, top: '0', transform: 'rotate(0deg)' },
+          { opacity: 1, top: '50%', transform: 'rotate(360deg)' },
+          { opacity: 0, top: '100%', transform: 'rotate(720deg)' }
+        ], {
+          duration: 1500 + Math.random() * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+        });
+        
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    window.onload = function() {
+      setupOptionSelection();
+    };
+  </script>
+</body>
+</html>

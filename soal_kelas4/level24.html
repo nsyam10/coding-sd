@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelas 4 - Level 23 (Timbangan Hewan)</title>
+  <style>
+    body { font-family:'Comic Sans MS',cursive; background:linear-gradient(135deg,#f6d365,#fda085); margin:0; min-height:100vh; display:flex; flex-direction:column; }
+    .container { flex:1; max-width:900px; margin:20px auto; background:#fff; border-radius:20px; padding:20px; box-shadow:0 6px 15px rgba(0,0,0,0.3); text-align:center; }
+    h2 { color:#d62828; }
+    .question { font-size:20px; margin:15px 0; font-weight:bold; color:#333; }
+    .scale { font-size:40px; margin:15px 0; }
+    .options button { margin:10px; padding:10px 20px; border:none; border-radius:10px; font-size:18px; cursor:pointer; background:#ffd166; transition:0.3s; }
+    .options button:hover { background:#fcbf49; transform:scale(1.05); }
+    .correct { background:#06d6a0 !important; color:#fff; }
+    .wrong { background:#ef476f !important; color:#fff; }
+    #notif { font-size:18px; margin-top:10px; font-weight:bold; }
+    .btn { padding:10px 20px; border:none; border-radius:10px; margin:10px; font-size:16px; cursor:pointer; }
+    .btn-back { background:#999; color:#fff; }
+    .btn-next { background:#06d6a0; color:#fff; display:none; }
+    .btn-restart { background:#ffd166; color:#333; }
+    footer { background:#333; color:#fff; text-align:center; padding:15px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Kelas 4 - Level 23</h2>
+    <div id="progress">Soal 1 dari 6</div>
+    <div class="question" id="questionText"></div>
+    <div id="scale" class="scale"></div>
+    <div class="options" id="options"></div>
+    <div id="notif"></div>
+    <button class="btn btn-restart" onclick="restart()">🔄 Ulangi</button><br>
+    <button class="btn btn-back" onclick="window.location.href='course.html'">⬅ Kembali ke Course</button>
+    <button id="nextLevelBtn" class="btn btn-next" onclick="window.location.href='level24.html'">➡ Lanjut ke Level 24</button>
+  </div>
+  <footer>Level 23 - Tebak timbangan hewan benar atau salah</footer>
+
+  <script>
+    const questions = [
+      {scale:"🐯 ⚖️ 🐱🐿️", correct:"Benar"}, // harimau lebih berat dari kucing+tupai
+      {scale:"🐴 ⚖️ 🐿️", correct:"Salah"},  // kuda jelas lebih berat dari tupai
+      {scale:"🐇 ⚖️ 🐊", correct:"Salah"},   // kelinci lebih ringan dari buaya
+      {scale:"🐢 ⚖️ 🐼", correct:"Salah"},   // kura-kura lebih ringan dari panda
+      {scale:"🐯 ⚖️ 🐴", correct:"Salah"},   // harimau lebih ringan dari kuda
+      {scale:"🐼 ⚖️ 🐇", correct:"Benar"}    // panda lebih berat dari kelinci
+    ];
+
+    let current=0;
+    let score=0;
+
+    function loadQuestion(){
+      document.getElementById("progress").textContent=`Soal ${current+1} dari ${questions.length}`;
+      document.getElementById("notif").textContent="";
+      const q=questions[current];
+      document.getElementById("questionText").textContent="Apakah posisi timbangan ini benar atau salah?";
+      document.getElementById("scale").textContent=q.scale;
+      const optDiv=document.getElementById("options");
+      optDiv.innerHTML="";
+      ["Benar","Salah"].forEach(opt=>{
+        const btn=document.createElement("button");
+        btn.textContent=opt;
+        btn.onclick=()=>checkAnswer(opt,btn);
+        optDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected,btn){
+      const q=questions[current];
+      let notif=document.getElementById("notif");
+      document.querySelectorAll(".options button").forEach(b=>b.disabled=true);
+      if(selected===q.correct){
+        btn.classList.add("correct");
+        notif.textContent="✅ Selamat, jawaban benar!";
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        notif.textContent="❌ Salah. Jawaban yang benar adalah "+q.correct;
+      }
+      setTimeout(()=>{
+        current++;
+        if(current<questions.length){
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      },1000);
+    }
+
+    function showResult(){
+      document.getElementById("questionText").textContent="Kuis selesai!";
+      document.getElementById("scale").textContent="";
+      document.getElementById("options").innerHTML="";
+      document.getElementById("progress").textContent="";
+      document.getElementById("notif").textContent=`Skor kamu: ${score}/${questions.length}`;
+      document.getElementById("nextLevelBtn").style.display="inline-block";
+    }
+
+    function restart(){
+      current=0; score=0;
+      loadQuestion();
+      document.getElementById("nextLevelBtn").style.display="none";
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>

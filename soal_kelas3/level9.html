@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 9 - Algoritma Kegiatan Harian</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #303f9f;
+      --primary-light: #c5cae9;
+      --secondary: #fbc02d;
+      --success: #43a047;
+      --danger: #e53935;
+      --light: #e8eaf6;
+      --dark: #1a237e;
+      --card-bg: #ffffff;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Poppins", Arial, sans-serif;
+      background: linear-gradient(135deg, var(--primary-light), #9fa8da);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 25px 0;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><circle cx="50" cy="50" r="40" stroke="white" stroke-width="10" fill="none" /><path d="M20,20 L80,80 M80,20 L20,80" stroke="white" stroke-width="8" /></svg>');
+      opacity: 0.1;
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      position: relative;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    header p {
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    main {
+      flex: 1;
+      padding: 25px 0;
+    }
+    
+    .guide {
+      background: var(--light);
+      border-left: 6px solid var(--primary);
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .guide::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><path d="M30,30 L50,10 L70,30 M30,70 L50,90 L70,70 M50,10 L50,90" stroke="%23303f9f" stroke-width="8" fill="none" /></svg>');
+      opacity: 0.1;
+      pointer-events: none;
+    }
+    
+    .questions-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+    
+    .question {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .question:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .activities {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .activity {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: #f9f9f9;
+      border-radius: 10px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+    }
+    
+    .activity-number {
+      background: var(--primary);
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+      font-weight: bold;
+    }
+    
+    .answer-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 20px;
+      gap: 10px;
+    }
+    
+    .answer-hint {
+      font-size: 0.9rem;
+      color: #666;
+      text-align: center;
+    }
+    
+    input[type="text"] {
+      padding: 12px 15px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+      max-width: 300px;
+      text-align: center;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(48, 63, 159, 0.2);
+    }
+    
+    .btn-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      gap: 8px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .back {
+      background: var(--danger);
+      color: white;
+    }
+    
+    .restart {
+      background: var(--secondary);
+      color: #333;
+    }
+    
+    .next {
+      background: var(--success);
+      color: white;
+    }
+    
+    #submit-btn {
+      background: var(--primary);
+      color: white;
+      padding: 15px 30px;
+      font-size: 18px;
+      margin: 20px auto;
+      display: block;
+      width: 100%;
+      max-width: 300px;
+    }
+    
+    #result {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      margin-top: 30px;
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 15px;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      header p {
+        font-size: 1rem;
+      }
+      
+      .activities {
+        grid-template-columns: 1fr;
+      }
+      
+      .btn-container {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+    }
+    
+    /* Animasi */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .question {
+      animation: fadeIn 0.5s ease;
+      animation-fill-mode: both;
+    }
+    
+    .question:nth-child(1) { animation-delay: 0.1s; }
+    .question:nth-child(2) { animation-delay: 0.2s; }
+    .question:nth-child(3) { animation-delay: 0.3s; }
+    .question:nth-child(4) { animation-delay: 0.4s; }
+    .question:nth-child(5) { animation-delay: 0.5s; }
+    .question:nth-child(6) { animation-delay: 0.6s; }
+    .question:nth-child(7) { animation-delay: 0.7s; }
+    .question:nth-child(8) { animation-delay: 0.8s; }
+    .question:nth-child(9) { animation-delay: 0.9s; }
+    .question:nth-child(10) { animation-delay: 1.0s; }
+    
+    /* Efek untuk aktivitas */
+    .activity {
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .activity:hover {
+      transform: translateX(5px);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1><i class="fas fa-tasks"></i> Level 9 - Algoritma Kegiatan Harian</h1>
+      <p>Susun langkah kegiatan sehari-hari dengan urutan yang benar ⏰</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="guide">
+      <h3><i class="fas fa-info-circle"></i> Panduan:</h3>
+      <p>1️⃣ Perhatikan daftar kegiatan.<br>
+         2️⃣ Susun urutannya dengan benar.<br>
+         3️⃣ Tulis jawabannya dalam bentuk urutan angka, contoh: <b>1, 2, 3, 4</b>.</p>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <form id="quizForm">
+      <div class="questions-container">
+        <!-- Soal 1 -->
+        <div class="question">
+          <h3>Soal 1: Rutinitas Pagi</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Berangkat ke sekolah 🏫</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Sarapan pagi 🍽️</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Bangun tidur ⏰</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Mandi 🚿</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 3, 4, 2, 1)</p>
+            <input type="text" name="q1" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 2 -->
+        <div class="question">
+          <h3>Soal 2: Rutinitas Malam</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Sikat gigi 🪥</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Makan malam 🍲</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Tidur 😴</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Doa sebelum tidur 🙏</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 1, 2, 4, 3)</p>
+            <input type="text" name="q2" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 3 -->
+        <div class="question">
+          <h3>Soal 3: Setelah Sekolah</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Cuci tangan 🧼</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Main bersama teman ⚽</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Pulang sekolah 🏠</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Makan siang 🍛</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 3, 1, 4, 2)</p>
+            <input type="text" name="q3" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 4 -->
+        <div class="question">
+          <h3>Soal 4: Persiapan Sekolah</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Memakai seragam 🎽</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Menyiapkan buku 📚</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Sarapan 🍞</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Mandi 🚿</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 4, 1, 3, 2)</p>
+            <input type="text" name="q4" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 5 -->
+        <div class="question">
+          <h3>Soal 5: Makan Siang</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Mencuci piring 🍽️</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Makan 🍛</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Cuci tangan 🧼</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Berkumur 💧</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 3, 2, 4, 1)</p>
+            <input type="text" name="q5" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 6 -->
+        <div class="question">
+          <h3>Soal 6: Mandi</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Mengeringkan badan 🧖</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Memakai sabun 🧴</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Membasahi tubuh 🚿</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Memakai baju 👕</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 3, 2, 1, 4)</p>
+            <input type="text" name="q6" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 7 -->
+        <div class="question">
+          <h3>Soal 7: Belajar</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Mengerjakan PR 📝</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Menyiapkan buku 📚</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Istirahat 😌</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Membaca materi 📖</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 2, 4, 1, 3)</p>
+            <input type="text" name="q7" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 8 -->
+        <div class="question">
+          <h3>Soal 8: Bermain</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Pulang ke rumah 🏠</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Bermain dengan teman 🤸</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Meminta izin orang tua 👨‍👩‍👧‍👦</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Mandi dan ganti baju 🚿</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 3, 2, 1, 4)</p>
+            <input type="text" name="q8" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 9 -->
+        <div class="question">
+          <h3>Soal 9: Bangun Tidur</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Merapikan tempat tidur 🛏️</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Membuka jendela 🪟</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Bangun dari tempat tidur 🛌</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Merenggangkan badan 🤸</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 3, 4, 2, 1)</p>
+            <input type="text" name="q9" placeholder="Masukkan urutan">
+          </div>
+        </div>
+
+        <!-- Soal 10 -->
+        <div class="question">
+          <h3>Soal 10: Makan</h3>
+          <div class="activities">
+            <div class="activity">
+              <div class="activity-number">1</div>
+              <div>Mengunyah makanan 🦷</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">2</div>
+              <div>Mencuci tangan 🧼</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">3</div>
+              <div>Berkumur 💧</div>
+            </div>
+            <div class="activity">
+              <div class="activity-number">4</div>
+              <div>Menelan makanan 👄</div>
+            </div>
+          </div>
+          <div class="answer-container">
+            <p class="answer-hint">Urutan yang benar: (contoh: 2, 1, 4, 3)</p>
+            <input type="text" name="q10" placeholder="Masukkan urutan">
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="submit-btn" onclick="checkAnswers()">
+        <i class="fas fa-check-circle"></i> Cek Jawaban
+      </button>
+    </form>
+    
+    <p id="result"></p>
+
+    <div class="btn-container">
+      <button class="back" onclick="window.location.href='course.html'">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+      <button class="restart" onclick="window.location.reload()">
+        <i class="fas fa-redo"></i> Restart
+      </button>
+      <button class="next" id="nextBtn" disabled>
+        Next <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <p><i class="fas fa-tasks"></i> Level 9 - Belajar Menyusun Algoritma Kegiatan Harian</p>
+  </footer>
+
+  <script>
+    function normalize(str) {
+      return str.replace(/\s+/g, '').replace(/，/g, ',');
+    }
+
+    function checkAnswers() {
+      const f = document.getElementById("quizForm");
+      let score = 0;
+
+      // Jawaban yang benar
+      if(normalize(f.q1.value) === "3,4,2,1") score++; // Bangun -> Mandi -> Sarapan -> Sekolah
+      if(normalize(f.q2.value) === "1,2,4,3") score++; // Sikat -> Makan -> Doa -> Tidur
+      if(normalize(f.q3.value) === "3,1,4,2") score++; // Pulang -> Cuci tangan -> Makan -> Main
+      if(normalize(f.q4.value) === "4,1,3,2") score++; // Mandi -> Seragam -> Sarapan -> Siap buku
+      if(normalize(f.q5.value) === "3,2,4,1") score++; // Cuci tangan -> Makan -> Berkumur -> Cuci piring
+      if(normalize(f.q6.value) === "3,2,1,4") score++; // Basahi -> Sabun -> Keringkan -> Baju
+      if(normalize(f.q7.value) === "2,4,1,3") score++; // Siap buku -> Baca -> Kerjakan PR -> Istirahat
+      if(normalize(f.q8.value) === "3,2,1,4") score++; // Izin -> Main -> Pulang -> Mandi
+      if(normalize(f.q9.value) === "3,4,2,1") score++; // Bangun -> Renggang -> Jendela -> Rapikan
+      if(normalize(f.q10.value) === "2,1,4,3") score++; // Cuci tangan -> Kunyah -> Telan -> Berkumur
+
+      // Update progress bar
+      document.getElementById("progress").style.width = (score * 10) + "%";
+      
+      const result = document.getElementById("result");
+      result.innerHTML = "Skor kamu: " + score + "/10";
+      
+      if(score === 10) {
+        result.style.color = "var(--success)";
+        alert("🎉 Selamat! Semua jawaban benar. Level 9 selesai.");
+        document.getElementById("nextBtn").disabled = false;
+        document.getElementById("nextBtn").onclick = function() {
+          window.location.href = "level10.html";
+        };
+      } else {
+        result.style.color = "var(--danger)";
+        alert("❌ Masih ada yang salah. Coba lagi ya!");
+      }
+    }
+    
+    // Inisialisasi saat halaman dimuat
+    document.addEventListener("DOMContentLoaded", function() {
+      // Animate progress bar on load
+      setTimeout(function() {
+        document.getElementById("progress").style.width = "0%";
+      }, 300);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 4 - Pembagian</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #a78bfa, #ede9fe);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      margin: 20px 0;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    h2 {
+      color: #7c3aed;
+      font-size: 28px;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 0px #fff;
+    }
+    
+    .level-info {
+      background: #ddd6fe;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      color: #7c3aed;
+      display: inline-block;
+      margin-bottom: 15px;
+    }
+    
+    .question-container {
+      margin: 15px 0;
+      padding: 15px;
+      background: #f5f3ff;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .question {
+      margin-bottom: 15px;
+      font-size: 20px;
+      color: #4c1d95;
+    }
+    
+    .answer-input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #c4b5fd;
+      border-radius: 8px;
+      font-size: 18px;
+      margin-top: 5px;
+      font-family: "Comic Sans MS", cursive;
+    }
+    
+    .feedback {
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+      display: none;
+      font-weight: bold;
+    }
+    
+    .correct {
+      background: #dcfce7;
+      color: #166534;
+      border: 2px solid #bbf7d0;
+    }
+    
+    .incorrect {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 2px solid #fecaca;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: "Comic Sans MS", cursive;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-back {
+      background: #3b82f6;
+      color: white;
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-check {
+      background: #7c3aed;
+      color: white;
+      width: 100%;
+      margin-top: 10px;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #4c1d95;
+      font-weight: bold;
+    }
+    
+    .progress-bar {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 5px;
+      margin: 15px 0;
+      overflow: hidden;
+    }
+    
+    .progress {
+      height: 100%;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    .celebration {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 100;
+      display: none;
+    }
+    
+    .celebration-content {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    .celebration h3 {
+      color: #7c3aed;
+      margin-bottom: 15px;
+      font-size: 24px;
+    }
+    
+    .firework {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 10px #f59e0b;
+    }
+    
+    @media (max-width: 480px) {
+      .container {
+        padding: 15px;
+      }
+      
+      h2 {
+        font-size: 24px;
+      }
+      
+      .question {
+        font-size: 18px;
+      }
+      
+      button {
+        padding: 10px 15px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>Level 4 - Pembagian</h2>
+      <div class="level-info">Ayo Belajar Membagi!</div>
+    </div>
+    
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+    
+    <div class="question-container">
+      <div class="question" id="current-question">1. 10 ÷ 2 = …</div>
+      <input type="number" class="answer-input" id="answer" placeholder="Ketik jawabanmu di sini...">
+      <button class="btn-check" onclick="checkAnswer()">✓ Periksa Jawaban</button>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-restart" onclick="restart()">🔄 Restart</button>
+      <button class="btn-back" onclick="back()">⬅️ Kembali</button>
+      <button class="btn-next" id="next-btn" onclick="nextQuestion()" disabled>➡️ Lanjut</button>
+    </div>
+    
+    <footer>Level 4 - Aplikasi Belajar Matematika SD</footer>
+  </div>
+  
+  <div class="celebration" id="celebration">
+    <div class="celebration-content">
+      <h3>Selamat! 🎉</h3>
+      <p>Kamu telah menyelesaikan Level 4 - Pembagian dengan benar!</p>
+      <p>Sekarang kamu bisa melanjutkan ke level berikutnya.</p>
+      <button class="btn-next" onclick="goToNextLevel()">Lanjut ke Level 5</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      "10 ÷ 2 = …",
+      "20 ÷ 4 = …",
+      "30 ÷ 5 = …",
+      "40 ÷ 8 = …",
+      "50 ÷ 10 = …",
+      "81 ÷ 9 = …",
+      "64 ÷ 8 = …",
+      "100 ÷ 20 = …",
+      "144 ÷ 12 = …",
+      "200 ÷ 25 = …"
+    ];
+    
+    const answers = [5, 5, 6, 5, 5, 9, 8, 5, 12, 8];
+    
+    let currentQuestion = 0;
+    let score = 0;
+    const progressBar = document.getElementById('progress');
+    const nextBtn = document.getElementById('next-btn');
+    
+    function updateProgress() {
+      const progressPercentage = (currentQuestion / questions.length) * 100;
+      progressBar.style.width = `${progressPercentage}%`;
+    }
+    
+    function showQuestion() {
+      document.getElementById('current-question').textContent = `${currentQuestion + 1}. ${questions[currentQuestion]}`;
+      document.getElementById('answer').value = '';
+      document.getElementById('feedback').style.display = 'none';
+      nextBtn.disabled = true;
+      updateProgress();
+    }
+    
+    function checkAnswer() {
+      const userAnswer = parseInt(document.getElementById('answer').value);
+      const feedback = document.getElementById('feedback');
+      
+      if (isNaN(userAnswer)) {
+        feedback.textContent = 'Masukkan jawaban yang valid!';
+        feedback.className = 'feedback incorrect';
+        feedback.style.display = 'block';
+        return;
+      }
+      
+      if (userAnswer === answers[currentQuestion]) {
+        feedback.textContent = 'Selamat! Jawaban kamu benar! 👍';
+        feedback.className = 'feedback correct';
+        score++;
+      } else {
+        feedback.textContent = `Oops! Jawaban yang benar adalah ${answers[currentQuestion]}. Coba lagi!`;
+        feedback.className = 'feedback incorrect';
+      }
+      
+      feedback.style.display = 'block';
+      nextBtn.disabled = false;
+    }
+    
+    function nextQuestion() {
+      currentQuestion++;
+      
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        // Show celebration if all questions answered
+        if (score >= questions.length * 0.7) { // Minimum 70% correct to pass
+          document.getElementById('celebration').style.display = 'flex';
+          createFireworks();
+        } else {
+          if (confirm(`Kamu hanya menjawab ${score} dari ${questions.length} soal dengan benar. Ingin mencoba lagi?`)) {
+            restart();
+          }
+        }
+      }
+    }
+    
+    function createFireworks() {
+      const celebrationDiv = document.getElementById('celebration');
+      // Clear any existing fireworks
+      const existingFireworks = document.querySelectorAll('.firework');
+      existingFireworks.forEach(fw => fw.remove());
+      
+      // Create new fireworks
+      for (let i = 0; i < 50; i++) {
+        const firework = document.createElement('div');
+        firework.className = 'firework';
+        firework.style.left = `${Math.random() * 100}%`;
+        firework.style.top = `${Math.random() * 100}%`;
+        firework.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        celebrationDiv.appendChild(firework);
+      }
+    }
+    
+    function goToNextLevel() {
+      window.location.href = 'level5.html';
+    }
+    
+    function restart() {
+      currentQuestion = 0;
+      score = 0;
+      showQuestion();
+      document.getElementById('celebration').style.display = 'none';
+    }
+    
+    function back() {
+      if (confirm('Kembali ke halaman course? Progress yang belum diselesaikan akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    // Initialize the first question
+    showQuestion();
+  </script>
+</body>
+</html>

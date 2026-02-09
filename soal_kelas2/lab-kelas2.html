@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Kelas 2 - Loop & Kondisi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7fbff; --text:#1e293b; --primary:#c4b5fd; --card:#ffffff; --shadow:0 10px 20px rgba(0,0,0,.07);
+      --radius-xl:20px; --muted:#f3e8ff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:'Baloo 2', system-ui, sans-serif; background:var(--bg); color:var(--text);}
+    header{position:sticky; top:0; background:var(--primary); color:#fff; padding:14px 16px; box-shadow:var(--shadow);}
+    .brand{display:flex; align-items:center; gap:12px;}
+    .logo{width:42px; height:42px; border-radius:50%; background:#fff; color:var(--primary); display:grid; place-items:center; font-weight:700;}
+    main{max-width:1000px; margin:16px auto; padding:0 16px 80px;}
+    h1,h2,h3,h4{margin:0;}
+    .lab-header{background:linear-gradient(135deg, #c4b5fd 0%, #e0d7fd 100%); border-radius:var(--radius-xl); padding:24px; text-align:center; box-shadow:var(--shadow); margin-bottom:24px;}
+    .lab-header p{opacity:0.9; margin-top:12px;}
+    .experiment-grid{display:grid; grid-template-columns:1fr; gap:20px;}
+    .experiment-card{background:var(--card); border-radius:16px; padding:20px; border-left:6px solid var(--primary); box-shadow:0 4px 12px rgba(0,0,0,.05);}
+    .exp-header{display:flex; align-items:flex-start; gap:12px; margin-bottom:12px;}
+    .exp-emoji{font-size:2rem;}
+    .exp-level{background:var(--muted); color:var(--primary); padding:2px 8px; border-radius:12px; font-size:0.7rem; font-weight:600;}
+    .exp-features{list-style:none; padding:0; margin:12px 0;}
+    .exp-features li{padding:4px 0;}
+    .exp-actions{display:flex; gap:8px; align-items:center; margin-top:12px;}
+    .lab-btn{padding:10px 16px; border:none; border-radius:10px; cursor:pointer; font-weight:600; transition:all 0.3s ease;}
+    .lab-btn.primary{background:var(--primary); color:#fff;}
+    .lab-btn.secondary{background:var(--muted); color:var(--text);}
+    .lab-btn:hover{opacity:0.9; transform:translateY(-1px);}
+    a{text-decoration:none; color:inherit;}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">🧪</div>
+      <h1>Lab Kelas 2</h1>
+    </div>
+  </header>
+
+  <main>
+    <div class="lab-header">
+      <h1>🚀 Loop & Kondisi</h1>
+      <p>Eksperimen dengan perulangan sederhana dan IF statement dalam lingkungan yang interaktif.</p>
+    </div>
+
+    <div class="experiment-grid">
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">🔁</span>
+          <div class="exp-info">
+            <h4>Loop Lab</h4>
+            <span class="exp-level">DASAR</span>
+          </div>
+        </div>
+        <p>Belajar membuat perulangan visual untuk mengulang aksi dengan mudah.</p>
+        <ul class="exp-features">
+          <li>Loop visual dengan drag & drop</li>
+          <li>Ulangi gerakan robot</li>
+          <li>Animasi pola berulang</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Loop Lab')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Loop Lab')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">❓</span>
+          <div class="exp-info">
+            <h4>Choice Maker</h4>
+            <span class="exp-level">DASAR</span>
+          </div>
+        </div>
+        <p>Membuat keputusan dengan IF-THEN sederhana dan menyesuaikan aksi sesuai kondisi.</p>
+        <ul class="exp-features">
+          <li>IF-THEN logika visual</li>
+          <li>Pilihan percabangan</li>
+          <li>Interaktif dan menyenangkan</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Choice Maker')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Choice Maker')">Info</button>
+        </div>
+      </div>
+
+      <div class="experiment-card">
+        <div class="exp-header">
+          <span class="exp-emoji">🎨</span>
+          <div class="exp-info">
+            <h4>Shape & Sound Lab</h4>
+            <span class="exp-level">DASAR</span>
+          </div>
+        </div>
+        <p>Eksperimen menggambar bentuk dan menghasilkan suara sesuai perintah kode.</p>
+        <ul class="exp-features">
+          <li>Gambar dengan kode sederhana</li>
+          <li>Tambahkan efek suara</li>
+          <li>Interaksi langsung</li>
+        </ul>
+        <div class="exp-actions">
+          <button class="lab-btn primary" onclick="alert('Memulai Shape & Sound Lab')">Mulai ▶</button>
+          <button class="lab-btn secondary" onclick="alert('Info Shape & Sound Lab')">Info</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:24px;">
+      <a href="../laboratory.html" class="lab-btn secondary">⬅ Kembali ke Laboratory</a>
+    </div>
+  </main>
+</body>
+</html>

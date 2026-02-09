@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 22 - Logika Campuran</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 120px;
+      height: 120px;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%230ea5e9"><path d="M4 13h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zm0 8h6c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm10 0h6c.55 0 1-.45 1-1v-8c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1v8c0 .55.45 1 1 1zM13 4v4c0 .55.45 1 1 1h6c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1h-6c-.55 0-1 .45-1 1z"/></svg>') no-repeat center;
+      background-size: contain;
+      opacity: 0.1;
+      transform: rotate(15deg);
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    h1 {
+      color: #0369a1;
+      font-size: 28px;
+      margin-bottom: 8px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .level-info {
+      color: #0ea5e9;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+    
+    .instructions {
+      background: #e0f2fe;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 2px solid #bae6fd;
+    }
+    
+    .question-container {
+      margin-bottom: 25px;
+    }
+    
+    .question {
+      margin: 20px 0;
+      padding: 20px;
+      background: #f0f9ff;
+      border-radius: 16px;
+      border: 2px solid #bae6fd;
+      position: relative;
+      transition: all 0.3s;
+    }
+    
+    .question:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .question-number {
+      position: absolute;
+      top: -15px;
+      left: 15px;
+      background: #0ea5e9;
+      color: white;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    .question-text {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #0369a1;
+      text-align: center;
+    }
+    
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 15px 0;
+    }
+    
+    .option {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      background: white;
+      border: 2px solid #bae6fd;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .option:hover {
+      background: #e0f2fe;
+      transform: translateX(5px);
+    }
+    
+    .option input {
+      margin-right: 15px;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    
+    .option label {
+      cursor: pointer;
+      font-size: 16px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .option-emoji {
+      font-size: 24px;
+    }
+    
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 30px 0 20px;
+      flex-wrap: wrap;
+    }
+    
+    button {
+      padding: 14px 25px;
+      border: none;
+      border-radius: 10px;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-check {
+      background: #0ea5e9;
+      color: white;
+    }
+    
+    .btn-check:hover {
+      background: #0284c7;
+      transform: translateY(-2px);
+    }
+    
+    .btn-restart {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .btn-restart:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+    }
+    
+    .btn-back {
+      background: #6b7280;
+      color: white;
+    }
+    
+    .btn-back:hover {
+      background: #4b5563;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next {
+      background: #10b981;
+      color: white;
+    }
+    
+    .btn-next:hover {
+      background: #059669;
+      transform: translateY(-2px);
+    }
+    
+    .btn-next:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #4b5563;
+      font-size: 16px;
+      padding-top: 15px;
+      border-top: 2px dashed #bae6fd;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 18px 30px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s, top 0.5s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    .success {
+      background: #10b981;
+    }
+    
+    .error {
+      background: #ef4444;
+    }
+    
+    .progress-container {
+      height: 10px;
+      background: #e0f2fe;
+      border-radius: 5px;
+      margin: 20px 0;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: #0ea5e9;
+      border-radius: 5px;
+      width: 0%;
+      transition: width 0.5s;
+    }
+    
+    .correct {
+      background: #dcfce7 !important;
+      border-color: #22c55e !important;
+    }
+    
+    .incorrect {
+      background: #fee2e2 !important;
+      border-color: #ef4444 !important;
+    }
+    
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+        border-radius: 15px;
+      }
+      
+      h1 {
+        font-size: 24px;
+      }
+      
+      .level-info {
+        font-size: 16px;
+      }
+      
+      .question {
+        padding: 15px;
+      }
+      
+      .question-text {
+        font-size: 16px;
+      }
+      
+      .option {
+        padding: 12px 15px;
+      }
+      
+      .option label {
+        font-size: 14px;
+      }
+      
+      .option-emoji {
+        font-size: 20px;
+      }
+      
+      button {
+        padding: 12px 18px;
+        font-size: 14px;
+      }
+      
+      .buttons {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Level 22 - Logika Campuran</h1>
+      <div class="level-info">Pilihlah jawaban yang paling tepat!</div>
+      <div class="instructions">Pilihlah opsi yang benar untuk setiap pertanyaan logika!</div>
+    </header>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="question-container">
+      <div class="question">
+        <div class="question-number">1</div>
+        <div class="question-text">Mana yang lebih besar?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q1" id="q1a" value="a">
+            <label for="q1a"><span class="option-emoji">🔢</span> 25</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q1" id="q1b" value="b">
+            <label for="q1b"><span class="option-emoji">🔢</span> 52</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">2</div>
+        <div class="question-text">Mana yang lebih cepat?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q2" id="q2a" value="a">
+            <label for="q2a"><span class="option-emoji">🚗</span> Mobil</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q2" id="q2b" value="b">
+            <label for="q2b"><span class="option-emoji">🚲</span> Sepeda</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">3</div>
+        <div class="question-text">Mana yang hidup di air?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q3" id="q3a" value="a">
+            <label for="q3a"><span class="option-emoji">🐟</span> Ikan</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q3" id="q3b" value="b">
+            <label for="q3b"><span class="option-emoji">🐱</span> Kucing</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">4</div>
+        <div class="question-text">Mana yang digunakan untuk menulis?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q4" id="q4a" value="a">
+            <label for="q4a"><span class="option-emoji">✏️</span> Pensil</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q4" id="q4b" value="b">
+            <label for="q4b"><span class="option-emoji">🥄</span> Sendok</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">5</div>
+        <div class="question-text">Mana yang bisa terbang?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q5" id="q5a" value="a">
+            <label for="q5a"><span class="option-emoji">🐦</span> Burung</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q5" id="q5b" value="b">
+            <label for="q5b"><span class="option-emoji">🐄</span> Sapi</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">6</div>
+        <div class="question-text">Mana yang digunakan untuk makan nasi?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q6" id="q6a" value="a">
+            <label for="q6a"><span class="option-emoji">🍽️</span> Piring</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q6" id="q6b" value="b">
+            <label for="q6b"><span class="option-emoji">🍴</span> Garpu</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">7</div>
+        <div class="question-text">Mana yang berbentuk bulat?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q7" id="q7a" value="a">
+            <label for="q7a"><span class="option-emoji">☀️</span> Matahari</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q7" id="q7b" value="b">
+            <label for="q7b"><span class="option-emoji">📦</span> Kotak</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">8</div>
+        <div class="question-text">Mana yang lebih berat?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q8" id="q8a" value="a">
+            <label for="q8a"><span class="option-emoji">🐘</span> Gajah</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q8" id="q8b" value="b">
+            <label for="q8b"><span class="option-emoji">🐇</span> Kelinci</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">9</div>
+        <div class="question-text">Mana yang lebih panjang?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q9" id="q9a" value="a">
+            <label for="q9a"><span class="option-emoji">🛣️</span> Jalan Tol</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q9" id="q9b" value="b">
+            <label for="q9b"><span class="option-emoji">✏️</span> Pensil</label>
+          </div>
+        </div>
+      </div>
+      
+      <div class="question">
+        <div class="question-number">10</div>
+        <div class="question-text">Mana yang lebih terang?</div>
+        <div class="options">
+          <div class="option">
+            <input type="radio" name="q10" id="q10a" value="a">
+            <label for="q10a"><span class="option-emoji">💡</span> Lampu</label>
+          </div>
+          <div class="option">
+            <input type="radio" name="q10" id="q10b" value="b">
+            <label for="q10b"><span class="option-emoji">🕯️</span> Lilin kecil</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="buttons">
+      <button class="btn-check" onclick="checkAnswers()">
+        <span>✓</span> Periksa Jawaban
+      </button>
+      <button class="btn-restart" onclick="restart()">
+        <span>🔄</span> Mulai Ulang
+      </button>
+      <button class="btn-back" onclick="back()">
+        <span>⬅️</span> Kembali ke Course
+      </button>
+      <button class="btn-next" id="nextBtn" disabled onclick="next()">
+        <span>➡️</span> Level Selanjutnya
+      </button>
+    </div>
+    
+    <footer>
+      <p>Level 22 - Aplikasi Pembelajaran Logika untuk SD</p>
+      <p>© 2023 Aplikasi Pendidikan Anak</p>
+    </footer>
+  </div>
+  
+  <div class="notification" id="notification"></div>
+  
+  <script>
+    // Jawaban yang benar untuk setiap soal
+    const correctAnswers = [
+      "b", // q1: 52 lebih besar dari 25
+      "a", // q2: Mobil lebih cepat dari sepeda
+      "a", // q3: Ikan hidup di air
+      "a", // q4: Pensil digunakan untuk menulis
+      "a", // q5: Burung bisa terbang
+      "a", // q6: Piring digunakan untuk makan nasi
+      "a", // q7: Matahari berbentuk bulat
+      "a", // q8: Gajah lebih berat dari kelinci
+      "a", // q9: Jalan tol lebih panjang dari pensil
+      "a"  // q10: Lampu lebih terang dari lilin kecil
+    ];
+    
+    let answeredCorrectly = false;
+    let correctCount = 0;
+    
+    // Fungsi untuk memeriksa jawaban
+    function checkAnswers() {
+      const options = document.querySelectorAll('.option');
+      correctCount = 0;
+      
+      // Reset semua kelas
+      options.forEach(option => {
+        option.classList.remove('correct', 'incorrect');
+      });
+      
+      // Periksa setiap soal
+      for (let i = 1; i <= 10; i++) {
+        const selectedOption = document.querySelector(`input[name="q${i}"]:checked`);
+        const questionDiv = document.querySelector(`.question:nth-child(${i})`);
+        const options = questionDiv.querySelectorAll('.option');
+        
+        if (selectedOption) {
+          if (selectedOption.value === correctAnswers[i-1]) {
+            // Jawaban benar
+            options[correctAnswers[i-1].charCodeAt(0) - 97].classList.add('correct');
+            correctCount++;
+          } else {
+            // Jawaban salah
+            options[selectedOption.value.charCodeAt(0) - 97].classList.add('incorrect');
+            // Tampilkan juga jawaban yang benar
+            options[correctAnswers[i-1].charCodeAt(0) - 97].classList.add('correct');
+          }
+        } else {
+          // Tidak ada jawaban yang dipilih, tampilkan jawaban benar
+          options[correctAnswers[i-1].charCodeAt(0) - 97].classList.add('correct');
+        }
+      }
+      
+      // Perbarui progress bar
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      if (correctCount === correctAnswers.length) {
+        notification.textContent = 'Selamat! Kamu menjawab semua pertanyaan dengan benar!';
+        notification.className = 'notification success';
+        answeredCorrectly = true;
+        document.getElementById('nextBtn').disabled = false;
+        
+        // Tampilkan konfeti
+        showConfetti();
+      } else {
+        notification.textContent = `Kamu menjawab ${correctCount} dari ${correctAnswers.length} pertanyaan dengan benar. Coba lagi!`;
+        notification.className = 'notification error';
+        answeredCorrectly = false;
+        document.getElementById('nextBtn').disabled = true;
+      }
+      
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      // Sembunyikan notifikasi setelah 4 detik
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 4000);
+    }
+    
+    // Fungsi untuk memperbarui progress bar
+    function updateProgressBar() {
+      const progressBar = document.getElementById('progressBar');
+      const progress = (correctCount / correctAnswers.length) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+    
+    // Fungsi untuk mereset semua jawaban
+    function restart() {
+      // Reset semua pilihan
+      const inputs = document.querySelectorAll('input[type="radio"]');
+      inputs.forEach(input => {
+        input.checked = false;
+      });
+      
+      // Reset kelas styling
+      const options = document.querySelectorAll('.option');
+      options.forEach(option => {
+        option.classList.remove('correct', 'incorrect');
+      });
+      
+      answeredCorrectly = false;
+      correctCount = 0;
+      document.getElementById('nextBtn').disabled = true;
+      updateProgressBar();
+      
+      // Tampilkan notifikasi
+      const notification = document.getElementById('notification');
+      notification.textContent = 'Silakan coba lagi! Kamu pasti bisa!';
+      notification.className = 'notification';
+      notification.style.opacity = '1';
+      notification.style.top = '20px';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.top = '0';
+      }, 2000);
+    }
+    
+    // Fungsi untuk navigasi
+    function back() {
+      if (confirm('Apakah kamu yakin ingin kembali ke halaman course? Jawaban yang sudah diisi akan hilang.')) {
+        window.location.href = 'course.html';
+      }
+    }
+    
+    function next() {
+      if (answeredCorrectly) {
+        window.location.href = 'level23.html';
+      } else {
+        const notification = document.getElementById('notification');
+        notification.textContent = 'Jawab semua pertanyaan dengan benar terlebih dahulu!';
+        notification.className = 'notification error';
+        notification.style.opacity = '1';
+        notification.style.top = '20px';
+        
+        setTimeout(() => {
+          notification.style.opacity = '0';
+          notification.style.top = '0';
+        }, 2000);
+      }
+    }
+    
+    // Fungsi untuk efek konfeti sederhana
+    function showConfetti() {
+      const colors = ['#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
+      const container = document.querySelector('.container');
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'absolute';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = '50%';
+        confetti.style.top = '0';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.opacity = '0';
+        confetti.style.zIndex = '9999';
+        
+        container.appendChild(confetti);
+        
+        // Animasi konfeti
+        const animation = confetti.animate([
+          { opacity: 0, top: '0', transform: 'rotate(0deg)' },
+          { opacity: 1, top: '50%', transform: 'rotate(360deg)' },
+          { opacity: 0, top: '100%', transform: 'rotate(720deg)' }
+        ], {
+          duration: 1500 + Math.random() * 1000,
+          easing: 'cubic-bezier(0.1, 0.8, 0.3, 1)'
+        });
+        
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+  </script>
+</body>
+</html>

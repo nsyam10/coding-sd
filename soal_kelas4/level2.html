@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Level 2 - Kelas 4 Coding</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+      color: #333; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+    }
+    .container {
+      background-color: rgba(255,255,255,0.95);
+      border-radius: 25px; padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-width: 700px; width: 100%;
+      margin: 20px auto;
+      position: relative;
+    }
+    h1 { color: #ff6b6b; font-size: 2.2rem; margin-bottom: 15px; text-shadow: 2px 2px 0 #ffd166; }
+    .level-badge { background-color: #118ab2; color: white; padding: 8px 20px; border-radius: 50px; font-size: 1.2rem; margin-bottom: 20px; display: inline-block; }
+    .progress-container { width: 100%; background-color: #e9ecef; border-radius: 15px; margin-bottom: 20px; overflow: hidden; }
+    .progress-bar { height: 20px; background: linear-gradient(90deg, #ef476f 0%, #ffd166 100%); border-radius: 15px; width: 0%; transition: width 0.5s ease; }
+    .question { font-size: 1.6rem; margin-bottom: 25px; padding: 15px; background-color: #f8f9fa; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); line-height: 1.5; }
+    .options { display: grid; grid-template-columns: repeat(2,1fr); gap: 15px; margin-bottom: 25px; }
+    .option { font-size: 1.4rem; padding: 15px; border: none; border-radius: 15px; background-color: #06d6a0; color: white; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    .option:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.2); background-color: #05c291; }
+    .result { font-size: 1.5rem; font-weight: bold; padding: 15px; border-radius: 15px; margin-bottom: 20px; display: none; }
+    .correct { background-color: #d4edda; color: #155724; display: block; }
+    .incorrect { background-color: #f8d7da; color: #721c24; display: block; }
+    .btn-container { display: flex; justify-content: space-between; margin-top: 20px; }
+    .nav-btn { background-color: #118ab2; color: white; border: none; padding: 12px 25px; font-size: 1.1rem; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; }
+    .nav-btn:hover { background-color: #0d7a9c; transform: translateY(-3px); }
+    .next-btn { background-color: #118ab2; color: white; border: none; padding: 12px 30px; font-size: 1.3rem; border-radius: 50px; cursor: pointer; margin-top: 15px; transition: all 0.3s ease; display: none; }
+    .next-btn:hover { background-color: #0d7a9c; transform: translateY(-3px); }
+    .score-container { font-size: 1.5rem; margin-top: 20px; font-weight: bold; color: #073b4c; }
+    .final-score { font-size: 2.5rem; color: #ef476f; margin: 20px 0; }
+    .restart-btn { background-color: #ffd166; color: #073b4c; border: none; padding: 15px 40px; font-size: 1.5rem; border-radius: 50px; cursor: pointer; margin-top: 20px; transition: all 0.3s ease; }
+    .restart-btn:hover { background-color: #ffc745; transform: translateY(-3px); }
+    footer { margin-top: 30px; color: white; font-size: 1rem; text-align: center; }
+    footer a { color: #ffd166; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .level-up-notification { 
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+      background-color: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); 
+      z-index: 1000; text-align: center; display: none; 
+    }
+    .level-up-notification h2 { color: #06d6a0; margin-bottom: 15px; }
+    .level-up-notification p { margin-bottom: 20px; font-size: 1.2rem; }
+    .overlay { 
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+      background-color: rgba(0,0,0,0.7); z-index: 999; display: none; 
+    }
+    .celebration { 
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+      pointer-events: none; z-index: 1001; display: none; 
+    }
+    @media (max-width: 600px) { 
+      .options { grid-template-columns: 1fr; } 
+      .btn-container { flex-direction: column; gap: 10px; }
+      .nav-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+  
+  <div class="level-up-notification" id="level-up-notification">
+    <h2>Selamat! 🎉</h2>
+    <p>Kamu telah menyelesaikan Level 2 dengan skor <span id="final-score-notif">0</span>/10</p>
+    <p>Kamu sekarang dapat melanjutkan ke level berikutnya!</p>
+    <button class="nav-btn" onclick="closeNotification()">Tutup</button>
+    <a href="level3.html" class="nav-btn" id="next-level-btn" style="display: none;">Lanjut ke Level 3</a>
+  </div>
+  
+  <div class="celebration" id="celebration"></div>
+
+  <div class="container">
+    <h1>Kelas 4 - Kuis Coding</h1>
+    <div class="level-badge">Level 2: Pemrograman Dasar</div>
+    
+    <div class="progress-container">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+    
+    <div id="question-container">
+      <div id="question" class="question"></div>
+      <div id="options" class="options"></div>
+      <div id="result" class="result"></div>
+      <button id="next-btn" class="next-btn">Soal Selanjutnya</button>
+    </div>
+    
+    <div class="btn-container">
+      <button class="nav-btn" onclick="window.location.href='course.html'">Kembali ke Course</button>
+      <button class="nav-btn" onclick="restartQuiz()">Mulai Ulang</button>
+    </div>
+    
+    <div id="score-container" class="score-container" style="display:none;">
+      <h2>Selamat! Kamu selesai!</h2>
+      <div class="final-score">Skor: <span id="score">0</span>/10</div>
+      <button class="restart-btn" onclick="restartQuiz()">Main Lagi</button>
+    </div>
+  </div>
+  
+  <footer>
+    <p>© 2023 Kuis Coding Kelas 4 - Level 2: Pemrograman Dasar | Belajar coding itu menyenangkan!</p>
+    <p><a href="course.html">Kembali ke Kelas</a> | <a href="index.html">Beranda</a></p>
+  </footer>
+
+  <script>
+    const questions = [
+      { q: "Dalam coding, variabel digunakan untuk?", options: ["Menyimpan data", "Menjalankan musik", "Membuat gambar", "Menghapus kode"], answer: "Menyimpan data" },
+      { q: "Apa hasil dari 2 + 3 dalam coding?", options: ["23", "5", "6", "Error"], answer: "5" },
+      { q: "Perintah print() digunakan untuk?", options: ["Menampilkan teks", "Menghapus data", "Menggambar", "Menyimpan file"], answer: "Menampilkan teks" },
+      { q: "Simbol apa yang dipakai untuk pengurangan?", options: ["+", "-", "*", "/"], answer: "-" },
+      { q: "Apa hasil dari 4 * 2?", options: ["8", "42", "6", "Error"], answer: "8" },
+      { q: "Komentar di Python ditulis dengan?", options: ["#", "//", "--", "!!"], answer: "#" },
+      { q: "Jika kita menulis print('Kucing'), apa yang muncul?", options: ["Kucing", "Anjing", "Error", "Kosong"], answer: "Kucing" },
+      { q: "5 - 3 hasilnya adalah?", options: ["3", "2", "8", "53"], answer: "2" },
+      { q: "Tanda apa yang digunakan untuk perkalian?", options: ["x", "*", "+", "/"], answer: "*" },
+      { q: "Apa fungsi komputer membaca perintah dari atas ke bawah?", options: ["Agar urut", "Supaya acak", "Supaya cepat", "Supaya lucu"], answer: "Agar urut" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function initQuiz(){
+      currentQuestionIndex = 0; 
+      score = 0;
+      document.getElementById('score-container').style.display='none';
+      document.getElementById('question-container').style.display='block';
+      document.getElementById('level-up-notification').style.display='none';
+      document.getElementById('overlay').style.display='none';
+      showQuestion();
+    }
+
+    function showQuestion(){
+      if (currentQuestionIndex >= questions.length) {
+        showFinalScore();
+        return;
+      }
+
+      const q = questions[currentQuestionIndex];
+      document.getElementById('question').textContent = q.q;
+      document.getElementById('result').className = 'result';
+      document.getElementById('next-btn').style.display='none';
+      document.getElementById('progress-bar').style.width = (currentQuestionIndex/10*100)+"%";
+      
+      const optionsContainer = document.getElementById('options');
+      optionsContainer.innerHTML='';
+      q.options.sort(()=>0.5-Math.random()).forEach(opt=>{
+        const btn=document.createElement('button');
+        btn.className='option'; btn.textContent=opt;
+        btn.onclick=()=>checkAnswer(opt,q.answer);
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected,correct){
+      const result=document.getElementById('result');
+      if(selected===correct){ 
+        result.textContent="✅ Benar! Kamu hebat!";
+        result.className="result correct"; 
+        score++; 
+      } else { 
+        result.textContent="❌ Salah. Jawaban yang benar: "+correct + ". Jangan menyerah, coba lagi!";
+        result.className="result incorrect"; 
+      }
+      document.getElementById('next-btn').style.display='block';
+      document.querySelectorAll('.option').forEach(b=>b.disabled=true);
+    }
+
+    function nextQuestion(){
+      currentQuestionIndex++;
+      showQuestion();
+    }
+
+    function showFinalScore(){
+      document.getElementById('question-container').style.display='none';
+      document.getElementById('score-container').style.display='block';
+      document.getElementById('score').textContent=score;
+      document.getElementById('progress-bar').style.width="100%";
+      
+      // Tampilkan notifikasi level up
+      document.getElementById('final-score-notif').textContent = score;
+      document.getElementById('level-up-notification').style.display = 'block';
+      document.getElementById('overlay').style.display = 'block';
+      
+      // Tampilkan tombol next level hanya jika skor cukup (misal minimal 7)
+      if(score >= 7) {
+        document.getElementById('next-level-btn').style.display = 'inline-block';
+      }
+      
+      // Tampilkan efek konfetti jika skor tinggi
+      if(score >= 8) {
+        showCelebration();
+      }
+    }
+
+    function closeNotification() {
+      document.getElementById('level-up-notification').style.display = 'none';
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('celebration').style.display = 'none';
+    }
+
+    function showCelebration() {
+      document.getElementById('celebration').style.display = 'block';
+      // Efek konfetti sederhana
+      const colors = ['#ff6b6b', '#06d6a0', '#118ab2', '#ffd166', '#ef476f'];
+      for(let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.style.position = 'fixed';
+          confetti.style.width = '10px';
+          confetti.style.height = '10px';
+          confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.borderRadius = '50%';
+          confetti.style.left = Math.random() * 100 + 'vw';
+          confetti.style.top = '-10px';
+          confetti.style.animation = `fall ${Math.random() * 2 + 1}s linear forwards`;
+          document.getElementById('celebration').appendChild(confetti);
+          
+          // Hapus confetti setelah animasi selesai
+          setTimeout(() => {
+            confetti.remove();
+          }, 3000);
+        }, i * 100);
+      }
+      
+      // Tambahkan style untuk animasi
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes fall {
+          to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    function restartQuiz(){ 
+      initQuiz(); 
+    }
+
+    document.getElementById('next-btn').addEventListener('click',nextQuestion);
+    window.onload=initQuiz;
+  </script>
+</body>
+</html>

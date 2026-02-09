@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
+  <title>Level 20: Tulis Kode</title>
+  <style>
+    :root{
+      --pink:#ff6b6b; --blue:#4dc0ff; --yellow:#ffe066; --green:#51cf66; --orange:#ff922b;
+      --ink:#263238; --shadow:0 10px 22px rgba(0,0,0,.12); --radius:18px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Comic Sans MS','Poppins',cursive,sans-serif}
+    html{height:auto; min-height:100%}
+    body{
+      display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+      color:var(--ink); background:linear-gradient(135deg,#f0f9ff,#e6f7ff);
+      min-height:100vh; overflow-y:auto; overflow-x:hidden;
+      padding-top:calc(env(safe-area-inset-top) + 12px);
+      padding-bottom:calc(env(safe-area-inset-bottom) + 24px);
+      padding-left:max(12px, env(safe-area-inset-left));
+      padding-right:max(12px, env(safe-area-inset-right));
+      -webkit-tap-highlight-color:transparent;
+    }
+    @supports (min-height: 100dvh){ body{ min-height:100dvh } }
+
+    .sound-fab{
+      position:fixed; top:calc(env(safe-area-inset-top) + 12px); right:calc(env(safe-area-inset-right) + 12px);
+      z-index:1000; border:none; border-radius:999px; padding:10px 14px;
+      font-weight:900; cursor:pointer; color:#fff; box-shadow:0 8px 16px rgba(0,0,0,.15);
+      background:linear-gradient(135deg,#22c55e,#16a34a)
+    }
+    .sound-fab.off{background:linear-gradient(135deg,#94a3b8,#64748b)}
+
+    .wrap{
+      width:100%; max-width:900px; background:#fff; border-radius:var(--radius);
+      box-shadow:var(--shadow); padding:16px; display:flex; flex-direction:column; gap:14px;
+    }
+
+    header h1{
+      color:var(--pink); text-align:center; line-height:1.2;
+      font-size:clamp(1.4rem, 1.05rem + 1.6vw, 2.2rem);
+      text-shadow:1px 1px 0 #ffd6e0; margin-bottom:4px;
+    }
+    .instructions{
+      background:linear-gradient(180deg,#fff6c2,#ffe066);
+      border:1px solid #ffd43b; border-radius:var(--radius);
+      padding:12px; text-align:center; font-weight:700;
+      box-shadow:inset 0 2px 6px rgba(0,0,0,.08)
+    }
+
+    .hud{background:#f1f3f5; border-radius:12px; padding:10px 12px}
+    .hud-top{display:flex; justify-content:space-between; gap:8px; font-weight:900; color:#334155}
+    .bar-outer{height:18px; background:#e9ecef; border-radius:10px; overflow:hidden; margin-top:6px}
+    .bar{height:100%; width:0%; background:linear-gradient(90deg,var(--pink),var(--blue)); transition:.4s}
+
+    main{display:flex; flex-direction:column; gap:12px}
+    .card{background:#fafafa; border-radius:var(--radius); padding:16px; border:1px solid #eee; box-shadow:var(--shadow)}
+    .qtitle{font-weight:900; color:#2975d1; margin:8px 0 10px}
+    .code-instruction{background:#f1f3f5; padding:10px; border-radius:10px; font-family:'Courier New',monospace; border-left:4px solid #4dc0ff; color:#333}
+
+    .input-row{display:flex; gap:10px; align-items:center; margin-top:12px}
+    .code-input{
+      flex:1; min-width:0; padding:12px; border:2px solid #ced4da; border-radius:12px;
+      font-family:'Courier New',monospace; font-size:1rem; background:linear-gradient(180deg,#fff,#f7f7f7);
+      outline:none; transition:border .2s, box-shadow .2s
+    }
+    .code-input:focus{border-color:#74c0fc; box-shadow:0 0 0 4px rgba(116,192,252,.25)}
+
+    .btn{
+      border:none; border-radius:999px; padding:12px 18px; font-weight:900; cursor:pointer; color:#fff;
+      box-shadow:var(--shadow); transition:transform .15s, filter .15s; display:flex; align-items:center; gap:6px
+    }
+    .btn:hover{transform:translateY(-2px); filter:brightness(1.05)}
+    .btn-cek{background:linear-gradient(180deg,#ffb26b,#ff922b)}
+    .btn-cek.done{background:linear-gradient(180deg,#69db7c,#51cf66)}
+    .btn-next{background:linear-gradient(145deg,#4dc0ff,#339af0)}
+    .btn-next:disabled{opacity:.55; cursor:not-allowed; transform:none; filter:none}
+    .btn-finish{background:linear-gradient(145deg,#ff6b6b,#e03131); display:none; animation:bounce 1.1s infinite}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+    .hint{ font-size:.9rem; color:#666; margin-top:8px; min-height:1.2em }
+
+    .feedback{display:none; padding:12px; border-radius:12px; text-align:center; font-weight:900}
+    .feedback.success{background:#d3f9d8; color:#2b8a3e; border:2px solid #8ce99a}
+    .feedback.error{background:#ffe3e3; color:#c92a2a; border:2px solid #ffa8a8}
+
+    .nav-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+    .btn-back{background:linear-gradient(145deg,#4dc0ff,#339af0)}
+    .btn-restart{background:linear-gradient(145deg,#ffe066,#ffd000); color:#333}
+
+    footer{text-align:center; color:#666; font-size:.9rem; line-height:1.4}
+
+    .toast{position:fixed; top:calc(env(safe-area-inset-top) + 60px); left:50%; transform:translateX(-50%);
+      padding:10px 14px; border-radius:999px; color:#fff; font-weight:900; z-index:999;
+      opacity:0; transition:.3s; box-shadow:0 6px 18px rgba(0,0,0,.18); max-width:calc(100vw - 24px)}
+    .toast.show{opacity:1} .toast.ok{background:#16a34a} .toast.no{background:#ef4444}
+
+    @media (max-width:560px){
+      .wrap{padding:14px}
+      .input-row{flex-direction:column; align-items:stretch}
+      .btn{width:100%; justify-content:center}
+      .nav-row{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+
+<button id="soundBtn" class="sound-fab" aria-label="Toggle suara">🔊 Suara: ON</button>
+
+<div class="wrap">
+  <header>
+    <h1>Level 20: Tulis Kode</h1>
+    <div class="instructions">
+      Ketik <b>jawaban saja</b> di kotak input.<br>
+      • Untuk <b>teks</b> gunakan tanda kutip, contoh: <code>"HALO"</code><br>
+      • Untuk <b>angka/operasi</b> cukup angkanya/ekspresinya, contoh: <code>100</code>, <code>5+7</code>, <code>10 X 5</code>
+    </div>
+  </header>
+
+  <section class="hud">
+    <div class="hud-top">
+      <span id="qLabel">Soal: 1 / 10</span>
+      <span id="scoreLabel">Skor: 0</span>
+    </div>
+    <div class="bar-outer"><div id="bar" class="bar"></div></div>
+  </section>
+
+  <main>
+    <div class="card" id="card">
+      <div class="qtitle" id="qTitle">Soal 1</div>
+      <div class="code-instruction" id="qInstruction">Instruksi…</div>
+
+      <div class="input-row">
+        <input id="answerInput" type="text" class="code-input" placeholder='Ketik jawaban di sini…' autocomplete="off">
+        <button id="checkBtn" class="btn btn-cek"><span>✅</span><span>Cek Jawaban</span></button>
+      </div>
+
+      <div id="hint" class="hint"></div>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="nav-row">
+      <button id="nextBtn" class="btn btn-next" disabled>Next ➜</button>
+      <button id="finishBtn" class="btn btn-finish">Next Level ➜</button>
+    </div>
+
+    <div class="nav-row">
+      <button id="backBtn" class="btn btn-back">Back</button>
+      <button id="restartBtn" class="btn btn-restart">↻ Restart Level</button>
+    </div>
+
+    <footer id="footer">Level 20 — Ketik jawaban saja • Teks pakai kutip • Angka/operasi tanpa kutip</footer>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+  /* ------------------ DATA ------------------ */
+  const questions = [
+    { instruction:'Tampilkan pesan "HALO" di konsol',       correct:'console.log("HALO")' },
+    { instruction:'Tampilkan pesan "SELAMAT" di konsol',    correct:'console.log("SELAMAT")' },
+    { instruction:'Tampilkan pesan "HEBAT" di konsol',      correct:'console.log("HEBAT")' },
+    { instruction:'Tampilkan angka 100 di konsol',          correct:'console.log(100)' },
+    { instruction:'Tampilkan hasil dari 5 + 7 di konsol',   correct:'console.log(5+7)' },
+    { instruction:'Tampilkan hasil dari 10 X 5 di konsol',  correct:'console.log(10X5)' },
+    { instruction:'Tampilkan nama kamu di dalam tanda kutip', flexible:true },
+    { instruction:'Tampilkan tulisan "INDONESIA" di konsol',correct:'console.log("INDONESIA")' },
+    { instruction:'Tampilkan hasil dari 20 - 8 di konsol',  correct:'console.log(20-8)' },
+    { instruction:'Tampilkan tulisan "AKU BISA CODING" di konsol', correct:'console.log("AKU BISA CODING")' }
+  ];
+
+  /* ------------------ STATE ------------------ */
+  let qIndex = 0;
+  const answered = Array(questions.length).fill(false);
+  let score = 0;
+
+  /* ------------------ AUDIO ------------------ */
+  let audioCtx=null, soundOn=true;
+  function ensureAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }
+  function tone(f=440,d=.12,type='sine',vol=.22,glideTo=null){
+    if(!soundOn) return; ensureAudio();
+    const t0=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t0); if(glideTo) o.frequency.linearRampToValueAtTime(glideTo,t0+d);
+    g.gain.setValueAtTime(.0001,t0); g.gain.linearRampToValueAtTime(vol,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+    o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0+d+.02);
+  }
+  const sClick=()=>tone(560,.08,'square',.16);
+  const sRight=()=>{ tone(700,.10,'triangle',.22); setTimeout(()=>tone(900,.12,'triangle',.22),110); };
+  const sWrong=()=>tone(230,.18,'sawtooth',.24,160);
+  const sWin  =()=>{ tone(523,.12,'sine',.24); setTimeout(()=>tone(659,.14,'sine',.24),130); setTimeout(()=>tone(784,.18,'sine',.26),280); };
+
+  const soundBtn=document.getElementById('soundBtn');
+  soundBtn.addEventListener('click',()=>{ soundOn=!soundOn; soundBtn.textContent=soundOn?'🔊 Suara: ON':'🔇 Suara: OFF'; soundBtn.classList.toggle('off',!soundOn); if(soundOn) sClick(); if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume(); });
+  window.addEventListener('pointerdown',()=>{ ensureAudio(); if(audioCtx.state==='suspended') audioCtx.resume(); },{once:true});
+
+  /* ------------------ HELPERS ------------------ */
+  const $=s=>document.querySelector(s);
+  function toast(msg,ok=true){ const t=$('#toast'); t.textContent=msg; t.className=`toast ${ok?'ok':'no'} show`; setTimeout(()=>t.className='toast',1600); }
+  function setNextEnabled(en){ $('#nextBtn').disabled=!en; }
+  function toggleNextVisibility(){
+    // sembunyikan tombol Next pada soal terakhir
+    $('#nextBtn').style.display = (qIndex===questions.length-1) ? 'none' : 'inline-flex';
+  }
+  function updateHud(){
+    document.getElementById('qLabel').textContent=`Soal: ${qIndex+1} / ${questions.length}`;
+    document.getElementById('bar').style.width = (answered.filter(Boolean).length / questions.length * 100) + '%';
+    document.getElementById('scoreLabel').textContent=`Skor: ${score}`;
+  }
+
+  // normalisasi & evaluasi jawaban
+  function normalizeSpaces(str){ return String(str).replace(/\s+/g," ").trim(); }
+  function normalizeQuotes(str){ return String(str).replace(/[\u201C\u201D]/g,'"').replace(/[\u2018\u2019]/g,"'"); }
+  function normalizeMathSymbols(expr){ return String(expr).replace(/[xX×∙]/g,'*').replace(/÷/g,'/'); }
+  function unquoteSmart(s){
+    const pairs=[['"','"'],["'","'"],['“','”'],['‘','’']]; s=String(s);
+    for(const [l,r] of pairs){ if(s.startsWith(l)&&s.endsWith(r)) return s.slice(1,-1); }
+    return null;
+  }
+  function isSafeMath(expr){ return /^[\d\+\-\*\/%\s\(\)]+$/.test(expr); }
+  function evalSafeMath(expr){ return Function('"use strict";return('+expr+')')(); }
+  function expectedFromCorrect(spec){
+    const m = spec.match(/^console\.log\s*\(\s*([\s\S]*?)\s*\)$/i);
+    let arg = m ? m[1].trim() : null;
+    if(arg==null) return {type:'raw', value:normalizeSpaces(spec)};
+    arg = normalizeMathSymbols(arg);
+    const str = unquoteSmart(normalizeQuotes(arg));
+    if(str!==null) return {type:'string', value:str};
+    if(isSafeMath(arg)){ try{ return {type:'number', value:evalSafeMath(arg)} } catch{} }
+    return {type:'raw', value:normalizeSpaces(spec)};
+  }
+
+  /* ------------------ RENDER ------------------ */
+  function showQuestion(){
+    const q = questions[qIndex];
+    document.getElementById('qTitle').textContent = `Soal ${qIndex+1}`;
+    document.getElementById('qInstruction').textContent = q.instruction;
+    document.getElementById('hint').textContent = '';
+
+    const inp = document.getElementById('answerInput');
+    const btn = document.getElementById('checkBtn');
+
+    inp.disabled = answered[qIndex];
+    btn.classList.toggle('done', answered[qIndex]);
+    btn.innerHTML = answered[qIndex] ? '✔ Benar' : '<span>✅</span><span>Cek Jawaban</span>';
+    inp.value = '';
+    setNextEnabled(answered[qIndex]);
+
+    toggleNextVisibility();
+    updateHud();
+  }
+
+  /* ------------------ CHECK ------------------ */
+  function checkCurrent(){
+    const q = questions[qIndex];
+    const inp = document.getElementById('answerInput');
+    const raw = normalizeMathSymbols(normalizeQuotes(inp.value));
+    let correct=false, hint='';
+
+    if(q.flexible){
+      const got = unquoteSmart(raw);
+      correct = (got!==null && got.length>0);
+      if(!correct) hint = 'Gunakan tanda kutip, contoh: "Nama Kamu"';
+    }else{
+      const exp = expectedFromCorrect(q.correct);
+      if(exp.type==='string'){
+        const got = unquoteSmart(raw);
+        if(got===null){ hint='Jawaban harus dalam tanda kutip, contoh: "HALO"'; }
+        else { correct = (got===exp.value); if(!correct) hint=`Periksa huruf besar/kecil. Yang diharapkan: "${exp.value}"`; }
+      }else if(exp.type==='number'){
+        const quoted = unquoteSmart(raw);
+        if(quoted!==null && !isNaN(+normalizeMathSymbols(quoted))){
+          correct = (+normalizeMathSymbols(quoted)===exp.value);
+        }else if(!isNaN(+raw)){
+          correct = (+raw===exp.value);
+        }else if(isSafeMath(raw)){
+          try{ correct = (evalSafeMath(raw)===exp.value); }catch{ correct=false; }
+        }else{
+          correct=false;
+        }
+        if(!correct && !hint) hint=`Masukkan angka/ekspresi yang hasilnya ${exp.value}`;
+      }else{
+        correct = (normalizeSpaces(raw).toLowerCase() === exp.value.toLowerCase());
+      }
+    }
+
+    document.getElementById('hint').textContent = hint;
+
+    if(correct){
+      if(!answered[qIndex]){ answered[qIndex]=true; score++; }
+      sRight(); toast('Benar! 🎉', true);
+      document.getElementById('answerInput').disabled = true;
+      const b=document.getElementById('checkBtn'); b.classList.add('done'); b.textContent='✔ Benar';
+      setNextEnabled(true);
+      updateHud();
+
+      if(answered.every(Boolean)){
+        document.getElementById('finishBtn').style.display='inline-flex';
+        const fb=document.getElementById('feedback');
+        fb.className='feedback success';
+        fb.textContent='Selamat! Semua soal selesai 🎉';
+        fb.style.display='block';
+        sWin();
+        const ul = parseInt(localStorage.getItem('unlockedLevel'))||20;
+        if(ul<21) localStorage.setItem('unlockedLevel','21');
+      }else{
+        const fb=document.getElementById('feedback');
+        fb.className='feedback success';
+        fb.textContent='Mantap! Lanjut ke soal berikutnya 😉';
+        fb.style.display='block';
+        setTimeout(()=>fb.style.display='none', 1600);
+      }
+    }else{
+      sWrong(); toast('Belum tepat, coba lagi!', false);
+      const fb=document.getElementById('feedback');
+      fb.className='feedback error';
+      fb.textContent='Jawaban belum tepat. Coba lagi!';
+      fb.style.display='block';
+      setTimeout(()=>fb.style.display='none', 1600);
+      document.getElementById('answerInput').focus();
+    }
+  }
+
+  /* ------------------ NAV ------------------ */
+  function nextQ(){ if(qIndex<questions.length-1){ qIndex++; showQuestion(); sClick(); } }
+  function restart(){
+    for(let i=0;i<answered.length;i++) answered[i]=false;
+    score=0; qIndex=0;
+    document.getElementById('finishBtn').style.display='none';
+    updateHud(); showQuestion(); sClick(); toast('Level direset ♻️', true);
+  }
+  function back(){
+    sClick();
+    if(document.referrer){ history.back(); }
+    else{ location.href='course.html'; }
+  }
+
+  /* ------------------ WIRE ------------------ */
+  document.getElementById('checkBtn').addEventListener('click', checkCurrent);
+  document.getElementById('answerInput').addEventListener('keypress', e=>{ if(e.key==='Enter') checkCurrent(); });
+  document.getElementById('nextBtn').addEventListener('click', nextQ);
+  document.getElementById('restartBtn').addEventListener('click', restart);
+  document.getElementById('backBtn').addEventListener('click', back);
+  document.getElementById('finishBtn').addEventListener('click', ()=>{ sClick(); location.href='level21.html'; });
+
+  /* ------------------ BOOT ------------------ */
+  window.addEventListener('load', ()=>{ showQuestion(); updateHud(); });
+</script>
+</body>
+</html>

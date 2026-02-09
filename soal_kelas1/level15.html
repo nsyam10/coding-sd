@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>Level 15 – Susun Kata</title>
+<style>
+  :root{
+    --biru:#3b82f6; --merah:#ef4444; --hijau:#22c55e; 
+    --kuning:#facc15; --bg:#f0f9ff; --kartu:#ffffff; --tepi:#e5e7eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    display:flex; flex-direction:column;
+    font-family:"Comic Sans MS","Poppins",cursive,sans-serif;
+    background:var(--bg); color:#2d3436;
+  }
+
+  /* Header */
+  header.app-header{
+    background:linear-gradient(90deg,#3b82f6,#2563eb);
+    color:#fff; text-align:center;
+    padding:16px; box-shadow:0 4px 8px rgba(0,0,0,.1);
+  }
+  .app-header h1{font-size:1.4rem}
+  .app-header p{font-size:.95rem;opacity:.95}
+  .sound-toggle{
+    margin-top:8px;
+    border:none; border-radius:999px;
+    padding:6px 14px; font-weight:700;
+    background:#22c55e; color:#fff; cursor:pointer;
+  }
+  .sound-toggle.off{background:#9ca3af; color:#1f2937}
+
+  main.app-content{flex:1; max-width:860px; margin:0 auto; padding:16px}
+  .card{background:#fff; border:1px solid var(--tepi); border-radius:16px; padding:16px; margin-bottom:14px; box-shadow:0 4px 12px rgba(0,0,0,.06)}
+
+  /* Progress */
+  .prog-head{display:flex; justify-content:space-between; font-weight:700; margin-bottom:8px}
+  .bar-outer{height:16px; border-radius:999px; overflow:hidden; background:#e5e7eb}
+  .bar-inner{height:100%; width:0%; background:linear-gradient(90deg,#3b82f6,#60a5fa); transition:.35s}
+
+  /* Puzzle */
+  .grid{display:grid; gap:12px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  .item{border:1px solid var(--tepi); border-radius:14px; padding:14px}
+  .tanya{font-weight:700; margin-bottom:8px}
+  .huruf{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+  .chip{background:#facc15; padding:10px 12px; border-radius:12px; font-weight:900; box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+  .jawab{width:100%; padding:12px; border:2px solid #cbd5e1; border-radius:12px; text-align:center; font-weight:800; text-transform:uppercase}
+  .jawab:focus{border-color:var(--biru)}
+  .aksi{display:flex; gap:8px; margin-top:10px}
+  .btn{flex:1; border:none; border-radius:12px; padding:12px; font-weight:800; color:#fff; cursor:pointer}
+  .btn-putih{flex:1; background:#ff0000; border:1px solid var(--tepi); color:#0f172a}
+
+  .pesan{text-align:center; margin-top:12px; padding:10px; border-radius:12px; font-weight:700; display:none}
+  .ok{background:#dcfce7; color:#14532d}
+  .no{background:#fee2e2; color:#7f1d1d}
+
+  /* Tombol utama (bawah) */
+  .buttons{display:flex; flex-direction:column; align-items:center; gap:14px; position:relative}
+  .btn-main{
+    width:100%; max-width:280px;
+    border:none; border-radius:14px;
+    padding:14px; font-size:1.05rem; font-weight:800;
+    color:#fff; text-align:center; cursor:pointer;
+    box-shadow:0 6px 12px rgba(0,0,0,.15);
+  }
+  .btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb)}
+  .btn-red{background:linear-gradient(135deg,#ef4444,#dc2626)}
+
+  .btn-next{
+    display:none;
+    width:100%; max-width:280px;
+    border-radius:50px; padding:14px;
+    font-size:1.05rem; font-weight:900;
+    text-align:center; color:#fff; text-decoration:none;
+    background:linear-gradient(135deg,#22c55e,#3b82f6);
+    box-shadow:0 6px 15px rgba(0,0,0,.25),0 0 15px rgba(59,130,246,.5);
+    animation:bounce 1.2s infinite;
+    position:relative; z-index:10;
+  }
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  /* Confetti + Stars */
+  .celebrate{
+    position:absolute; top:-60px; left:50%;
+    transform:translateX(-50%);
+    font-size:2rem; pointer-events:none;
+    animation:fall 2s forwards;
+  }
+  @keyframes fall{
+    0%{opacity:1; transform:translate(-50%,-40px) rotate(0deg);}
+    100%{opacity:0; transform:translate(-50%,60px) rotate(360deg);}
+  }
+
+  footer.app-footer{background:#fff; border-top:1px solid var(--tepi); text-align:center; padding:12px; font-size:.9rem; color:#475569}
+</style>
+</head>
+<body>
+  <header class="app-header">
+    <h1>Level 15 – Susun Kata</h1>
+    <p>Belajar sambil bermain</p>
+    <button id="soundToggle" class="sound-toggle">🔊 Suara: ON</button>
+  </header>
+
+  <main class="app-content">
+    <section class="card">
+      👉 Susun huruf jadi <b>kata yang benar</b>. Tulis di kotak lalu tekan <b>Cek Jawaban</b>.
+    </section>
+
+    <section class="card">
+      <div class="prog-head"><div>Progres</div><div><b id="count">0</b>/10</div></div>
+      <div class="bar-outer"><div id="prog" class="bar-inner"></div></div>
+    </section>
+
+    <section id="grid" class="grid"></section>
+    <section id="msg" class="pesan"></section>
+
+    <section class="card">
+      <div class="buttons">
+        <button id="checkAll" class="btn-main btn-blue">✔️ Cek Semua Jawaban</button>
+        <button id="restart" class="btn-main btn-red">🔄 Restart Level</button>
+        <a id="next" href="level16.html" class="btn-next">▶️ Next level</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">© Game Belajar – Anak SD</footer>
+
+<script>
+  const DATA=[{word:"KELINCI"},{word:"SEPEDA"},{word:"RUMAH"},{word:"BOLA"},{word:"BAJU"},{word:"BUKU"},{word:"PISANG"},{word:"SUSU"},{word:"MEJA"},{word:"LAYANG"}];
+  let benar=0, audioCtx=null, soundOn=true;
+  function ensureAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();}}
+  function beep(f=540,d=.1,t='sine',v=.15,g=null){if(!soundOn)return;ensureAudio();const ct=audioCtx.currentTime,o=audioCtx.createOscillator(),G=audioCtx.createGain();o.type=t;o.frequency.setValueAtTime(f,ct);if(g)o.frequency.linearRampToValueAtTime(g,ct+d);G.gain.setValueAtTime(0.0001,ct);G.gain.linearRampToValueAtTime(v,ct+.01);G.gain.exponentialRampToValueAtTime(0.0001,ct+d);o.connect(G).connect(audioCtx.destination);o.start(ct);o.stop(ct+d+.02);}
+  const sClick=()=>beep(560,.07,'square',.12),sRight=()=>{beep(700,.09,'triangle',.18);setTimeout(()=>beep(900,.12,'triangle',.18),110)},sWrong=()=>beep(220,.18,'sawtooth',.22,160),sWin=()=>{beep(523,.12,'sine',.2);setTimeout(()=>beep(659,.14,'sine',.2),130);setTimeout(()=>beep(784,.18,'sine',.22),280);}
+  function acak(w){const a=[...w];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}if(a.join('')===w&&w.length>1)[a[0],a[1]]=[a[1],a[0]];return a.join('')}
+  function setProg(){document.getElementById('count').textContent=benar;document.getElementById('prog').style.width=Math.round(benar/DATA.length*100)+'%'}
+  function msg(t,ok=true){const m=document.getElementById('msg');m.className='pesan '+(ok?'ok':'no');m.textContent=t;m.style.display='block'}
+  function render(){const grid=document.getElementById('grid');grid.innerHTML='';DATA.forEach((d,i)=>{const scr=acak(d.word);const box=document.createElement('div');box.className='item';box.innerHTML=`<div class="tanya">${i+1}. Susun huruf ini:</div><div class="huruf">${[...scr].map(c=>`<span class="chip">${c}</span>`).join('')}</div><input id="in-${i}" class="jawab" placeholder="Ketik Disini" autocomplete="off"/><div class="aksi"><button id="cek-${i}" class="btn" style="background:linear-gradient(180deg,#3b82f6,#2563eb)">Cek Jawaban</button><button id="clear-${i}" class="btn-putih">Hapus</button></div>`;grid.appendChild(box);const inp=document.getElementById(`in-${i}`);inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase()});document.getElementById(`cek-${i}`).addEventListener('click',()=>{sClick();cek(i)});document.getElementById(`clear-${i}`).addEventListener('click',()=>{sClick();if(!inp.disabled){inp.value='';inp.focus()}});});}
+  function celebrate(){
+    const cont=document.querySelector('.buttons');
+    for(let i=0;i<12;i++){
+      const el=document.createElement('div');
+      el.className='celebrate';
+      el.style.left=(30+Math.random()*40)+'%';
+      el.style.animationDelay=(i*0.1)+'s';
+      el.textContent=Math.random()>0.5?'⭐':'🎉';
+      cont.appendChild(el);
+      setTimeout(()=>el.remove(),2000);
+    }
+  }
+  function cek(i){const inp=document.getElementById(`in-${i}`),btn=document.getElementById(`cek-${i}`);const ans=(inp.value||'').trim().toUpperCase(),key=DATA[i].word;if(!ans){msg('Isi dulu ya 😊',false);sWrong();return}if(ans===key){if(!inp.disabled){benar++;setProg()}inp.disabled=true;btn.disabled=true;inp.style.borderColor='var(--hijau)';msg('Hebat! Jawaban benar 🎉',true);sRight();if(benar===DATA.length){document.getElementById('next').style.display='block';msg('Sempurna! Semua benar ✅',true);sWin();celebrate();}}else{inp.style.borderColor='var(--merah)';msg('Belum tepat. Coba lagi 💪',false);sWrong();}}
+  function cekSemua(){let hit=0;DATA.forEach((d,i)=>{const inp=document.getElementById(`in-${i}`),v=(inp.value||'').trim().toUpperCase();if(v===d.word){inp.disabled=true;document.getElementById(`cek-${i}`).disabled=true;inp.style.borderColor='var(--hijau)';hit++}else{inp.style.borderColor='var(--merah)'}});benar=hit;setProg();if(hit===DATA.length){document.getElementById('next').style.display='block';msg('Semua benar! 🎉',true);sWin();celebrate();}else{msg('Masih ada yang salah. Semangat! 💪',false);sWrong()}}
+  function ulang(){if(!confirm('Mulai ulang?'))return;benar=0;setProg();document.getElementById('next').style.display='none';document.getElementById('msg').style.display='none';render();msg('Sudah direset 🔁',true)}
+  window.addEventListener('load',()=>{render();setProg();window.addEventListener('pointerdown',()=>{ensureAudio();if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume()},{once:true});document.getElementById('checkAll').addEventListener('click',()=>{sClick();cekSemua()});document.getElementById('restart').addEventListener('click',()=>{sClick();ulang()});const st=document.getElementById('soundToggle');st.addEventListener('click',()=>{soundOn=!soundOn;st.textContent=soundOn?"🔊 Suara: ON":"🔇 Suara: OFF";st.classList.toggle('off',!soundOn);if(soundOn) sClick();});});
+</script>
+</body>
+</html>
